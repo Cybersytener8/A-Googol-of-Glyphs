@@ -1,0 +1,420 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=1.95cm]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\area}{\operatorname{area}}
+
+\title{\vspace{-1.0cm}\textbf{A Googol of Glyphs:}\\
+\large A Finite Procedural Artwork Beyond Its Display}
+
+\author{Mykyta Yakunin\\
+\small\textit{Working manuscript (v3)}\\
+\small\url{https://github.com/Cybersytener8/A-Googol-of-Glyphs}\\
+\small Browser observatory: \texttt{index.html}\\
+\small Version 3 --- working manuscript}
+
+\date{18 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can a finite planar artwork contain more distinct, individually addressable components than there are baryons in the observable universe, while admitting a concise deterministic specification? We construct a single compact planar set $A \subset [0,1]^2$ with exactly $10^{100}$ connected components, each realized as a perforated polygonal glyph. The outer silhouette is deliberately phallic; this visual absurdity serves a concrete conceptual purpose by separating mathematical specification from physical realization without disguising the premise. By offsetting an interior $9 \times 37$ perforation lattice by $1/1000$ relative to the polygon's axis of symmetry, we prove that all $10^{100}$ local glyphs are pairwise non-congruent under the full group $E(2)$ of Euclidean isometries. A base-$100$ spatial hierarchy maps every aligned tile to a contiguous interval of integer ranks, enabling exact symbolic and integer-arithmetic area aggregation via a power-of-two binary digit-sum identity in $O(d^2)$ bit complexity rather than enumeration. We further document the serverless browser implementation (\emph{Extinction Observatory}) using $333$-bit rejection sampling, distinguish ideal uniform sampling from computational pseudorandomness, and prove that the same polygon attains the planar cardinality ceilings $\mathfrak{c}$ (compact path-connected sets) and $2^{\mathfrak{c}}$ (arbitrary planar subsets)---demonstrating why $10^{100}$ occupies a constructive sweet spot. Finally, we benchmark the scale against the $\Lambda$CDM baryon count of the observable universe. This work is an expository mathematical-art experiment, not a claim of a new theorem in information theory or cosmology.
+\end{abstract}
+
+\section{The Question and Related Work}
+
+An intentionally absurd starting question motivates a precise mathematical distinction: can an artist define a single finite picture containing a googol ($10^{100}$) of individually distinguishable phallic figures without physically drawing or storing a googol of marks? The underlying issue is not comedic shock value, but the separation between four objects frequently conflated in casual discussions of generative media: a \emph{mathematical set}, its \emph{algorithmic description}, a \emph{local or aggregate query} against it, and its \emph{full-resolution physical display}.
+
+Procedural, function-defined imagery has a long history in computer graphics, beginning with Perlin's procedural image synthesis \cite{perlin1985} and continuing through implicit surfaces and compact procedural grammars. In conceptual and algorithmic art, the closest precedent is John F.\ Simon Jr.'s \emph{Every Icon} (1997) \cite{simon1997}, which sequentially enumerates all $2^{1024} \approx 1.8 \times 10^{308}$ states of a $32 \times 32$ binary grid: at $100$ icons per second, completing the first row takes $1.36$ years, the second row requires $5.85$ billion years, and exhausting the grid exceeds $10^{298}$ years. At the boundary of recreational mathematics and computer graphics, Tupper's SIGGRAPH 2001 paper \cite{tupper2001} developed interval-arithmetic methods for reliable two-dimensional graphing; while its technical contribution is numerical reliability rather than conceptual art, its self-referential inequality became a celebrated demonstration that a short formula can decode arbitrary finite bitmaps. Earlier still, Borges's \emph{The Library of Babel} \cite{borges1941} articulated the literary paradox of a finite combinatorial universe overwhelmed by unstructured noise. On the algorithmic side, hierarchical spatial indexing belongs to the quadtree literature \cite{samet2006}, while supporting fast local queries without materializing explicit structures is a central theme of succinct and compact data structures \cite{jacobson1989,navarro2016}. Table~\ref{tab:related} summarizes how the present synthesis differs from these precedents.
+
+\begin{table}[t]
+  \centering
+  \caption{Comparison of \emph{A Googol of Glyphs} with related combinatorial, artistic, and spatial-indexing constructions.}
+  \label{tab:related}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\textwidth}{@{}p{2.6cm}p{2.45cm}p{1.55cm}p{1.6cm}p{1.8cm}X@{}}
+    \toprule
+    \textbf{Construction} & \textbf{Visual class} & \textbf{$E(2)$-unique} &
+    \textbf{Random access} & \textbf{Exact tile area} & \textbf{Primary regime} \\
+    \midrule
+    Borges (1941) \cite{borges1941} & Noise-dominated & N/A & Literary & No & Combinatorial text space \\
+    \emph{Every Icon} (1997) \cite{simon1997} & Noise-dominated & No & Sequential & No & $2^{1024}$ binary grids \\
+    Tupper (2001) \cite{tupper2001} & Arbitrary bitmaps & No & By $k$ & No & Interval-arithmetic graphing \\
+    Quadtrees \cite{samet2006} & Arbitrary geometry & N/A & $O(d)$ & Stored & Spatial indexing \\
+    \textbf{Present work ($A$)} & \textbf{100\% valid glyphs} & \textbf{Proved} &
+    \textbf{$O(d)$} & \textbf{Closed-form} & \textbf{$10^{100}$ glyphs} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Neither base-$100$ spatial subdivision nor binary digit-sum counting is claimed as novel in isolation. The contribution of the present construction is their synthesis into a single finite, compact planar artwork whose components all belong to one recognizable visual class rather than drowning in random bitmap noise, with pairwise non-congruence proved under all Euclidean isometries, random-access vector decoding, exact integer area aggregation over arbitrary hierarchical tiles, and client-side pseudorandom sampling in a self-contained browser observatory.
+
+\section{A Finite Planar Artwork}
+
+Fix an integer depth $d = 50$, and set
+\[
+  M = 10^d = 10^{50}, \qquad N = M^2 = 100^d = 10^{100}, \qquad q = \lceil \log_2 N \rceil = 333.
+\]
+Subdivide the unit square $[0,1]^2$ into an $M \times M$ grid of equal square cells of side $1/M$. We index these cells hierarchically: at each of the $d$ levels, subdivide a parent square into $10 \times 10$ children and assign to the child at column $x$ and row $y$ (for $0 \le x, y \le 9$) the base-$100$ digit $a = 10y + x$. A path $(a_1, \dots, a_d) \in \{0,\dots,99\}^d$ labels a unique cell with integer rank
+\[
+  r = \sum_{j=1}^{d} a_j 100^{d-j}, \qquad 0 \le r < N.
+\]
+Conversely, the zero-padded $d$-digit base-$100$ expansion of $r$ recovers the path $(a_1, \dots, a_d)$. Let $(i_r, j_r) \in \{0,\dots,M-1\}^2$ denote the cell's column and row, obtained by concatenating the units digits $x_k = a_k \bmod 10$ and tens digits $y_k = \lfloor a_k / 10 \rfloor$, respectively.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figure1.png}
+  \caption{Three views of the same compact planar artwork $A$ using the canonical $x_0 = 453$ perforation lattice. \textbf{Left:} false-colour aggregate ink coverage of the $100$ root children (not resolved individual glyphs), computed from exact integer hole sums over $[L,U)$ and mapped numerically across the root range $15.076\%$--$15.107\%$. \textbf{Centre:} indexed glyph outlines (rasterized for this illustration) of $100$ glyphs in an illustrative depth-$49$ tile. \textbf{Right:} one depth-$50$ glyph displaying its unique subset of $333$ candidate circular perforations. Colour shading in the centre and right panels is purely visual styling of the monochrome set $A$.}
+  \label{fig:views}
+\end{figure}
+
+Let $P \subset (0,1)^2$ be the closed simple $34$-vertex polygon whose exact integer coordinates (scaled by $1000$) are listed in the Appendix. Rather than encoding variation by deforming the outer boundary---which would complicate proofs of simplicity, non-congruence, and exact tile area---we intentionally fix the outer silhouette $P$ and encode all $q = 333$ bits of the rank $r$ via interior circular perforations. This guarantees that every component stays visually recognizable while making connectivity, full Euclidean non-congruence, and exact area aggregation elementary and analytic.
+
+Place $q = 333$ pairwise disjoint open disks $D_b$ of radius $4/1000$ at centres
+\begin{equation}
+  c_b = \frac{1}{1000}\Bigl(453 + 12(b \bmod 9),\; 275 + 10\lfloor b/9 \rfloor\Bigr), \qquad 0 \le b < q.
+  \label{eq:centers}
+\end{equation}
+The centres span $[453, 549] \times [275, 635]$ (scaled by $1/1000$), so all disk closures $\overline{D_b}$ lie within $[449, 553] \times [271, 639]/1000$. Because no edge of $P$ meets the open interior rectangle $(427, 573) \times (270, 640)/1000 \subset \operatorname{int}(P)$, every disk closure stays at least $1/1000$ inside that rectangle and maintains a true Euclidean clearance of at least $20/1000$ from the outer boundary $\partial P$ (attained along the right vertical wall $x = 573/1000$; clearance to the left vertical wall $x = 427/1000$ is $22/1000$). The minimum distance between distinct centres is $10/1000$, giving a mutual closure separation of at least $10/1000 - 8/1000 = 2/1000$.
+
+Write $\epsilon_b(r) = \lfloor r / 2^b \rfloor \bmod 2$ for the $b$-th binary digit of $r$. The local rank-$r$ glyph is the compact set
+\[
+  S_r = P \setminus \bigcup_{\epsilon_b(r) = 1} D_b,
+\]
+and the complete artwork is the single compact planar set
+\begin{equation}
+  A = \bigcup_{r=0}^{N-1} \left\{ \frac{(i_r, j_r) + u}{M} : u \in S_r \right\} \subset [0,1]^2.
+  \label{eq:artwork}
+\end{equation}
+No elements of this union need be stored individually to specify $A$; as a subset of $\mathbb{R}^2$, $A$ is compact and uncountable, with a finite number $N = 10^{100}$ of connected components.
+
+\begin{theorem}[Component count and full Euclidean non-congruence]
+  \label{thm:main}
+  The compact planar set $A$ has exactly $10^{100}$ connected components. Moreover, the local glyphs $\{S_r\}_{r=0}^{N-1}$ are pairwise non-congruent under the full group $E(2)$ of Euclidean isometries (translations, rotations, and reflections).
+\end{theorem}
+
+\begin{proof}
+  \emph{Connected components.} Removing finitely many open disks whose closures are pairwise disjoint and strictly interior to a closed simple polygonal disk $P$ leaves a nonempty compact path-connected set: any path in $P$ meeting a removed disk $D_b$ can be detoured along $\partial D_b \subset S_r$. Thus every $S_r$ is connected. Because $P \subset (0,1)^2$ is compact, each scaled translate $A_r = \{((i_r,j_r)+u)/M : u \in S_r\}$ lies strictly inside the open cell $(i_r/M, (i_r+1)/M) \times (j_r/M, (j_r+1)/M)$ at positive distance from its boundary. Hence $\{A_r\}_{r=0}^{N-1}$ is a finite family of pairwise separated, compact, connected sets, so $A$ has exactly $N = 10^{100}$ connected components.
+
+  \emph{Reduction to $\Sym(P)$.} Suppose $T \in E(2)$ satisfies $T(S_r) = S_s$ for some $0 \le r, s < N$. Because $T$ is a homeomorphism of $\mathbb{R}^2$, it maps $\mathbb{R}^2 \setminus S_r$ onto $\mathbb{R}^2 \setminus S_s$. The connected components of $\mathbb{R}^2 \setminus S_r$ are the bounded open disks $\{D_b : \epsilon_b(r) = 1\}$ together with the single unbounded component $\mathbb{R}^2 \setminus P$ (and analogously for $S_s$). Any Euclidean isometry preserves unboundedness of components, so $T(\mathbb{R}^2 \setminus P) = \mathbb{R}^2 \setminus P$. Passing to boundaries gives $T(\partial P) = \partial P$, and since $P$ is the compact region bounded by $\partial P$, we have $T(P) = P$, i.e., $T \in \Sym(P)$.
+
+  \emph{Exact symmetry group of $P$.} Working in integer coordinates scaled by $1000$ (Appendix), direct evaluation of all $34$ consecutive edge cross products confirms that no three consecutive vertices are collinear (the interior angle closest to $180^\circ$ is $177.67^\circ$ at the symmetric pair $(559, 784)$ and $(441, 784)$, with cross product $-139$), so all $34$ listed points are intrinsic geometric corners of $\partial P$ preserved by every $T \in \Sym(P)$. Direct computation of all $34$ squared edge lengths then shows that the apex $v_{\mathrm{top}} = (500, 100)$ (interior angle $159.59^\circ$) is the unique corner with incident squared lengths $\{2581, 2581\}$, and the lower notch $v_{\mathrm{bot}} = (500, 762)$ (interior angle $139.10^\circ$) is the unique corner with incident squared lengths $\{3965, 3965\}$. Since $T \in \Sym(P)$ preserves Euclidean lengths and sends corners of $\partial P$ to corners of $\partial P$, $T$ must fix both $v_{\mathrm{top}}$ and $v_{\mathrm{bot}}$. The only planar isometries fixing two distinct points are the identity $\Id$ and the vertical reflection $R(x,y) = (1-x, y)$ across the line $x = 1/2$. Direct verification on the vertex list confirms that $R$ maps $v_i \mapsto v_{(-i)\bmod 34}$, reversing the cyclic vertex order of $P$; hence $\Sym(P) = \{\Id, R\}$.
+
+  \emph{Eliminating $\Id$ and $R$.} Let $r \ne s$. If $T = \Id$, then $r$ and $s$ differ in at least one bit position $b$, so the centre $c_b$ belongs to exactly one of $S_r$ and $S_s$; hence $S_r \ne S_s$. Now suppose $T = R$. If $r = 0$ and $s > 0$, then $S_0 = P$ has zero bounded complementary components whereas $S_s$ has at least one, so $R(S_0) = P \ne S_s$ (and symmetrically if $r > 0$, $s = 0$). Finally, if $r, s \ge 1$, then $S_r$ has at least one removed disk $D_b$ whose centre $x$-coordinate satisfies
+  \[
+    1000\,x_b = 453 + 12(b \bmod 9) \equiv 9 \pmod{12}.
+  \]
+  Its reflected image $R(D_b)$ is a bounded connected component of $\mathbb{R}^2 \setminus R(S_r)$ whose centre has scaled $x$-coordinate
+  \[
+    1000(1 - x_b) = 547 - 12(b \bmod 9) \equiv 7 \pmod{12}.
+  \]
+  Because every admissible hole centre of $S_s$ has scaled $x$-coordinate congruent to $9 \pmod{12}$, no bounded component of $\mathbb{R}^2 \setminus R(S_r)$ can coincide with any bounded component of $\mathbb{R}^2 \setminus S_s$. Thus $R(S_r) \ne S_s$, completing the proof (Figure~\ref{fig:proof}).
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[font=\sffamily]
+    % Left panel: exact 34-vertex polygon P (screen y mapped downward)
+    \begin{scope}[xshift=-1.2cm, x=0.0055cm, y=-0.0055cm]
+      \draw[thick, fill=gray!12, draw=black!85]
+        (500,100) -- (550,109) -- (585,137) -- (605,176) -- (607,220) -- (590,253) --
+        (573,270) -- (573,640) -- (626,610) -- (683,620) -- (723,654) -- (741,702) --
+        (734,752) -- (707,789) -- (659,812) -- (609,805) -- (559,784) -- (500,762) --
+        (441,784) -- (391,805) -- (341,812) -- (293,789) -- (266,752) -- (259,702) --
+        (277,654) -- (317,620) -- (374,610) -- (427,640) -- (427,270) -- (410,253) --
+        (393,220) -- (395,176) -- (415,137) -- (450,109) -- cycle;
+      % Interior shaft rectangle
+      \draw[dashed, gray!70!black, thin] (427,270) rectangle (573,640);
+      % Top row highlight at y = 275
+      \draw[blue!70!black, semithick] (445,268) rectangle (557,282);
+      % Symmetry axis x = 500
+      \draw[red!75!black, dashed, semithick] (500,55) -- (500,845);
+      \node[anchor=east, text=red!75!black, font=\scriptsize] at (490,72) {$x = 1/2$};
+      % Unique corners
+      \fill[blue!70!black] (500,100) circle (10);
+      \draw[blue!70!black, thin] (500,100) -- (625,75);
+      \node[anchor=west, font=\scriptsize, text=blue!70!black] at (630,68) {$v_{\mathrm{top}}=(500,100)$};
+      \node[anchor=west, font=\tiny, text=black!75] at (630,108) {$\{2581,2581\},\;159.59^\circ$};
+      \fill[blue!70!black] (500,762) circle (10);
+      \draw[blue!70!black, thin] (500,762) -- (545,860);
+      \node[anchor=west, font=\scriptsize, text=blue!70!black] at (550,853) {$v_{\mathrm{bot}}=(500,762)$};
+      \node[anchor=west, font=\tiny, text=black!75] at (550,893) {$\{3965,3965\},\;139.10^\circ$};
+      % Boundary clearance annotation
+      \draw[blue!70!black, semithick] (553,455) -- (635,455);
+      \node[anchor=west, font=\scriptsize] at (640,445) {Clearance $\ge 20/1000$};
+      \node[anchor=west, font=\tiny, text=black!70] at (640,485) {to $\partial P$ ($x=573$)};
+    \end{scope}
+
+    % Right top panel: Legacy x0 = 452 (collision at x = 548)
+    \node[anchor=west, font=\footnotesize\bfseries] at (5.9,-0.25) {Legacy $x_0 = 452$: reflection collision $R(S_1) = S_{256}$};
+    \draw[gray!40, thin] (6.1,-1.35) -- (14.3,-1.35);
+    \draw[red!75!black, dashed, semithick] (10.2,-0.65) -- (10.2,-2.00);
+    \foreach \k in {0,...,8} {
+      \fill[gray!25, draw=gray!70, thin] ({6.60+0.90*\k},-1.35) circle (0.28);
+    }
+    \fill[blue!70!black, fill opacity=0.75, draw=blue!70!black] (6.60,-1.35) circle (0.28);
+    \fill[blue!70!black, fill opacity=0.75, draw=blue!70!black] (13.80,-1.35) circle (0.28);
+    \draw[red!80!black, dashed, thick] (13.80,-1.35) circle (0.33);
+    \draw[->, red!75!black, dashed, semithick] (6.60,-1.02) to[bend left=18] (13.80,-1.02);
+    \node[font=\scriptsize, text=red!75!black, fill=white, inner sep=1pt] at (10.2,-0.55) {$R(b=0)=b=8$ ($x=548$, $\Delta x=0$)};
+    \node[font=\tiny, text=blue!70!black] at (6.60,-1.85) {$452$ ($b=0$)};
+    \node[font=\tiny, text=black!70] at (10.20,-2.12) {$500$};
+    \node[font=\tiny, text=red!75!black] at (13.80,-1.85) {$548$ ($b=8$)};
+
+    % Right bottom panel: Canonical x0 = 453 (mod 12 separation)
+    \node[anchor=west, font=\footnotesize\bfseries] at (5.9,-2.65) {Canonical $x_0 = 453$: modular separation $9 \not\equiv 7 \pmod{12}$};
+    \draw[gray!40, thin] (6.1,-3.75) -- (14.3,-3.75);
+    \draw[red!75!black, dashed, semithick] (10.2,-3.05) -- (10.2,-4.40);
+    \foreach \k in {0,...,8} {
+      \fill[blue!65!black, fill opacity=0.22, draw=blue!70!black, thin] ({6.675+0.90*\k},-3.75) circle (0.28);
+      \draw[red!75!black, dashed, thin] ({13.725-0.90*\k},-3.75) circle (0.28);
+    }
+    \fill[blue!70!black, fill opacity=0.75, draw=blue!70!black] (6.675,-3.75) circle (0.28);
+    \fill[blue!70!black, fill opacity=0.75, draw=blue!70!black] (13.875,-3.75) circle (0.28);
+    \draw[red!80!black, dashed, thick] (13.725,-3.75) circle (0.28);
+    \draw[->, red!75!black, dashed, semithick] (6.675,-3.42) to[bend left=18] (13.725,-3.42);
+    \node[font=\scriptsize, text=blue!70!black, fill=white, inner sep=1pt] at (10.2,-2.95) {$R(453)=547 \neq 549$ ($\Delta x = 2/1000$)};
+    \node[font=\tiny, text=blue!70!black] at (6.675,-4.25) {$453 \equiv 9$};
+    \node[font=\tiny, text=black!70] at (10.20,-4.52) {$500$};
+    \node[font=\tiny, text=red!75!black, anchor=east] at (13.68,-4.25) {$547 \equiv 7$};
+    \node[font=\tiny, text=blue!70!black, anchor=west] at (13.92,-4.25) {$549 \equiv 9$};
+  \end{tikzpicture}%
+  }
+  \caption{Visual proof of Theorem~\ref{thm:main}. \textbf{Left:} the $34$-vertex polygon $P$ with its unique reflection axis $x = 1/2$, the two corners $v_{\mathrm{top}}$ and $v_{\mathrm{bot}}$ fixed by every symmetry via unique incident squared edge lengths, and the true boundary clearance of $20/1000$ to $\partial P$. \textbf{Right:} zoomed view of the top perforation row ($y = 275/1000$) comparing the symmetric legacy lattice $x_0 = 452$ (top, where $R(S_1) = S_{256}$ collides at $x = 548$) against the canonical offset $x_0 = 453$ (bottom, where every reflected disk centre $x \equiv 7 \pmod{12}$ misses every admissible column $x \equiv 9 \pmod{12}$ by at least $2/1000$).}
+  \label{fig:proof}
+\end{figure}
+
+\begin{remark}
+  The $1/1000$ offset in \eqref{eq:centers} is essential. Had the lattice started at $x_0 = 452$, the columns $\{452, 464, \dots, 548\}$ would map onto themselves in reverse order under $R$, making, for example, $R(S_1) = S_{256}$ congruent. Shifting to $x_0 = 453$ breaks reflection symmetry completely at zero computational cost.
+\end{remark}
+
+\section{Exact Area Aggregation Without Enumeration}
+
+The base-$100$ hierarchy serves not only for navigation, but also for exact multiscale aggregation. A path prefix $p$ of length $k \in \{0,\dots,d\}$ (interpreted as a base-$100$ integer) corresponds exactly to the contiguous rank interval
+\[
+  [L, U) = \bigl[\, p \cdot 100^{d-k},\; (p+1) \cdot 100^{d-k} \,\bigr), \qquad m = U - L = 100^{d-k}.
+\]
+By the shoelace formula applied to the $34$ vertices in the Appendix (twice signed area $= 318478$), the unperforated polygon has exact rational area $a = \area(P) = 159239 / 10^6$. Each removed disk has area $c = \pi (4/1000)^2 = 16\pi / 10^6$. Letting $w(r) = \sum_{b=0}^{q-1} \epsilon_b(r)$ be the binary population count of $r$, glyph $S_r$ has local area $a - c\,w(r)$.
+
+\begin{proposition}[Exact hierarchical ink coverage]
+  \label{prop:area}
+  For integers $0 \le L < U \le N$, set $h_b = 2^b$ and define
+  \[
+    F_b(n) = h_b \left\lfloor \frac{n}{2h_b} \right\rfloor + \max\bigl(0,\; (n \bmod 2h_b) - h_b\bigr).
+  \]
+  Let $S(L,U) = \sum_{b=0}^{q-1} \bigl(F_b(U) - F_b(L)\bigr)$ be the exact integer sum of hole counts over $[L,U)$. Then the fraction of the corresponding depth-$k$ tile occupied by $A$ is exactly
+  \begin{equation}
+    \rho(L,U) = a - \frac{c\, S(L,U)}{U - L}
+              = \frac{159239}{10^6} - \frac{16\, S(L,U)}{10^6 (U - L)}\,\pi \;\in\; \mathbb{Q} + \mathbb{Q}\pi.
+    \label{eq:coverage}
+  \end{equation}
+\end{proposition}
+
+\begin{proof}
+  As $r$ runs over non-negative integers, bit $b$ alternates periodically between $h_b$ zeros and $h_b$ ones with period $2h_b$. Among $0 \le r < n$, each complete period contributes $h_b$ ones and the trailing partial period contributes $\max(0, (n \bmod 2h_b) - h_b)$ ones; hence $F_b(n) = \sum_{r=0}^{n-1} \epsilon_b(r)$. Subtracting at $U$ and $L$ and summing over $0 \le b < q$ yields $S(L,U) = \sum_{r=L}^{U-1} w(r)$. Because each glyph occupies its own cell and areas scale uniformly by $M^{-2}$, dividing the total ink area $M^{-2}(m a - c S(L,U))$ by the tile area $m M^{-2}$ gives \eqref{eq:coverage}.
+\end{proof}
+
+For the root tile $[0, 10^{100})$, evaluating \eqref{eq:coverage} via arbitrary-precision integer arithmetic yields an exact $103$-digit ($340$-bit) total hole sum, an average hole count of $\bar{w} = S(0,N)/N \approx 165.9284434079$, and an overall ink fraction of $\rho(0,N) \approx 15.08985267\%$. Across the $100$ root children shown in Figure~\ref{fig:views} (left), coverage attains its maximum $15.1066\%$ in tile $00$ and its minimum $15.0761\%$ in tile $86$, before jumping sharply from $15.0871\%$ (tile $87$, containing $2^{332} \approx 87.49 \times 10^{98}$) to $15.0979\%$ (tile $88$) as the highest bit turns on at the boundary between the two binary blocks.
+
+It is important to distinguish \emph{exact aggregation} from \emph{numerical display}. The integer sum $S(L,U)$ and the rational coefficients of $\rho(L,U) \in \mathbb{Q} + \mathbb{Q}\pi$ are computed without rounding error in arbitrary-precision integer arithmetic. Floating-point evaluation of $\pi$, decimal truncation, and false-colour mapping enter only when converting the exact symbolic value to pixels on screen.
+
+\section{Three Notions of Complexity: Definition, Query, and Display}
+
+The construction generalizes immediately from $d = 50$ to any integer depth $d \ge 2$: let $N_d = 100^d$ and $q_d = \lceil \log_2 N_d \rceil = \Theta(d)$, and replace the $9 \times 37$ hole lattice by a $\lceil \sqrt{q_d} \rceil \times \lceil \sqrt{q_d} \rceil$ grid inside the fixed shaft rectangle $(427,573) \times (270,640)/1000$, placing the first $q_d$ centres of an $m\times m$ rational grid (where $m=\lceil\sqrt{q_d}\rceil$) at scaled coordinates $(510+50(i+1)/(m+1),280+350(j+1)/(m+1))$, $0\le i,j<m$, in row-major order, with scaled radius $10/(m+1)$. All disk closures then lie strictly to the right of the symmetry axis. This family $A_d$ makes the divergence between three notions of complexity explicit (Table~\ref{tab:complexity}).
+
+\begin{table}[h]
+  \centering
+  \caption{Separation of descriptive, query, and resolved-display complexity for the family $A_d$.}
+  \label{tab:complexity}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXX@{}}
+    \toprule
+    \textbf{Regime} & \textbf{Asymptotic scaling (depth $d$)} & \textbf{Instance at $d = 50$} \\
+    \midrule
+    Definition (program size) & $K(A_d) \le O(\log d)$ bits & Fixed decoder + a self-delimiting encoding of 50 \\
+    Local glyph query & $O(d)$ address bits; $O(d)$ decoding & $333$-bit rank; $333$ bit tests \\
+    Exact tile aggregation & $O(d)$ bit-shift ops; $O(d^2)$ bit ops & $333$ shifts/masks on $333$-bit ints \\
+    Resolved raster display & $\Omega(100^d)$ foreground samples & $\ge 10^{100}$ samples ($\ge 10^{50}\!\times\!10^{50}$ grid) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2.5pt]
+  \item \textbf{Descriptive (program-size) complexity.} With a fixed universal decoder and the construction algorithm specified once, the entire artwork $A_d$ is determined by a self-delimiting binary encoding of $d$ requiring $O(\log d)$ bits. Thus its Kolmogorov complexity satisfies $K(A_d) \le K(d) + O(1) = O(\log d)$ \cite{livitanyi2019,vitanyi2020}. To avoid a common phrasing error: an explicit materialized list of all $100^d$ polygons and circles has astronomical length $\Omega(100^d)$; it is the \emph{program generating that canonical representation} whose length is $O(\log d)$. This is an upper bound on descriptive complexity, not a claim that $A_d$ contains $100^d$ independently random bits.
+  \item \textbf{Query and aggregation complexity.} Addressing any single component $S_r$ takes $O(d)$ bits of input and $O(d)$ operations to map $r \leftrightarrow (i_r, j_r)$ and test $\epsilon_b(r)$ for $0 \le b < q_d$. Computing $S(L,U)$ via Proposition~\ref{prop:area} requires $q_d = \Theta(d)$ evaluations of $F_b(n)$. Crucially, because the period $2h_b = 2^{b+1}$ is a power of two, evaluating $F_b(n)$ requires no general big-integer division:
+  \[
+    F_b(n) = \bigl((n \gg (b+1)) \ll b\bigr)
+           + \max\!\Bigl(0,\; \bigl(n \mathbin{\&} (2^{b+1} - 1)\bigr) - 2^b\Bigr),
+  \]
+  using only bit-shifts, bit-masks, and big-integer additions on $\Theta(d)$-bit operands. Each bit position therefore takes $O(d)$ bit operations, yielding a total bit complexity of $O(d^2)$ in standard arithmetic rather than $O(U - L) = O(100^d)$.
+  \item \textbf{Resolved display lower bound.} Under an uncompressed raster display model requiring at least one distinct foreground sample inside every connected component, any resolved image of $A_d$ needs at least $N_d = 100^d$ foreground samples. A regular square raster allocating even one sample per cell has side length $10^d$ ($10^{50}$ at $d=50$), and resolving silhouettes and increasingly fine perforations requires additional resolution. This lower bound is conditional on a resolved raster model; it is not a bound on symbolic or procedural representations.
+\end{enumerate}
+
+The accompanying offline single-file HTML observatory (\emph{Extinction Observatory}, distributed in the project repository) embodies these distinctions directly. It holds only the active $333$-bit \texttt{BigInt} rank $r$ rather than an array of $N$ motifs. It computes the $10 \times 10$ depth-$1$ root coverage radar from exact \texttt{BigInt} digit sums via Proposition~\ref{prop:area} (rendering the resulting percentages numerically), resolves any single glyph $S_r$ at full vector scale with exact symbolic local area $\in \mathbb{Q} + \mathbb{Q}\pi$ and $50$-digit coordinates $(i_r, j_r)$, provides an interactive $333$-bit shaft lattice, a $2.8\times$ shaft loupe, and a live mirror overlay $R(S_r)$ demonstrating Theorem~\ref{thm:main}, jumps to any $r \in [0, 10^{100})$ via direct lookup or \texttt{\#r=} permalink, and exports archival SVG plates.
+
+\section{Serverless Uniform Sampling and Extinction Dynamics}
+
+Beyond direct rank lookup and depth-$1$ aggregation, \emph{Extinction Observatory} treats $A$ as a serverless stream of samples drawn with replacement. To sample uniformly from $[0, 10^{100})$ without modulo bias, the client requests $42$ cryptographically generated bytes, masks the leading byte to retain $q = 333$ bits, and applies rejection sampling until $r < 10^{100}$. Because $2^{332} < 10^{100} < 2^{333}$, each trial succeeds with probability $10^{100}/2^{333} \approx 0.5715$ (mean $1.75$ draws per specimen). Likewise, sampling strictly inside a chosen depth-$1$ root tile $[t \cdot 10^{98}, (t+1) \cdot 10^{98})$ masks $41$ bytes to $326$ bits with acceptance probability $10^{98}/2^{326} \approx 0.7315$ (mean $1.37$ draws).
+
+In an idealized uniform i.i.d.\ model over $N = 10^{100}$, the birthday collision probability after $k$ views is $p_{\mathrm{coll}} \approx k(k-1)/(2N)$. Even if $10^{10}$ observers each inspected $100$ glyphs per second continuously for $100$ years ($k \approx 3.16 \times 10^{21}$), $p_{\mathrm{coll}} \approx 5.0 \times 10^{-58}$; rediscovery by chance is extremely unlikely under this model. A known rank can always be revisited; the interface does not guarantee non-repetition.
+
+An important caveat separates ideal uniformity from browser implementations. The Web Cryptography API (\texttt{crypto.getRandomValues}) provides cryptographically strong pseudorandom bytes, but does not specify a lower bound on their information-theoretic entropy \cite{webcrypto}. Rejection sampling removes modulo bias under the uniform-input model; it cannot guarantee ideal independent input. A deterministic one-shot sampler initialized from exactly $256$ bits and no further entropy has at most $2^{256}$ possible outputs, with support fraction at most $2^{256}/10^{100} \approx 1.16\times10^{-23}$. This conditional example illustrates the gap of $\log_2 N-256\approx76.19$ bits. A security-strength rating is not itself a bound on internal state size, fresh entropy, or the support of a browser's output distribution. The full rank space remains accessible via direct lookup.
+
+\section{Set-Theoretic Maxima and the Constructive Sweet Spot}
+
+A natural mathematical objection to any large finite planar construction is that uncountably larger $E(2)$-non-congruent families exist trivially inside the same silhouette. Indeed, the symmetry barrier $\Sym(P) = \{\Id, R\}$ immediately attains the absolute cardinality ceilings of planar geometry.
+
+\begin{proposition}[Planar cardinality ceilings on $P$]
+\label{prop:ceilings}
+Let $P \subset (0,1)^2$ be the $34$-vertex polygon with $\Sym(P) = \{\Id, R\}$, and let $B$ be the open disk of radius $30/1000$ centred at $(535/1000,\, 455/1000)$, so that $\overline{B} \subset \operatorname{int}(P)$ and $\overline{B} \cap R(\overline{B}) = \emptyset$. Then:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item The family $\{S_X := P \setminus X : X \subseteq B\}$ contains $2^{\mathfrak{c}}$ pairwise $E(2)$-non-congruent subsets of $\mathbb{R}^2$, attaining the maximum cardinality $|\mathcal{P}(\mathbb{R}^2)| = 2^{\mathfrak{c}}$.
+  \item Defining open disks $D_k \subset B$ ($k \ge 1$) of radius $r_k = 8 \cdot 2^{-k}/1000$ at centres $c_k = \bigl((510 + 48 \cdot 2^{-k})/1000,\, 455/1000\bigr)$, the subfamily $\{S_{X_I} := P \setminus \bigcup_{k \in I} D_k : I \subseteq \mathbb{N}\}$ contains $\mathfrak{c} = 2^{\aleph_0}$ pairwise $E(2)$-non-congruent, \emph{compact, path-connected} planar sets with pairwise distinct Lebesgue areas, attaining the maximum cardinality of compact subsets of $\mathbb{R}^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $X, Y \subseteq B$ and suppose $g \in E(2)$ satisfies $g(S_X) = S_Y$. By the Jordan curve theorem, $U := \mathbb{R}^2 \setminus P$ is open, connected, and unbounded. Because $X \subseteq B \subset \operatorname{int}(P)$, the disjoint open sets $U$ and $\operatorname{int}(P)$ separate $\mathbb{R}^2 \setminus S_X = U \cup X$; hence $U$ is the unique unbounded connected component of $\mathbb{R}^2 \setminus S_X$. Any Euclidean isometry $g$ is a homeomorphism preserving boundedness, forcing $g(U) = U$ and thus $g(P) = P$, i.e., $g \in \Sym(P) = \{\Id, R\}$. It follows that $g(X) = Y$. If $g = \Id$, then $X = Y$. If $g = R$, then $Y = R(X) \subseteq B \cap R(B) = \emptyset$, forcing $Y = \emptyset$ and $X = R^{-1}(\emptyset) = \emptyset$, again giving $X = Y$. Since $|\mathcal{P}(B)| = 2^{\mathfrak{c}}$, this proves~(1).
+
+For~(2), the $x$-projections $[510 + 40\cdot 2^{-k},\, 510 + 56\cdot 2^{-k}]/1000$ of $\overline{D_k}$ lie strictly in $(510/1000,\, 538/1000]$ and are separated by positive gaps $12 \cdot 2^{-k}/1000$, while their $y$-extents satisfy $|y - 455/1000| \le 4/1000$. Because the vertical half-height of $B$ across $x \in [510, 538]/1000$ is at least $\sqrt{30^2 - 25^2}/1000 > 16.5/1000$, all disk closures $\overline{D_k}$ and their unique limit point $(510, 455)/1000$ lie strictly inside $B$. Each $X_I = \bigcup_{k \in I} D_k$ is open, so $S_{X_I}$ is closed in $P$ and hence compact. Removing the single interior disk $B$ from $P$ leaves the path-connected set $P \setminus B \subset S_{X_I}$. For any $(x, y) \in S_{X_I} \cap B$, the upward vertical segment inside the convex disk $B$ to $\partial B \subset P \setminus B$ meets at most one open disk $D_k$ (since the $x$-projections of $\{\overline{D_k}\}$ are pairwise disjoint), which can be bypassed along $\partial D_k \subset S_{X_I}$; hence every $S_{X_I}$ is path-connected. Moreover, $\area(D_k) = \frac{64\pi}{10^6} 4^{-k}$ satisfies $4^{-m} > \sum_{k > m} 4^{-k} = \frac{1}{3} 4^{-m}$, so distinct index sets $I \neq J$ yield strictly distinct Lebesgue areas. Finally, because $\mathbb{R}^2$ is second-countable, it admits at most $\mathfrak{c}$ compact subsets and at most $2^{\mathfrak{c}}$ arbitrary subsets.
+\end{proof}
+
+\begin{remark}[Why $10^{100}$ rather than $2^{\mathfrak{c}}$]
+Proposition~\ref{prop:ceilings} shows that raw cardinality is the least demanding aspect of the problem. Reaching $\mathfrak{c}$ or $2^{\mathfrak{c}}$ requires only a subset argument, but cannot provide finite binary addresses for every member. The googol instance $N = 10^{100}$ occupies a deliberate constructive sweet spot: twenty orders of magnitude beyond the baryon count of the observable universe, yet still decodable from a $333$-bit integer in a self-contained browser file.
+\end{remark}
+
+\section{Cosmological Scale Comparison}
+
+A disciplined physical benchmark for $N = 10^{100}$ is the estimated \emph{baryon number of the observable universe}, rather than the loosely quoted ``number of atoms in the universe.'' Much baryonic matter exists as ionized plasma rather than neutral atoms, and the spatial extent of the entire universe beyond our particle horizon is unknown.
+
+Under a spatially flat $\Lambda$CDM cosmology, the present mean baryon mass density is $\rho_b = \Omega_b \, 3H_0^2 / (8\pi G)$. Using Planck 2018 parameters $H_0 \simeq 67.4\ \mathrm{km\,s^{-1}\,Mpc^{-1}}$ ($h = 0.674$) and $\Omega_b h^2 \simeq 0.0224$ \cite{planck2020}, we obtain $\rho_b \approx 4.21 \times 10^{-28}\ \mathrm{kg\,m^{-3}}$. Taking the present comoving particle-horizon radius $R \approx 46$ billion light-years ($4.35 \times 10^{26}\ \mathrm{m}$) \cite{nasa2025} and approximating the mean mass per baryon by the CODATA 2022 proton mass $m_p \approx 1.67262 \times 10^{-27}\ \mathrm{kg}$ \cite{codata2022} gives
+\[
+  N_b \approx \frac{4\pi R^3 \rho_b}{3 m_p} \approx 8.7 \times 10^{79},
+  \qquad
+  \frac{10^{100}}{N_b} \approx 1.1 \times 10^{20}.
+\]
+Thus $A$ contains roughly twenty orders of magnitude more pairwise non-congruent connected components than there are baryons within the observable universe. This is an order-of-magnitude benchmark under the stated cosmological model, not a claim about fundamental physical limits. No astronomically large raster or material artifact has been produced; the contrast between compact definition, fast local inspection, and unrenderable totality is the central point of the work.
+
+\section*{Appendix: Reproducible Geometry and Verification}
+
+The $34$ vertices of the closed simple polygon $P$, listed in clockwise order in screen coordinates (positive $y$ downward) and scaled by $1000$, are:
+\begin{quote}\small\ttfamily
+(500, 100), (550, 109), (585, 137), (605, 176), (607, 220), (590, 253),\\
+(573, 270), (573, 640), (626, 610), (683, 620), (723, 654), (741, 702),\\
+(734, 752), (707, 789), (659, 812), (609, 805), (559, 784), (500, 762),\\
+(441, 784), (391, 805), (341, 812), (293, 789), (266, 752), (259, 702),\\
+(277, 654), (317, 620), (374, 610), (427, 640), (427, 270), (410, 253),\\
+(393, 220), (395, 176), (415, 137), (450, 109).
+\end{quote}
+The canonical perforation centres are $c_b = \frac{1}{1000}(453 + 12(b \bmod 9),\, 275 + 10\lfloor b/9 \rfloor)$ for $0 \le b < 333$, with radius $4/1000$.
+
+The accompanying repository (\url{https://github.com/Cybersytener8/A-Googol-of-Glyphs}) provides the self-contained HTML application together with an automated zero-dependency Node.js verification suite (\texttt{test.js}) that independently checks: (i) polygon simplicity, vertex non-collinearity, containment in $(0,1)^2$, and exact shoelace area $159239/10^6$; (ii) uniqueness of the incident squared edge-length profiles $\{2581,2581\}$ at $(500,100)$ and $\{3965,3965\}$ at $(500,762)$ plus cyclic reflection reversal, verifying $\Sym(P) = \{\Id, R\}$; (iii) open shaft containment via Liang--Barsky clipping, strict interior containment, true boundary clearance $20/1000$ to $\partial P$, and mutual separation of all $333$ disk closures; (iv) modular reflection incompatibility ($9 \not\equiv 7 \pmod{12}$) plus an explicit regression test confirming $R(S_1) \ne S_{256}$; (v) base-$100$ partition identities and boundary coordinate round-trips; (vi) agreement of Proposition~\ref{prop:area} (in both division and bit-shift forms) with brute-force population counts on test intervals and root coverage verification; (vii) containment and pairwise disjointness of the explicit countable disk family in Proposition~\ref{prop:ceilings}; and (viii) canonical constant synchronization (\texttt{HOLE\_X0 = 453}) between the manuscript and the HTML observatory.
+
+\paragraph{Acknowledgments and AI disclosure.}
+The conceptual premise is attributed to Mykyta Yakunin. Generative AI (including OpenAI ChatGPT) assisted with drafting, mathematical editing, software verification, and figure preparation. This is a working manuscript; author confirmation of the final text, attribution details, and independent review of its proofs and claims remain pending.
+
+\clearpage
+\begin{thebibliography}{14}\small\setlength{\itemsep}{2pt}\raggedright
+
+\bibitem{perlin1985}
+K.~Perlin.
+An image synthesizer.
+\emph{ACM SIGGRAPH Computer Graphics}, 19(3):287--296, 1985.
+doi:10.1145/325165.325247.
+
+\bibitem{simon1997}
+J.~F. Simon~Jr.
+\emph{Every Icon}.
+Software artwork, 1997 (exhibited at the Whitney Biennial, 2000; collection of Centre Pompidou / Rhizome ArtBase).
+
+\bibitem{tupper2001}
+J.~Tupper.
+Reliable two-dimensional graphing methods for mathematical formulae with two free variables.
+In \emph{Proceedings of ACM SIGGRAPH 2001}, pages 77--86, 2001.
+doi:10.1145/383259.383267.
+
+\bibitem{borges1941}
+J.~L. Borges.
+\emph{La biblioteca de Babel} (The Library of Babel).
+In \emph{El jard\'in de senderos que se bifurcan}, Sur, Buenos Aires, 1941.
+
+\bibitem{samet2006}
+H.~Samet.
+\emph{Foundations of Multidimensional and Metric Data Structures}.
+Morgan Kaufmann, San Francisco, 2006.
+
+\bibitem{jacobson1989}
+G.~Jacobson.
+Space-efficient static trees and graphs.
+In \emph{Proceedings of the 30th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 549--554, 1989.
+doi:10.1109/SFCS.1989.63533.
+
+\bibitem{navarro2016}
+G.~Navarro.
+\emph{Compact Data Structures: A Practical Approach}.
+Cambridge University Press, Cambridge, 2016.
+ISBN 978-1-107-15238-0.
+
+\bibitem{livitanyi2019}
+M.~Li and P.~M.~B. Vit\'anyi.
+\emph{An Introduction to Kolmogorov Complexity and Its Applications}, 4th ed.
+Springer, Cham, 2019.
+doi:10.1007/978-3-030-11298-1.
+
+\bibitem{vitanyi2020}
+P.~M.~B. Vit\'anyi.
+How incomputable is Kolmogorov complexity?
+\emph{Entropy}, 22(4):408, 2020.
+doi:10.3390/e22040408.
+
+\bibitem{planck2020}
+Planck Collaboration.
+Planck 2018 results. VI. Cosmological parameters.
+\emph{Astronomy \& Astrophysics}, 641:A6, 2020.
+doi:10.1051/0004-6361/201833910.
+
+\bibitem{nasa2025}
+E.~Furfaro.
+How Big is Space? We Asked a NASA Expert: Episode 61.
+NASA, May 21, 2025.
+\url{https://www.nasa.gov/science-research/astrophysics/how-big-is-space-we-asked-a-nasa-expert-episode-61/}.
+
+\bibitem{webcrypto}
+W3C.
+Web Cryptography API, W3C Recommendation, 2017, Section 10.1.
+\url{https://www.w3.org/TR/webcrypto-1/}.
+
+\bibitem{codata2022}
+P.~J. Mohr, D.~B. Newell, B.~N. Taylor, and E.~Tiesinga.
+CODATA recommended values of the fundamental physical constants: 2022.
+\emph{Reviews of Modern Physics}, 97(2):025002, 2025.
+doi:10.1103/RevModPhys.97.025002.
+
+\end{thebibliography}
+
+\end{document}
+

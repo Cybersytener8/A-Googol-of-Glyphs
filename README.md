@@ -10,7 +10,7 @@ A Googol of Glyphs is an experiment in mathematical art, procedural geometry and
 
 The deliberately absurd motif serves a serious purpose: exploring the difference between a mathematical object, its description, its visualization and its physical realization.
 
-[Explore the source](index.html) · [Read the working manuscript](docs/manuscript.md)
+[Explore the source](index.html) · [Read the v3 working manuscript (PDF)](googol-of-glyphs-v3.pdf) · [LaTeX source](googol-of-glyphs-v3.tex)
 
 ## The artwork in numbers
 
@@ -37,7 +37,7 @@ The accompanying interactive browser artwork provides a way to inspect selected 
 - Preserve selected specimens in a local vault.
 - Export an archival museum plate as SVG.
 
-The observatory is a viewing instrument, not a full raster of the artwork. Its extinction metaphor is an artistic interface layer; it does not alter the underlying mathematical set.
+The observatory samples with replacement using browser cryptographic pseudorandomness; truly independent uniform draws are an idealized model. The observatory is a viewing instrument, not a full raster of the artwork. Its extinction metaphor is an artistic interface layer; it does not alter the underlying mathematical set.
 
 ## Mathematical construction
 
@@ -45,7 +45,7 @@ The unit square is recursively divided into 10 × 10 children over 50 levels. Ev
 
 The 333-bit binary representation of rank r determines which candidate holes are removed. Because the holes are disjoint and strictly interior, each glyph remains connected. Because different ranks differ in at least one bit, their normalized local geometries are distinct. The cells separate the components from one another.
 
-The current implementation uses an asymmetric hole-grid offset (x₀ = 453/1000). The archived manuscript develops the stronger claim of pairwise non-congruence under planar isometries for this variant.
+The canonical asymmetric hole-grid offset (x₀ = 453/1000) eliminates reflection collisions. The v3 manuscript proves pairwise non-congruence under planar Euclidean isometries and gives explicit symmetry and containment checks.
 
 ### Exact aggregate area
 
@@ -80,12 +80,27 @@ cd A-Googol-of-Glyphs
 
 Open `index.html` in a modern browser with JavaScript BigInt support. The viewer is self-contained.
 
+## Verification and reproducibility
+
+```bash
+node test.js index.html
+pdflatex googol-of-glyphs-v3.tex
+pdflatex googol-of-glyphs-v3.tex
+```
+
+The zero-dependency Node.js suite verifies the polygon geometry, symmetry, disk separation, addresses, exact bit sums, and agreement with the actual shipped HTML core. The checked-in figure can be regenerated using `python3 generate_figure.py` (NumPy and Matplotlib required).
+
 ## Repository
 
 | File | Purpose |
 | --- | --- |
 | [index.html](index.html) | Extinction Observatory — standalone HTML, CSS and JavaScript |
-| [docs/manuscript.md](docs/manuscript.md) | Archived working manuscript, mathematical arguments and references |
+| [googol-of-glyphs-v3.pdf](googol-of-glyphs-v3.pdf) | Current working manuscript (v3), with figures and mathematical proofs |
+| [googol-of-glyphs-v3.tex](googol-of-glyphs-v3.tex) | LaTeX source |
+| [figure1.png](figure1.png) and [generate_figure.py](generate_figure.py) | Reproducible three-scale illustration |
+| [test.js](test.js) | Automated verification and regression checks |
+| [CITATION.cff](CITATION.cff) | Citation metadata |
+| [docs/manuscript.md](docs/manuscript.md) | Archived earlier manuscript |
 
 ## Scope and limitations
 
@@ -93,7 +108,7 @@ Open `index.html` in a modern browser with JavaScript BigInt support. The viewer
 - The compact procedural definition does not imply that a fully resolved raster can be stored or displayed at comparable cost.
 - No googol-sized physical collection or raster has been produced.
 - The project is an expository mathematical-art experiment, not a claim of a new theorem in information theory or cosmology.
-- The manuscript remains a working text; independent mathematical review and a fuller prior-art review are still needed.
+- The manuscript remains a working text; author review of the final prose and AI disclosure, independent mathematical review, and a fuller prior-art review are still needed. No DOI is claimed.
 
 ## Suggested citation
 
@@ -108,3 +123,4 @@ Yakunin, Mykyta. *A Googol of Glyphs: A Finite Procedural Artwork Beyond Its Dis
 ---
 
 *Small as a definition. Vast as an artwork.*
+

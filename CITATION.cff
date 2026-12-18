@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software or reference this artwork, please cite it using the metadata from this file."
+type: software
+title: "A Googol of Glyphs: A Finite Procedural Artwork Beyond Its Display"
+version: "1.0.0"
+authors:
+  - family-names: "Yakunin"
+    given-names: "Mykyta"
+repository-code: "https://github.com/Cybersytener8/A-Googol-of-Glyphs"
+keywords:
+  - "procedural art"
+  - "discrete geometry"
+  - "mathematical art"
+  - "spatial indexing"
+  - "Euclidean isometries"
+

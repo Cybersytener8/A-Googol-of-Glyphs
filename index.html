@@ -668,7 +668,7 @@
 
     <div class="header-controls">
       <div class="stat-pill">OBSERVED: <strong id="stat-observed">1</strong></div>
-      <div class="stat-pill lost">LOST FOREVER: <strong id="stat-lost">0</strong></div>
+      <div class="stat-pill lost">UNSAVED DEPARTURES: <strong id="stat-lost">0</strong></div>
 
       <div class="seg" role="group" aria-label="Visual Mode">
         <button id="mode-optical" class="active" type="button">Optical</button>
@@ -740,10 +740,10 @@
 
       <div class="stage-bottom-bar">
         <div class="extinction-line" id="extinction-line">
-          Scroll, swipe, or press <kbd>Space</kbd> / <kbd>↓</kbd> to summon an unseen specimen from [0, 10¹⁰⁰).
+          Scroll, swipe, or press <kbd>Space</kbd> / <kbd>↓</kbd> to sample a specimen from [0, 10¹⁰⁰).
         </div>
         <div class="action-row">
-          <button id="btn-next" class="btn primary" type="button">Next Unseen →</button>
+          <button id="btn-next" class="btn primary" type="button">Next Random →</button>
           <button id="btn-preserve" class="btn" type="button">Preserve Specimen</button>
           <button id="btn-copy" class="btn" type="button">Copy Permalink</button>
           <button id="btn-export" class="btn" type="button">Export Plate SVG</button>
@@ -808,7 +808,7 @@
         <div class="radar-wrap">
           <div id="radar-grid" role="grid" aria-label="10 by 10 root tile coverage map"></div>
           <div class="radar-info">
-            <div>Exact BigInt digit-sum coverage of the 100 root tiles (10⁹⁸ glyphs each).</div>
+            <div>Coverage of the 100 root tiles (10⁹⁸ glyphs each) from exact BigInt digit sums, rendered numerically.</div>
             <div>Click any cell to sample strictly inside that tile.</div>
             <div>
               <div class="colorbar"></div>
@@ -833,7 +833,7 @@
         </div>
         <div class="kv-grid">
           <div class="kv full">
-            <div class="kv-k">Time to Exhaust 10¹⁰⁰ Glyphs</div>
+            <div class="kv-k">Time for 10¹⁰⁰ Draws</div>
             <div class="kv-v" id="time-to-finish">Manual (~3.17 × 10⁹² yrs at 1/s)</div>
           </div>
           <div class="kv full">
@@ -965,8 +965,8 @@
   function Fb(n, b) {
     const hb = 1n << BigInt(b);
     const period = hb << 1n;
-    const full = (n / period) * hb;
-    const rem = n % period;
+    const full = (n >> BigInt(b + 1)) << BigInt(b);
+    const rem = n & (period - 1n);
     return full + (rem > hb ? rem - hb : 0n);
   }
 
@@ -1317,8 +1317,8 @@
         state.lost++;
         if (state.burnRate < 12) {
           el.extLine.innerHTML =
-            `<span class="warn">Specimen #${prevPad.slice(0, 8)}…${prevPad.slice(-6)} lost forever.</span> ` +
-            `Observed once in human history · rediscovery probability 10⁻¹⁰⁰.`;
+            `<span class="warn">Specimen #${prevPad.slice(0, 8)}…${prevPad.slice(-6)} left unsaved.</span> ` +
+            `Not preserved in this session · ideal rediscovery probability 10⁻¹⁰⁰ per uniform global draw.`;
         }
       }
       state.observed++;
