@@ -34,7 +34,17 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 
 Can we arrange **10¹⁰¹ glyphs** in a rectangle of 10⁵⁰ columns and 10⁵¹ rows so that a move to any side neighbour changes at most two hole sites? Each integer from 0 through 10¹⁰¹ − 1 must occur exactly once, encoded at 336 sites.
 
-The [working note](research/ten-googols.pdf) rules out one change and gives a reversible arrangement that guarantees at most three. It also shows why a particular family of arrangements cannot reach two. The general two-change question remains unresolved here. This experiment leaves the original artwork and viewer unchanged.
+**[Two changes suffice](research/two-changes.pdf)** presents a proposed proof that the optimal maximum is **two**. It groups long and short chains into blocks and gives a cyclic Gray ordering that assigns the required numbers to each group. The proof also gives a layout in which fewer than one edge in a trillion costs two bits, and shows that every optimal layout must have at least 176 two-bit edges.
+
+The [new proof](research/two-changes.tex) awaits independent review. Its full permutation tables are too large to store. The [Python companion](research/two_changes.py) constructs complete smaller examples, checks the routing and tests the full-size chain arithmetic. Run it with Python 3.10 or later.
+
+```bash
+python3 research/two_changes.py
+```
+
+### Earlier layouts with random access
+
+[The ten-googol grid](research/ten-googols.pdf) rules out one change and gives a reversible arrangement that guarantees at most three. It also shows why a particular family of arrangements cannot reach two. The new construction uses different chains. These experiments leave the original artwork and viewer unchanged.
 
 Read the [LaTeX source](research/ten-googols.tex) or run the [Python implementation](research/ten_googols.py) with Python 3.10 or later. The two sample cells differ at exactly three sites, numbered 0, 166 and 167 from the least significant bit.
 
@@ -49,7 +59,7 @@ python3 research/ten_googols.py decode 0
 
 [One hole at a time](research/folded-grid.pdf) gives a different arrangement. Inside each tile every step changes one bit. Reversing the local order in alternating tiles keeps the local bits fixed when a step crosses a tile boundary. Counting all such boundaries bounds the fraction of steps changing more than one bit by **less than 3 / 2⁵²**. The maximum is still three.
 
-The note also shows that any solution with a maximum of two must have at least 157 two-bit edges. The [proof source](research/folded-grid.tex) and [reversible implementation](research/folded_grid.py) use the first note's chain construction. To check the arithmetic, test the inverse and reproduce the three-bit example, run
+The [proof source](research/folded-grid.tex) and [reversible implementation](research/folded_grid.py) use the first note's chain construction. The third note strengthens the earlier lower bound of 157 two-bit edges to 176. To check the arithmetic, test the inverse and reproduce the three-bit example, run
 
 ```bash
 python3 research/folded_grid.py check

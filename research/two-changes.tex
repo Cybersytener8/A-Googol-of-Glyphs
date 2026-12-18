@@ -1,0 +1,300 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={Two changes suffice},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Research note\enspace $\cdot$\enspace 03\enspace $\cdot$\enspace 18 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+\newcommand{\parity}{\operatorname{par}}
+\newcommand{\calB}{\mathcal B}
+\pdfbookmark[1]{Two changes suffice}{start}
+{\sffamily\bfseries\fontsize{28}{32}\selectfont Two changes suffice\par}
+{\Large\sffamily\color{deep}A grid labelling with an exact binary prefix\par}
+{\sffamily Mykyta Yakunin's \emph{A Googol of Glyphs} project\enspace $\cdot$\enspace Working note 03\par}
+
+\head{The question}
+Let $[s]=\{0,\ldots,s-1\}$ and take $m=10^{50}$, $n=10^{51}$, $N=mn=10^{101}$. Give each cell of $[m]\times[n]$ a distinct label in $[N]$. Two cells are neighbours if they share a side. There is no wraparound. A step costs the Hamming distance between the labels, the number of hole sites that change. Write $D(f)$ for the maximum cost of a step in a labelling $f$.
+
+\begin{center}
+\colorbox{pale}{\parbox{.925\linewidth}{\vspace{4pt}\centering
+{\sffamily\bfseries\color{deep}Theorem\enspace $\cdot$\enspace Exact-prefix labelling}\par
+$\displaystyle \min_{f:[m]\times[n]\ \xrightarrow{\ \sim\ }\ [N]} D(f)=2.$\par
+{\small Every integer from zero through $10^{101}-1$ occurs once.}\par\vspace{4pt}}}
+\end{center}
+
+\head{Why one change fails}
+A unit-cost square must use the same bit on opposite edges. Indeed its four flips cancel in pairs, and equal consecutive flips would repeat a label. Therefore a horizontal flip propagates through all rows and a vertical flip through all columns. The two sets of bits must be disjoint, since any horizontal and vertical strips meet in a square. Distinguishing a full row and column takes at least
+\[
+ \lceil\log_2 m\rceil+\lceil\log_2 n\rceil=167+170=337
+\]
+bits by this standard dimension argument \cite{chin}. Only 336 are available.
+
+\head{How to attain two}
+A full-cube embedding can leave unused words anywhere \cite{chan}. Here the unused words have to be the final interval. We first arrange cells into chains of two lengths. We then construct a cyclic Gray ordering of the chain names in which the longer chains get precisely the smaller names. This second requirement is the reason for the routing argument on pages 4--5.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily]
+\foreach \x/\w/\s/\t in {0/4.3/Grid to chains/Pages 2 and 3,5.3/4.3/Order the names/Pages 4 and 5,10.6/4.3/Combine fields/Page 6}{
+\fill[pale] (\x,0) rectangle ++(\w,1.55);
+\node[deep,font=\bfseries\sffamily] at (\x+2.15,1.02){\s};
+\node[font=\small\sffamily] at (\x+2.15,.47){\t};}
+\foreach \x in {4.4,9.7}{\draw[thick,->,deep] (\x,.78)--++(.8,0);}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Scope.} This is an existence proof. The permutation tables are enormous. The companion code constructs smaller examples and checks the numerical hypotheses. It cannot serve random-access queries on the full layout. The original one-googol artwork remains unchanged. Independent review is pending.
+
+\pageTitle{01\quad CHAINS}{Make long chains occur in whole blocks}
+We use $W$ chains, indexed by $i\in[W]$. Both $W$ and the block length $B$ are powers of two, $B\mid n$, and $Q=W/B=2^a$ with $a\ge1$. Write
+\[
+ m-W=dQ+t,\quad 0\le t<Q,\qquad mn=CW+R,\quad 0\le R<W.
+\]
+We require $d\ge0$, $4(d+1)\le B$ and $B/4-2\ge 6a+2$. Page 6 verifies all three conditions. The upper bound holds for all positive dimensions satisfying these assumptions.
+
+\head{A periodic sequence}
+Define a binary sequence $\delta$ of period $W$ in $Q$ blocks of length $B$. In block $p$, put ones at zero-based offsets $3,7,\ldots,4d-1$ (none if $d=0$). At the last offset $B-1$ put
+\[
+ \epsilon_p=\lfloor(p+1)t/Q\rfloor-\lfloor pt/Q\rfloor.
+\]
+Everything else is zero. The optional last one is separated from the other ones by at least four positions, including across a block boundary. There are $dQ+t=m-W$ ones per period. Let $H(0)=0$, $H(i+1)-H(i)=\delta_i$ for all integers $i$.
+
+\head{Rows and positions}
+For row $j$ define boundaries $b_i(j)$ and counts $E_i(j)$ by
+\[
+ b_i(j)=i+H(i+j)-H(j),\qquad E_i(j)=j+H(i+j)-H(i).
+\]
+Chain $i$ gets the interval $b_i(j)\le x<b_{i+1}(j)$. Its width is $1+\delta_{i+j}$. The boundaries go from 0 to $m$ because $H(j+W)-H(j)=m-W$. The width is also $E_i(j+1)-E_i(j)$, so the positions assigned in row $j$ begin at $E_i(j)$. They run consecutively in the order specified on page 3.
+
+\head{Why the cutoffs match}
+Let $h=n/B$ and $i=pB+s$, $0\le s<B$. A window of $n$ consecutive entries beginning at $i$ sees each fixed offset $h$ times and exactly the optional entries in blocks $p$ through $p+h-1$. Thus the length of chain $i$ is
+\[
+ L_i=E_i(n)=n+hd+\lfloor(p+h)t/Q\rfloor-\lfloor pt/Q\rfloor .
+\]
+This is either the floor or the ceiling of $n+hd+ht/Q=mn/W$. Consequently every chain has length $C$ or $C+1$, with exactly $R$ longer ones by summation. The formula is independent of $s$. The longer chains occupy whole blocks, and $B$ divides $R$.
+
+\textbf{Next step.} We need a chain name below $R$ for each long chain and a name at least $R$ for each short chain. For now we work with the indices $i$ themselves.
+
+\pageTitle{02\quad LOCAL STEPS}{Control the order within each row}
+Within a two-cell interval of chain $i$ in row $j$, put the smaller position on the left if $F(i,j)=1$, and on the right otherwise. Use
+\[
+ F(i,j)=[\,(\delta_j=1\ \land\ \delta_i=0)\ \lor\
+               (\delta_{j-1}=1\ \land\ \delta_{i-1}=0)\,].
+\]
+Here brackets denote a truth value. A one-cell interval simply takes position $E_i(j)$. We claim that for every rightward or downward step $(i,k)\to(l,k')$ in chain coordinates,
+\[
+ \boxed{\quad |l-i|\le1,\qquad |l-i|+|k'-k|\le2.\quad} \tag{1}
+\]
+Write $s=i+j$. In a width-two interval with $f=F(i,j)$ the left and right offsets above $E_i(j)$ are $1-f$ and $f$. Multiplying by $\delta_s$ incorporates width one.
+
+\head{A horizontal step}
+Inside one chain the gap is one. Across a boundary $l=i+1$, set $g=F(i+1,j)$. Subtracting the positions at the two endpoints gives
+\[
+ k'-k=(1-f)\delta_s+(1-g)\delta_{s+1}-\delta_i.
+\]
+At most one of $\delta_s,\delta_{s+1}$ equals one, hence the gap is at most one.
+
+\head{A vertical step}
+Every boundary moves by $b_u(j+1)-b_u(j)=\delta_{u+j}-\delta_j$, at most one in absolute value. As all intervals are nonempty, one can cross at most one boundary. Within a chain the two row lengths sum to at most three, so the gap is at most two.
+
+\textbf{Into $i+1$.} The boundary moves left, so $\delta_j=1$ and $\delta_{s+1}=0$. The move joins the rightmost cell to the next interval's leftmost cell. With $g=F(i+1,j+1)$,
+\[
+ k'-k=1-\delta_i+(1-f)\delta_s+(1-g)\delta_{s+2}.
+\]
+If $\delta_i=0$, both $f$ and $g$ equal one. If $\delta_i=1$, at most one of $\delta_s,\delta_{s+2}$ is one. In either case the difference belongs to $\{0,1\}$.
+
+\textbf{Into $i-1$.} The boundary moves right, so $\delta_j=0$ and $\delta_s=1$. The source and destination each belong to a two-cell interval. The step goes from the leftmost to the rightmost cell. With $g=F(i-1,j+1)$,
+\[
+ k'-k=\delta_{i-1}+f+g .
+\]
+If $\delta_{i-1}=1$, then $f=g=0$. Otherwise the two flags can be set only by $\delta_{j-1}$ and $\delta_{j+1}$ respectively, which cannot both be one. This proves (1).
+
+\pageTitle{03\quad GRAY ORDER}{Route the blocks to their neighbours}
+\textbf{Block lemma.} Let $Q=2^a$, $a\ge1$, and $B$ be a power of two with $T=B/4$ and $T-2\ge6a+2$. Colour a cyclic list of $Q$ blocks arbitrarily red and blue. If $K$ are red, there exists a cyclic listing of all $QB$ words in $[QB]$, differing by one bit at each step, whose $p$th block of $B$ words lies below $KB$ exactly when block $p$ is red.
+
+Write a word as $(u,G(\ell),c,z)$, in descending bit order, with $u\in[Q]$, two bits $c,z$ and a layer $\ell\in[T]$. Here $G(x)=x\oplus\lfloor x/2\rfloor$ is reflected Gray code. It permutes any full binary cube by triangular inversion and consecutive values differ by one bit. The high address $u$ is red for $u<K$ and blue otherwise. Each block will have two paths of $B/2$ vertices each, called arms, indexed by their lane $c=0,1$ outside the first two layers.
+
+\head{Choose the joins between successive blocks}
+There are equally many red-to-blue and blue-to-red transitions, say $b$ of each. Match $b$ red addresses to blue addresses by flipping the top bit. This is possible because the pairs $(u,u+Q/2)$ crossing the cutoff number $\min(K,Q-K)\ge b$. Let $\mu$ interchange matched addresses and fix all others.
+
+Assign each transition $p\to p+1$ a distinct ordered pair $(u,\mu(u))$ of the required colours. The counts agree for all four types. Set $s_1(p)=u$ and $s_0(p+1)=\mu(u)$. Each $s_c$ is a bijection onto $[Q]$. In the two layers reserved for joins, we will connect lane 1 at $u$ to lane 0 at $\mu(u)$. At the far end we must bring the two arms of each block together. Keep lane 0 fixed in address and route lane 1 by the colour-preserving permutation $s_1(p)\mapsto s_0(p)$.
+
+\head{A schedule of disjoint swaps}
+On a full $j$-cube any permutation takes at most $2j$ rounds of disjoint edge swaps \cite{route}. Pair inputs and outputs by one bit. The tokens form edges between their input pairs and output pairs in a 2-regular bipartite multigraph. Colour alternating edges on each cycle. One swap round puts each colour in its own half, recursive routes run in parallel, and one final round restores the desired output bit. The zero-cube needs no swaps.
+
+On an initial interval of addresses take the largest full power-of-two part as a core. Each remaining address has a distinct partner in the core by flipping one high bit. First route core-bound tokens in the core to partners of outside tokens bound for outside. There are enough since the outside is smaller than the core. Swap these pairs. Now every outside-bound token is in the core. Route these to their destination partners and swap all outside pairs. Route the core once more to finish. This takes at most $6a+2$ rounds. Complement all address bits for a final interval. Run both colours in parallel, ignoring empty classes and padding with idle rounds to $T-2$.
+
+\pageTitle{04\quad GRAY ORDER}{Turn the schedule into a single cycle}
+\head{Layers $2,\ldots,T-1$}
+Use one layer per round. At address $u$ enter on port $z=\parity(u)\oplus(\ell\bmod 2)$, where $\parity$ is the parity of the bit count. For an idle token flip $z$. For a swap with $v$, move to $v$ with $z$ unchanged. In both cases the exit port is the complement of the entry port at the destination, since a swap reverses address parity. Thus every port is used once in this layer. The next entry changes only $G(\ell)$. Lane 0 always idles. In the last layer both arms of a block exit at the same address and port, so one flip of $c$ joins them.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.78cm,font=\small\sffamily]
+\foreach \x/\title in {0/Idle,7.3/Swap}{
+\node[deep,font=\bfseries\sffamily] at (\x+3.15,2.95){\title};
+\foreach \y/\name in {2/u,0/v}{
+\node at (\x+.35,\y){$\name$};
+\draw[soft,thin] (\x+2,\y)--(\x+4.3,\y);}
+\foreach \w/\p in {2/0,4.3/1}{
+\node at (\x+\w,-.75){$z=\p$};
+\draw[soft,thin] (\x+\w,0)--(\x+\w,2);}
+\foreach \w/\y in {2/2,4.3/0}{\fill[deep] (\x+\w,\y) circle(3pt);}
+\foreach \w/\y in {2/0,4.3/2}{\draw[deep,thick,fill=white] (\x+\w,\y) circle(3pt);}}
+\draw[deep,very thick,->] (2.14,2)--(4.14,2);
+\draw[deep,very thick,->] (4.16,0)--(2.16,0);
+\draw[rust,very thick,->] (9.3,1.8)--(9.3,.2);
+\draw[rust,very thick,->] (11.6,.2)--(11.6,1.8);
+\end{tikzpicture}
+\end{center}
+\figtext{1}{One lane and two adjacent addresses. Filled points are entrances. Each token uses exactly two words in a layer, including when the two tokens exchange addresses.}
+
+\head{Layers 1 and 0}
+At each address use the triples $(c,z,r)$, where $r=1-\ell$. Starting from the port facing layer 2, follow one row of this table outwards. Write $e=\parity(u)$ and $\bar e=1-e$.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Address and lane & Four triples in order\\
+\midrule
+Fixed address or matched even address, lane $c$ &
+$(c,e,0),\ (c,\bar e,0),\ (c,\bar e,1),\ (c,e,1)$\\
+Matched odd address, lane 0 & $010,\ 000,\ 100,\ 101$\\
+Matched odd address, lane 1 & $110,\ 111,\ 011,\ 001$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two paths at each address partition all eight triples. Each step changes one bit. From layer 1 to layer 2 the port stays at $e$, as required. At a fixed address the outer ends differ only in $c$. On a matched pair the odd address reverses the lanes, so the outer end of arm 1 at either address matches that of arm 0 at the other in all three local bits. Join by flipping the high bit.
+
+Traverse arm 0 of block $p$ inwards and arm 1 outwards. Each arm uses $4+2(T-2)=B/2$ vertices. All its high addresses have the prescribed colour. The joins lead to block $p+1$ cyclically, and all words are used once. This proves the block lemma.
+
+\pageTitle{05\quad ASSEMBLY}{Fill the exact prefix}
+Colour the $Q$ blocks of page 2 red when their chains are long. Apply the lemma with $K=R/B$. Denote the resulting cyclic order of $[W]$ by $\lambda(0),\ldots,\lambda(W-1)$. Chain $i$ is long exactly when $\lambda(i)<R$. For a cell with chain coordinates $(i,k)$ assign
+\[
+ \boxed{\quad f=W\bigl(G(k)\oplus\lfloor C/2\rfloor\bigr)+\lambda(i).\quad}
+\]
+The high field sends $C$ to itself and permutes $[C]$. Indeed $G$ is invertible, and the masked image of $k$ differs from the image of $C$ first at exactly the highest bit where $k$ differs from $C$. The shift cannot affect that bit in the XOR difference. Thus the order relative to $C$ is preserved.
+
+Every high value below $C$ occurs with every low word, and high value $C$ occurs precisely with low words $0,\ldots,R-1$. This is a bijection onto $[CW+R]$. By (1), within a chain at most two Gray steps separate the positions. Across chains the low field changes one bit and the high field changes at most one. As $W$ is a power of two, field distances add. This finishes the upper bound.
+
+\head{Numerical hypotheses}
+The table gives both the direct construction and a smaller construction used below. All entries follow by integer division, with $d=\lfloor(m-W)/Q\rfloor$.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Original rectangle & Tile rectangle\\
+\midrule
+Dimensions & $10^{50}\times10^{51}$ & $5^{50}\times (2^{12}5^{51})$\\
+$W,\ B$ & $2^{166},\ 2^{51}$ & $2^{116},\ 2^{12}$\\
+$a=\log_2(W/B)$ & 115 & 104\\
+$d$ & $155612616798796$ & 283\\
+$4(d+1)\le B$ & $622450467195188\le2^{51}$ & $1136\le4096$\\
+$6a+2\le B/4-2$ & $692\le 2^{49}-2$ & $626\le1022$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\head{An optimal layout with few two-bit steps}
+Apply the same construction to the tile rectangle. Expand each tile into $A=2^{50}$ columns and $J=2^{39}$ rows. Append the two local Gray coordinates as 89 low bits, reversing the horizontal order in odd tile columns and the vertical order in odd tile rows. This fills $[N]$ since each tile gets every local word. Interior edges cost one and the local fields agree across tile boundaries.
+
+Thus a layout attaining two can have a fraction of two-bit edges bounded by
+\[
+ \frac{(m/A-1)n+(n/J-1)m}{2mn-m-n}
+ <\tfrac12(2^{-50}+2^{-39})<9.1\cdot10^{-13}.
+\]
+The earlier three-change layout has a smaller upper bound on this fraction. Minimising the number of two-bit edges subject to $D=2$ is a separate question.
+
+\pageTitle{06\quad COUNTING}{At least 176 edges must cost two}
+Suppose $D=2$ and mark every two-bit edge. Call a unit square affected if any of its edges is marked. We refine the count in Note 02, which gave 157.
+
+\head{Bits that must appear}
+If a bit never flips on an affected square, every horizontal flip of that bit propagates across all rows by the unit-square argument. The same holds vertically. The two directions cannot both occur since they would intersect. Thus this bit is a function of one coordinate and its number of ones is divisible by $m$, since $m\mid n$.
+
+For $t=2^k$ the number of ones in bit $k$ of the exact prefix is
+\[
+ w_k=t\lfloor N/(2t)\rfloor+\max(0,(N\bmod 2t)-t).
+\]
+The 235 indices $101\le k\le335$ all fail divisibility. This finite step can be checked directly in Python with $N=10^{101}$ and $m=10^{50}$.
+\begin{quote}\small\ttfamily
+for k in range(101, 336):\\
+\hspace*{2em}t = 1 << k\\
+\hspace*{2em}assert (t*(N//(2*t)) + max(0, N\%(2*t)-t)) \% m
+\end{quote}
+
+\head{An improved count per component}
+Join affected squares across shared marked edges. In one connected component let $e$ count distinct marked edges, including $b$ on the outside of the rectangle. If $r$ squares have two marks and $s$ have four, then $e=r+2s+b/2$. These are the only options by parity. A square with two marks uses at most three distinct bits, and one with four uses at most four, since all flips cancel in pairs. Visit the squares in spanning-tree order. Each after the first shares two bits with its parent, so the component covers at most $2+e-b/2$ bits.
+
+For $b>0$ we have $b\ge2$ even, giving at most $e+1\le4e/3$ if $e\ge3$. The only exception is $e=2$, a single corner square with two boundary marks. There are at most four, each contributing at most $1/3$ beyond $4e/3$.
+
+For $b=0$ the component is an even-degree graph on grid squares. It decomposes into even cycles of length at least four. For $e\ge6$, $e+2\le4e/3$. If $e=4$, four squares surround a cell. On each square the two marked edges meet and flip distinct pairs of bits by injectivity. The pairs overlap in exactly one bit, since their XOR must be supplied by the two unit edges. Those unit edges add no new bits. The four pairs therefore cover at most $2+1+1+1=5\le 4e/3$ bits.
+
+Writing $E_2$ for the total number of marked edges gives $235\le 4E_2/3+4/3$. Hence $E_2\ge176$. There is no claim that this lower bound is tight.
+
+\pageTitle{07\quad REPRODUCTION}{What the implementation checks}
+Run the following command from the repository root with Python 3.10 or later. No external packages are required.
+\begin{quote}\ttfamily
+python3 research/two\_changes.py
+\end{quote}
+The code tests all 46,233 permutations on one through eight addresses. It then checks the block lemma for every binary pattern with 2, 4 or 8 blocks and for 48 larger patterns. It checks cyclic closure, colour, distinctness and every consecutive Hamming distance. Separate local tests compare 192 horizontal and vertical steps across allowed short patterns of $\delta$.
+
+\head{Complete grid tests}
+Each run below checks the exact label set and counts every edge once. The first two columns are grid dimensions, followed by the two construction parameters and the resulting edge counts.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$m$ & $n$ & $W$ & $B$ & One bit & Two bits\\
+\midrule
+137 & 64 & 128 & 32 & 14,323 & 3,012\\
+273 & 128 & 256 & 64 & 57,763 & 11,724\\
+551 & 192 & 512 & 64 & 170,745 & 40,096\\
+1,095 & 128 & 1,024 & 128 & 229,985 & 49,112\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the two large parameter sets the program verifies the integer conditions and probes the chain coordinates. It uses the lemma's one-bit guarantee for consecutive chain names. It does not generate the large routing schedules. Even the smaller parameter set has $2^{104}$ high addresses. The full-size conclusion follows from the proof on pages 2--6.
+
+\head{Context and status}
+The dimension argument and grid-to-cube problem are classical \cite{chin,chan}. The chain construction draws on the grid simulations of Chan and Chin \cite{simulation}. Routing by matchings is standard \cite{route}. Here the prescribed image forces us to assign short and long chains to specified parts of a cube. The closest incomplete-cube paper identified in our search is \cite{fang}. Its full theorem was unavailable for comparison. This working draft makes no priority claim.
+
+{\small
+\renewcommand{\refname}{\large\sffamily\color{deep}References}
+\begin{thebibliography}{5}
+\setlength{\itemsep}{1pt}
+\bibitem{chin} M.\,Y. Chan and F.\,Y.\,L. Chin. \href{https://doi.org/10.1109/12.5991}{On embedding rectangular grids in hypercubes}. IEEE Transactions on Computers 37 (1988), 1285--1288.
+\bibitem{chan} M.\,Y. Chan. \href{https://doi.org/10.1137/0220052}{Embedding of grids into optimal hypercubes}. SIAM Journal on Computing 20 (1991).
+\bibitem{simulation} M.\,Y. Chan and F.\,Y.\,L. Chin. \href{https://hub.hku.hk/bitstream/10722/54878/2/31800866.pdf?accept=1}{Parallelized simulation of grids by hypercubes}. University of Hong Kong technical report.
+\bibitem{route} N. Alon, F.\,R.\,K. Chung and R.\,L. Graham. \href{https://fanchung.ucsd.edu/ron/papers/94_04_routing.pdf}{Routing permutations on graphs via matchings}. SIAM Journal on Discrete Mathematics 7 (1994), Theorem 4.
+\bibitem{fang} J.-F. Fang, J.\,Y. Hsiao and C.\,Y. Tang. \href{https://doi.org/10.1080/00207160008804962}{Embedding cycles and meshes onto incomplete hypercubes}. International Journal of Computer Mathematics 75 (2000), 1--19.
+\end{thebibliography}}
+\vfill
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the construction, proof and code in response to the author's question. Author approval and independent review are pending. All rights reserved.\par}
+\end{document}
