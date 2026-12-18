@@ -1,8 +1,11 @@
 cff-version: 1.2.0
-message: "If you use this software or reference this artwork, please cite it using the metadata from this file."
+message: "If you reference this work, please cite the archived release. Citation metadata does not grant a license to use the work."
 type: software
 title: "A Googol of Glyphs: A Finite Procedural Artwork Beyond Its Display"
 version: "1.0.0"
+date-released: "2026-12-18"
+doi: "10.5281/zenodo.25368998"
+url: "https://doi.org/10.5281/zenodo.25368998"
 authors:
   - family-names: "Yakunin"
     given-names: "Mykyta"

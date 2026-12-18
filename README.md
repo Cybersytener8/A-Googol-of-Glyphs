@@ -4,6 +4,8 @@
 
 **Mykyta Yakunin · December 2026**
 
+[Archived release v1.0.0 · DOI: 10.5281/zenodo.25368998](https://doi.org/10.5281/zenodo.25368998) · [GitHub release](https://github.com/Cybersytener8/A-Googol-of-Glyphs/releases/tag/v1.0.0)
+
 > Can a finite artwork contain more distinct objects than there are baryons in the observable universe, without requiring a correspondingly large file?
 
 A Googol of Glyphs is an experiment in mathematical art, procedural geometry and descriptive complexity. It defines a single planar artwork containing exactly **10¹⁰⁰ connected components** — one googol of individually addressable, perforated phallic glyphs.
@@ -100,6 +102,7 @@ The zero-dependency Node.js suite verifies the polygon geometry, symmetry, disk 
 | [figure1.png](figure1.png) and [generate_figure.py](generate_figure.py) | Reproducible three-scale illustration |
 | [test.js](test.js) | Automated verification and regression checks |
 | [CITATION.cff](CITATION.cff) | Citation metadata |
+| [COPYRIGHT.md](COPYRIGHT.md) | Copyright and rights notice |
 | [docs/manuscript.md](docs/manuscript.md) | Archived earlier manuscript |
 
 ## Scope and limitations
@@ -108,11 +111,17 @@ The zero-dependency Node.js suite verifies the polygon geometry, symmetry, disk 
 - The compact procedural definition does not imply that a fully resolved raster can be stored or displayed at comparable cost.
 - No googol-sized physical collection or raster has been produced.
 - The project is an expository mathematical-art experiment, not a claim of a new theorem in information theory or cosmology.
-- The manuscript remains a working text; author review of the final prose and AI disclosure, independent mathematical review, and a fuller prior-art review are still needed. No DOI is claimed.
+- The manuscript remains a working text; author review of the final prose and AI disclosure, independent mathematical review, and a fuller prior-art review are still needed. The DOI identifies the archived software release (which includes the working manuscript), not an independently peer-reviewed article.
 
 ## Suggested citation
 
-Yakunin, Mykyta. *A Googol of Glyphs: A Finite Procedural Artwork Beyond Its Display*. Working manuscript and interactive artwork, December 2026.
+Yakunin, M. (2026). *A Googol of Glyphs: A Finite Procedural Artwork Beyond Its Display* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25368998
+
+Version-specific DOI: [10.5281/zenodo.25368998](https://doi.org/10.5281/zenodo.25368998). All-versions DOI: [10.5281/zenodo.25368997](https://doi.org/10.5281/zenodo.25368997).
+
+## Copyright and rights
+
+**Copyright © 2026 Mykyta Yakunin. All rights reserved.** The work is publicly available for reference and citation; no additional permission to reproduce, distribute, adapt, or commercially exploit the author's protected material is granted. Applicable law, platform terms, and any third-party licenses remain unaffected. See [COPYRIGHT.md](COPYRIGHT.md). The Zenodo archive uses an explicit custom All rights reserved designation.
 
 ## References
 
