@@ -36,10 +36,25 @@ Can we arrange **10¹⁰¹ glyphs** in a rectangle of 10⁵⁰ columns and 10⁵
 
 **[Two changes suffice](research/two-changes.pdf)** presents a proposed proof that the optimal maximum is **two**. It groups long and short chains into blocks and gives a cyclic Gray ordering that assigns the required numbers to each group. The proof also gives a layout in which fewer than one edge in a trillion costs two bits, and shows that every optimal layout must have at least 176 two-bit edges.
 
-The [new proof](research/two-changes.tex) awaits independent review. Its full permutation tables are too large to store. The [Python companion](research/two_changes.py) constructs complete smaller examples, checks the routing and tests the full-size chain arithmetic. Run it with Python 3.10 or later.
+### Try the full two-change layout
+
+[Direct access to ten googols](research/direct-grid.pdf) gives a way to compute any cell or rank without storing the permutation tables. It specializes the tile construction on page 6 of Note 03. Download [direct_grid.py](research/direct_grid.py) or run the following from the repository root with Python 3.10 or later. All three commands work offline with the standard library.
+
+```bash
+python3 research/direct_grid.py step 2251799813685248 549755813887
+python3 research/direct_grid.py encode 5 1
+python3 research/direct_grid.py decode 0
+```
+
+The first command lists the four neighbours and the sites that change. Moving down to row **549755813888** flips only sites **205 and 206**. Site zero is the least significant bit. The other commands convert zero-based coordinates to a rank and a rank to coordinates.
+
+### Check the argument
+
+The [proof source](research/two-changes.tex) and [direct-access supplement](research/direct-grid.tex) await independent review. The [original companion](research/two_changes.py) tests the general routing method. The [audit](research/audit_grid.py) separately reconstructs the chain counts, tests the explicit schedule on two complete grids and probes the full layout. Page 5 of Note 04 describes the checks and their limits.
 
 ```bash
 python3 research/two_changes.py
+python3 research/audit_grid.py
 ```
 
 ### Earlier layouts with random access

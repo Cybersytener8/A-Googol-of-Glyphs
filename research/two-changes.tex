@@ -42,7 +42,7 @@
 \pdfbookmark[1]{Two changes suffice}{start}
 {\sffamily\bfseries\fontsize{28}{32}\selectfont Two changes suffice\par}
 {\Large\sffamily\color{deep}A grid labelling with an exact binary prefix\par}
-{\sffamily Mykyta Yakunin's \emph{A Googol of Glyphs} project\enspace $\cdot$\enspace Working note 03\par}
+{\sffamily Mykyta Yakunin's \emph{A Googol of Glyphs} project\enspace $\cdot$\enspace Note 03, rev. 2\par}
 
 \head{The question}
 Let $[s]=\{0,\ldots,s-1\}$ and take $m=10^{50}$, $n=10^{51}$, $N=mn=10^{101}$. Give each cell of $[m]\times[n]$ a distinct label in $[N]$. Two cells are neighbours if they share a side. There is no wraparound. A step costs the Hamming distance between the labels, the number of hole sites that change. Write $D(f)$ for the maximum cost of a step in a labelling $f$.
@@ -74,7 +74,7 @@ A full-cube embedding can leave unused words anywhere \cite{chan}. Here the unus
 \end{tikzpicture}
 \end{center}
 
-\textbf{Scope.} This is an existence proof. The permutation tables are enormous. The companion code constructs smaller examples and checks the numerical hypotheses. It cannot serve random-access queries on the full layout. The original one-googol artwork remains unchanged. Independent review is pending.
+\textbf{Scope.} The general proof uses large permutation tables. The companion code tests smaller examples. Note 04, \emph{Direct access to ten googols}, gives a table-free schedule for the tile construction on page 6 and implements full-scale queries. Independent review is pending.
 
 \pageTitle{01\quad CHAINS}{Make long chains occur in whole blocks}
 We use $W$ chains, indexed by $i\in[W]$. Both $W$ and the block length $B$ are powers of two, $B\mid n$, and $Q=W/B=2^a$ with $a\ge1$. Write
@@ -153,7 +153,7 @@ Assign each transition $p\to p+1$ a distinct ordered pair $(u,\mu(u))$ of the re
 \head{A schedule of disjoint swaps}
 On a full $j$-cube any permutation takes at most $2j$ rounds of disjoint edge swaps \cite{route}. Pair inputs and outputs by one bit. The tokens form edges between their input pairs and output pairs in a 2-regular bipartite multigraph. Colour alternating edges on each cycle. One swap round puts each colour in its own half, recursive routes run in parallel, and one final round restores the desired output bit. The zero-cube needs no swaps.
 
-On an initial interval of addresses take the largest full power-of-two part as a core. Each remaining address has a distinct partner in the core by flipping one high bit. First route core-bound tokens in the core to partners of outside tokens bound for outside. There are enough since the outside is smaller than the core. Swap these pairs. Now every outside-bound token is in the core. Route these to their destination partners and swap all outside pairs. Route the core once more to finish. This takes at most $6a+2$ rounds. Complement all address bits for a final interval. Run both colours in parallel, ignoring empty classes and padding with idle rounds to $T-2$.
+On a nonempty initial interval of addresses take the largest full power-of-two part as a core. Each remaining address has a distinct partner in the core by flipping one high bit. First route core-bound tokens in the core to partners of outside tokens bound for outside. If the core and outside have sizes $P>U$ and $f$ outside tokens stay outside, the core holds $P-U+f\ge f$ core-bound tokens. Swap these pairs. Now every outside-bound token is in the core. Route these to their destination partners and swap all outside pairs. Route the core once more to finish. This takes at most $6a+2$ rounds. Complement all address bits for a final interval. Run both colours in parallel, ignoring empty classes and padding with idle rounds to $T-2$.
 
 \pageTitle{04\quad GRAY ORDER}{Turn the schedule into a single cycle}
 \head{Layers $2,\ldots,T-1$}
@@ -180,20 +180,20 @@ Use one layer per round. At address $u$ enter on port $z=\parity(u)\oplus(\ell\b
 \figtext{1}{One lane and two adjacent addresses. Filled points are entrances. Each token uses exactly two words in a layer, including when the two tokens exchange addresses.}
 
 \head{Layers 1 and 0}
-At each address use the triples $(c,z,r)$, where $r=1-\ell$. Starting from the port facing layer 2, follow one row of this table outwards. Write $e=\parity(u)$ and $\bar e=1-e$.
+At each address use the triples $(c,z,r)$, where $r=1-\ell$. Starting from the port facing layer 2, follow one row of this table outwards. Write $e=\parity(u)$ and $\bar e=1-e$. This is the parity of the number of ones in $u$.
 \begin{center}
 \begin{tabular}{@{}ll@{}}
 \toprule
 Address and lane & Four triples in order\\
 \midrule
-Fixed address or matched even address, lane $c$ &
+Fixed (either $e$) or paired ($e=0$), lane $c$ &
 $(c,e,0),\ (c,\bar e,0),\ (c,\bar e,1),\ (c,e,1)$\\
-Matched odd address, lane 0 & $010,\ 000,\ 100,\ 101$\\
-Matched odd address, lane 1 & $110,\ 111,\ 011,\ 001$\\
+Matched with $e=1$, lane 0 & $010,\ 000,\ 100,\ 101$\\
+Matched with $e=1$, lane 1 & $110,\ 111,\ 011,\ 001$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The two paths at each address partition all eight triples. Each step changes one bit. From layer 1 to layer 2 the port stays at $e$, as required. At a fixed address the outer ends differ only in $c$. On a matched pair the odd address reverses the lanes, so the outer end of arm 1 at either address matches that of arm 0 at the other in all three local bits. Join by flipping the high bit.
+The two paths at each address partition all eight triples. Each step changes one bit. From layer 1 to layer 2 the port stays at $e$, as required. At a fixed address the outer ends differ only in $c$. On a matched pair the address of odd Hamming weight reverses the lanes, so the outer end of arm 1 at either address matches that of arm 0 at the other in all three local bits. Join by flipping the high bit.
 
 Traverse arm 0 of block $p$ inwards and arm 1 outwards. Each arm uses $4+2(T-2)=B/2$ vertices. All its high addresses have the prescribed colour. The joins lead to block $p+1$ cyclically, and all words are used once. This proves the block lemma.
 
@@ -267,7 +267,7 @@ python3 research/two\_changes.py
 The code tests all 46,233 permutations on one through eight addresses. It then checks the block lemma for every binary pattern with 2, 4 or 8 blocks and for 48 larger patterns. It checks cyclic closure, colour, distinctness and every consecutive Hamming distance. Separate local tests compare 192 horizontal and vertical steps across allowed short patterns of $\delta$.
 
 \head{Complete grid tests}
-Each run below checks the exact label set and counts every edge once. The first two columns are grid dimensions, followed by the two construction parameters and the resulting edge counts.
+Each run below checks the exact label set and counts every edge once. Rows 1 and 3 use fewer layers than the sufficient bound on page 2. Their particular schedules fit anyway. Rows 2 and 4 meet that bound.
 \begin{center}
 \begin{tabular}{@{}rrrrrr@{}}
 \toprule
@@ -280,7 +280,7 @@ $m$ & $n$ & $W$ & $B$ & One bit & Two bits\\
 \bottomrule
 \end{tabular}
 \end{center}
-For the two large parameter sets the program verifies the integer conditions and probes the chain coordinates. It uses the lemma's one-bit guarantee for consecutive chain names. It does not generate the large routing schedules. Even the smaller parameter set has $2^{104}$ high addresses. The full-size conclusion follows from the proof on pages 2--6.
+For both large grids the program checks the integer conditions and probes chain coordinates, assuming the one-bit property of consecutive names. Note 04 tests the actual words in a concrete full-size construction.
 
 \head{Context and status}
 The dimension argument and grid-to-cube problem are classical \cite{chin,chan}. The chain construction draws on the grid simulations of Chan and Chin \cite{simulation}. Routing by matchings is standard \cite{route}. Here the prescribed image forces us to assign short and long chains to specified parts of a cube. The closest incomplete-cube paper identified in our search is \cite{fang}. Its full theorem was unavailable for comparison. This working draft makes no priority claim.

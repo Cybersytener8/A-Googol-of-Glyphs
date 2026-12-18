@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={Direct access to ten googols},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Research note\enspace $\cdot$\enspace 04\enspace $\cdot$\enspace 18 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+\newcommand{\parity}{\operatorname{par}}
+\newcommand{\calB}{\mathcal B}
+\pdfbookmark[1]{Direct access to ten googols}{start}
+{\sffamily\bfseries\fontsize{26}{31}\selectfont Direct access to ten googols\par}
+{\Large\sffamily\color{deep}A reversible two-change layout without a routing table\par}
+{\sffamily Mykyta Yakunin's \emph{A Googol of Glyphs} project\enspace $\cdot$\enspace Working note 04\par}
+
+\head{Result}
+Write $[s]=\{0,\ldots,s-1\}$. Note 03, \emph{Two changes suffice}, gave an existence proof for a bijection $[10^{50}]\times[10^{51}]\to[10^{101}]$ with maximum Hamming distance two across shared sides. Its general procedure builds a permutation on at least $2^{104}$ addresses for the two parameter sets in that note. We give an explicit schedule for the second set. Both directions of the bijection can now be evaluated with integer arithmetic on a single address.
+
+\begin{center}
+\colorbox{pale}{\parbox{.925\linewidth}{\vspace{4pt}\centering
+{\sffamily\bfseries\color{deep}A full-scale example with two changes}\par
+$(2251799813685248,\ 549755813887)$\par
+$\downarrow$\par
+$(2251799813685248,\ 549755813888)$\par
+{\small Only bits 205 and 206 change, numbering from zero at the low end.}\par\vspace{3pt}}}
+\end{center}
+The same construction keeps the fraction of two-bit edges below $9.1\times10^{-13}$. The sample above was deliberately chosen on a tile boundary.
+
+\head{Run it}
+From the repository root use Python 3.10 or later. The query script uses the standard library and works on its own. Coordinates and ranks start at zero.
+\begin{quote}\small\ttfamily
+python3 research/direct\_grid.py step 2251799813685248 549755813887\\
+python3 research/direct\_grid.py encode 5 1\\
+python3 research/direct\_grid.py decode 0\\
+python3 research/audit\_grid.py
+\end{quote}
+
+\head{What needed to change}
+The chain lengths of Note 03 prescribe a sequence of red and blue blocks. The general construction handles any such sequence. Here its colours follow a modular rotation. We exploit that structure to connect blocks by at most nine reversals of initial intervals. Each reversal consists of single-bit swaps in parallel. To answer one query we track just the address that the query touches.
+
+Pages 2--4 specify the new schedule and its inverse. Page 5 records the audit, including two corrections to the presentation of Note 03. Independent mathematical review is still needed.
+
+\pageTitle{01\quad CONSTRUCTION}{Read the colours as a rotation}
+Start with the tile grid of Note 03. The dimensions and the chain parameters are
+\[
+ M=5^{50},\quad H=2^{12}5^{51},\quad W=2^{116},\quad B=4096,
+ \quad Q=W/B=2^{104}.
+\]
+Define $d,t,C,R$ by Euclidean division, $M-W=dQ+t$ and $MH=CW+R$. Set $h=H/B$ and $K=R/B$. Then $K=ht\bmod Q$, since $MH/B=h(W+dQ+t)$. The integer checks give
+\[
+\begin{aligned}
+ d&=283,\qquad 4(d+1)=1136\le B,\\
+ t&=1170315621858447425520065801561,\\
+ K&=9204212755100882870072725376181.
+\end{aligned}
+\]
+In particular $t$ is odd and $0<t\le K<Q/2$.
+
+\head{Two colours and a moving address}
+By the window formula of Note 03, page 2, block $p\in[Q]$ is long (red) if and only if $(pt\bmod Q)\ge Q-K$. Put
+\[
+ r_p=(pt+K)\bmod Q.
+\]
+This permutation of $[Q]$ places red blocks precisely in $[K]$. Consecutive addresses advance by $t$ modulo $Q$. We want to join the end of block $p$ to the start of $p+1$, with a one-bit step even at a change of colour.
+
+\head{Align the two colour changes}
+Write $J=Q/2$, $L=J-K+t$. Define $A$ to rotate the last $L$ addresses of $[Q]$ to the right by $t$, fixing all others. A right rotation adds $t$ to the relative index modulo the interval length. This interval begins at $J+K-t$ and is entirely blue.
+
+Define $\mu$ by exchanging each address in $[K-t,K)$ with its partner $J$ higher, fixing all other addresses. Each exchange flips the top bit. The two sets of outgoing addresses at a colour change are $[K-t,K)$ and $[Q-t,Q)$. The map $A$ fixes the first and sends the second to $[J+K-t,J+K)$. Thus $\mu$ pairs exactly the two kinds of colour change.
+
+For the arm facing the next block and the arm arriving from the previous block choose
+\[
+ s_1(p)=A(r_p),\qquad s_0(p)=\mu\bigl(A((r_p-t)\bmod Q)\bigr).
+\]
+Both are permutations and both have block $p$'s colour. Also $s_0(p+1)=\mu(s_1(p))$, which is the required join condition in Note 03.
+
+\pageTitle{02\quad ROUTING}{Nine reversals suffice}
+Lane 0 stays put. Lane 1 must move $s_1(p)$ to $s_0(p)$. On the red addresses this is a left rotation by $t$ within $[K]$. For $r_p<t$ the incoming address wraps into the last $t$ red positions through $\mu$. Otherwise the address simply decreases by $t$.
+
+On blue addresses first undo $A$, then rotate $[K,Q)$ left by $t$, then apply $A$. For $r_p\ge K+t$ the incoming address is $A(r_p-t)$. For $K\le r_p<K+t$ the blue rotation first sends $r_p$ to $Q-t+r_p-K$, and $A$ sends this to $J+r_p-t$. That is exactly $\mu(A(r_p-t))$.
+
+\head{The program}
+Complement the $104$ address bits for the blue calculation. This relabels the blue interval as $[S]$, $S=Q-K$, and reverses the direction of every rotation. Complementation is a change of coordinates, so it costs no physical step. Let $P_b$ reverse $[b]$ and fix the rest. The table gives reversal lengths in execution order.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Addresses & Rotation in working coordinates & Lengths\\
+\midrule
+Red & Left by $t$ on $[K]$ & $t,\ K,\ K-t$\\
+Blue, first & Right by $t$ on $[L]$ & $L-t,\ L,\ t$\\
+Blue, second & Right by $t$ on $[S]$ & $S-t,\ S,\ t$\\
+Blue, third & Left by $t$ on $[L]$ & $t,\ L,\ L-t$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, reversing the first $t$ entries, then the entire interval, then the first $K-t$ entries sends index $x$ to $x-t\bmod K$. Running the three reversals backwards gives the inverse.
+
+\head{One reversal in $a=104$ rounds}
+For $x<b$ process bits $k=0,\ldots,a-1$ in order. With $z=x\bmod 2^k$ using the current address, flip bit $k$ exactly when bit $k$ of $b-1-z$ is one. Addresses outside $[b]$ stay fixed.
+
+Indeed the class $z\bmod 2^k$ in $[b]$ contains $1+\lfloor(b-1-z)/2^k\rfloor$ entries. When this count is even, pair successive entries and exchange them by bit $k$. Otherwise leave them alone. To verify the final permutation, split $[b]$ by parity. For even $b$ the reversal first exchanges parity partners, while for odd $b$ it keeps parity. Within each destination parity class the remaining order must be reversed. The rule recurses on exactly those classes. Induction ends at singletons.
+
+The two colours run concurrently in at most $9a=936$ rounds, fitting the $B/4-2=1022$ layers. Pad with idle rounds. The block lemma of Note 03 now applies with this specific schedule.
+
+\pageTitle{03\quad QUERIES}{Follow one word in either direction}
+The following details specify how to use Note 03 without enumerating the cycle. The symbol $G$ denotes reflected Gray code and $\operatorname{par}$ denotes parity of Hamming weight.
+
+\head{Chain index to low word}
+For $i=pB+s$, take arm $c=0$ and offset $v=s$ if $s<B/2$. Otherwise take $c=1$ and $v=B-1-s$. Begin at $u=s_c(p)$. For $v<4$ use the join table of Note 03, page 5, read from the outer end towards layer 2. The lane bit stored in the join can differ from the arm index.
+
+For $v\ge4$ set $\ell=\lfloor v/2\rfloor$ and $o=v\bmod 2$. In arm 1 apply the first $\ell-2+o$ rounds to $u$. Arm 0 keeps $u$ fixed. The word, high bits first, is
+\[
+ \lambda(i)=(u,G(\ell),c,z),\qquad z=(\operatorname{par}(u)+\ell+o)\bmod 2 .
+\]
+Use $P_b(x)=b-1-x$ for a complete reversal on its active interval. At most one reversal is partial. Only this one requires following individual bits.
+
+\head{Low word to chain index}
+The bottom 12 bits encode the layer, lane and port. Values below eight belong to the two join layers. Look up the unique arm and offset in the two paths at that address. Otherwise invert $G$ to recover $\ell$, recover $o=(z+\operatorname{par}(u)+\ell)\bmod2$, and set $v=2\ell+o$. Undo the executed rounds in reverse order for arm 1. Every individual round is an involution.
+
+With $u$ now the starting address, recover $r_p$ as $A^{-1}(u)$ in arm 1 or as $A^{-1}(\mu(u))+t\bmod Q$ in arm 0. Then
+\[
+ p=(r_p-K)t^{-1}\bmod Q.
+\]
+The inverse exists since $t$ is odd. The offset formula above recovers $s$.
+
+\head{From the tile to the full rectangle}
+Use Note 03, pages 2--3 and 6, to locate chain $i$ and position $k$ by a binary search on the row boundaries. In reverse, decode the two fields and binary search the increasing counts $E_i(j)$ to locate the row. The interval order fixes the column.
+
+Append the low 39 bits of $G(y)$ and then the low 50 bits of $G(x)$ for the full cell $(x,y)$. These are precisely the reflected coordinates of Note 03 since the next binary bit toggles the highest local Gray bit. To invert, prepend the Gray code of the corresponding tile coordinate to each local field and undo Gray coding. All ranks in $[10^{101}]$ occur exactly once.
+
+\textbf{Cost.} Each query uses logarithmically many boundary evaluations, at most nine reversal evaluations and at most 104 individual bit stages. There is no array indexed by all $Q$ addresses. Arithmetic costs depend on the operand lengths.
+
+\pageTitle{04\quad AUDIT}{Trying to break the construction}
+The baseline is \href{https://github.com/Cybersytener8/A-Googol-of-Glyphs/tree/74d50fcdf045891a2dea9ef8ae216448698fd790/research}{Note 03 as first posted}. The audit found no counterexample to the maximum of two. It identified two points needing clarification. Both are addressed in revision 2.
+
+\head{Two potential traps}
+\textbf{Parity.} At a join, the high addresses in a matched pair have opposite Hamming-weight parity. Their numerical parity is the same for $a\ge2$. For instance 0 and 4 are both even. Misreading the table as numerical parity gives identical path conventions to both ends and the proposed connecting edge changes two bits instead of one. The original code already used Hamming weight.
+
+\textbf{Layer budgets.} The original tests with $137\times64$ and $551\times192$ cells have fewer layers than the general sufficient bound. Their actual schedules fit. We retained those stress cases and added two grids satisfying both the sufficient bound and the stronger budget on page 3. Both require an extra bit for a unit-cost embedding by the dimension argument.
+
+\head{Reproducible checks}
+The audit does not import the original proof companion. It enumerates local placements, transcribes the join triples, and reconstructs all four original edge histograms by counting chain positions directly. A step of length two in a reflected Gray path flips two distinct bits, so (1) of Note 03 makes the chain-coordinate distance exact. For the tests below it also calls the new implementation and compares actual binary labels.
+
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Width & Height & $W$ & $B$ & One-bit edges & Two-bit edges\\
+\midrule
+1,097 & 384 & 1,024 & 128 & 688,067 & 152,948\\
+4,387 & 1,792 & 4,096 & 256 & 12,853,616 & 2,863,213\\
+\bottomrule
+\end{tabular}
+\end{center}
+All 8,282,752 labels across the two tests were checked for coverage and uniqueness within their grid. All 16,557,844 edges were checked. The query functions were compared with row enumeration on every cell of the first grid and every 997th cell of the second.
+
+The tests also cover 300 local steps, 147,174 reversal-stage cases and 85 complete small cycles. At full size the audit examines 86,016 successive Gray edges in 21 selected blocks, 3,012 cell edges and 506 rank round trips. These targeted cases are not a frequency estimate. The bound on page 1 follows from counting tile boundaries.
+
+\head{Limits}
+The check is a second implementation of parts of the argument by the same assistant. It is neither external peer review nor a machine-checked proof. Novelty remains unverified. This schedule uses the particular arithmetic on page 2. The general block lemma of Note 03 has wider scope.
+
+\vfill
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the explicit schedule, proof and code. The companion is Note 03, \emph{Two changes suffice}, revision 2. All rights reserved.\par}
+\end{document}
