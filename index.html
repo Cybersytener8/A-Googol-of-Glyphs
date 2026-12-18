@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A Googol of Glyphs — Extinction Observatory</title>
+<style>
+  :root {
+    --bg: #06080d;
+    --bg-elev: #0b0f18;
+    --bg-panel: #090d15;
+    --line: #182032;
+    --line-strong: #273450;
+    --fg: #eef2fa;
+    --fg-dim: #9aa7c0;
+    --fg-muted: #5d6a85;
+    --coral: #ff4d6d;
+    --emerald: #34d399;
+    --accent: #7aa2ff;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Optical ambient caustic background */
+  #ambient-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+    transition: background 0.6s ease, opacity 0.4s ease;
+    background:
+      radial-gradient(60% 50% at 35% 45%, hsla(220, 80%, 55%, 0.11), transparent 70%),
+      radial-gradient(45% 45% at 65% 55%, hsla(275, 75%, 58%, 0.08), transparent 72%);
+  }
+  body.mode-mono #ambient-glow { opacity: 0; }
+
+  /* App Shell */
+  .shell {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Header Bar */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(6, 8, 13, 0.88);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+  .brand .subtitle {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg-panel);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-dim);
+  }
+  .stat-pill strong { color: var(--fg); font-weight: 600; }
+  .stat-pill.lost strong { color: var(--coral); }
+
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg-panel);
+    overflow: hidden;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--fg-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .seg button.active {
+    background: #172033;
+    color: var(--fg);
+  }
+  .seg button:hover:not(.active) { color: var(--fg-dim); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg-elev);
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.08s;
+    user-select: none;
+  }
+  .btn:hover { border-color: var(--line-strong); background: #111827; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+    font-weight: 600;
+  }
+  .btn.primary:hover { background: #ffffff; }
+  .btn.active-toggle {
+    border-color: var(--coral);
+    color: var(--coral);
+    background: rgba(255, 77, 109, 0.09);
+  }
+  .btn.active-loupe {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(122, 162, 255, 0.1);
+  }
+  .btn.preserved {
+    border-color: var(--emerald);
+    color: var(--emerald);
+    background: rgba(52, 211, 153, 0.09);
+  }
+
+  /* Main 2-Column Observatory Grid */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 410px;
+    min-height: 0;
+  }
+
+  /* Left: Monumental Specimen Stage */
+  .stage-pane {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 24px 20px;
+    border-right: 1px solid var(--line);
+    min-height: calc(100vh - 54px);
+    overflow: hidden;
+  }
+
+  .stage-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 2;
+  }
+
+  .proof-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hud-readout {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg-dim);
+    background: rgba(9, 13, 21, 0.85);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-variant-numeric: tabular-nums;
+    min-height: 27px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-readout .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* Central SVG Canvas Frame */
+  .stage-center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 12px 0;
+    min-height: 360px;
+  }
+
+  .specimen-frame {
+    position: relative;
+    width: min(100%, 560px);
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 45%, rgba(18, 25, 42, 0.45), rgba(6, 8, 13, 0.96) 72%);
+    overflow: hidden;
+    touch-action: pan-x;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  }
+  body.mode-mono .specimen-frame {
+    background: #06080d;
+    box-shadow: none;
+  }
+
+  /* Optical scanline flash on transition */
+  .scan-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, rgba(160, 195, 255, 0.14) 50%, transparent 100%);
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  .scan-flash.run {
+    animation: scanSweep 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes scanSweep {
+    0% { transform: translateY(-100%); opacity: 0.9; }
+    100% { transform: translateY(100%); opacity: 0; }
+  }
+
+  #specimen-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: opacity 0.14s ease;
+  }
+  #specimen-svg.dissolve { opacity: 0.35; }
+
+  .hole-hit {
+    fill: transparent;
+    stroke: transparent;
+    cursor: pointer;
+    transition: stroke 0.1s ease, fill 0.1s ease;
+  }
+  .hole-hit:hover {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    fill: rgba(122, 162, 255, 0.25);
+  }
+
+  /* Corner reticles */
+  .reticle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+    border-color: var(--line-strong);
+    border-style: solid;
+  }
+  .r-tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+  .r-tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+  .r-bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
+  .r-br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+
+  .stage-bottom-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 2;
+  }
+
+  .extinction-line {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg-muted);
+    text-align: center;
+    min-height: 16px;
+  }
+  .extinction-line span.warn { color: var(--coral); }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* Right: Telemetry & Controls Rail */
+  .rail {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-panel);
+    overflow-y: auto;
+    max-height: calc(100vh - 54px);
+  }
+
+  .panel-sec {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sec-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .sec-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--fg-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Rank Box */
+  .rank-box {
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.5;
+    color: #c8d3e8;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 9px 10px;
+    word-break: break-all;
+    user-select: all;
+    letter-spacing: 0.03em;
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .preset-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 7px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--fg-dim);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--line-strong); color: var(--fg); }
+
+  /* Telemetry KV Grid */
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kv {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .kv.full { grid-column: 1 / -1; }
+  .kv-k {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fg-muted);
+    margin-bottom: 3px;
+  }
+  .kv-v {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+    line-height: 1.4;
+  }
+
+  /* 10x10 Base-100 Spatial Radar */
+  .radar-wrap {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  #radar-grid {
+    width: 170px;
+    height: 170px;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .r-cell {
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .r-cell:hover { outline: 1px solid #fff; z-index: 2; }
+  .r-cell.active::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 0 6px #ffffff;
+  }
+  .radar-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--fg-dim);
+    line-height: 1.45;
+  }
+  .colorbar {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #102a38, #1f335c, #4a286b, #a1357c);
+    margin-top: 2px;
+  }
+  .cb-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--fg-muted);
+  }
+
+  /* Burn Speed Controls */
+  .speed-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .speed-btn {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    padding: 6px 4px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg-dim);
+    cursor: pointer;
+    text-align: center;
+  }
+  .speed-btn.active {
+    background: rgba(255, 77, 109, 0.14);
+    border-color: var(--coral);
+    color: var(--coral);
+    font-weight: 600;
+  }
+
+  /* Drawers / Modals (Vault & Jump) */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 5, 9, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    width: min(100%, 520px);
+    background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+  }
+  .modal textarea {
+    width: 100%;
+    min-height: 76px;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px;
+    resize: vertical;
+  }
+  .modal textarea:focus { outline: none; border-color: var(--accent); }
+
+  /* Vault Drawer */
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(100%, 380px);
+    background: var(--bg-elev);
+    border-left: 1px solid var(--line-strong);
+    z-index: 60;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .vault-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .vault-thumb {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #06080d;
+    cursor: pointer;
+  }
+  .vault-meta {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--fg-dim);
+  }
+  .vault-rank {
+    color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+    cursor: pointer;
+  }
+  .vault-actions { display: flex; gap: 6px; margin-top: 6px; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: #141c2e;
+    border: 1px solid var(--line-strong);
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 80;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .workspace { grid-template-columns: 1fr; }
+    .stage-pane {
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      min-height: auto;
+      padding: 14px 14px 18px;
+    }
+    .rail { max-height: none; overflow-y: visible; }
+  }
+</style>
+</head>
+<body>
+<div id="ambient-glow"></div>
+
+<div class="shell">
+  <!-- Top Observatory Header -->
+  <header>
+    <div class="brand">
+      <h1>A Googol of Glyphs</h1>
+      <span class="subtitle">Extinction Observatory · N = 10¹⁰⁰ · E(2) Non-Congruent · x₀ = 453</span>
+    </div>
+
+    <div class="header-controls">
+      <div class="stat-pill">OBSERVED: <strong id="stat-observed">1</strong></div>
+      <div class="stat-pill lost">LOST FOREVER: <strong id="stat-lost">0</strong></div>
+
+      <div class="seg" role="group" aria-label="Visual Mode">
+        <button id="mode-optical" class="active" type="button">Optical</button>
+        <button id="mode-mono" type="button">Proof Mono</button>
+      </div>
+
+      <button id="btn-sound" class="btn" type="button">Sound: OFF</button>
+      <button id="btn-vault" class="btn" type="button">Vault (<span id="vault-count">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Monumental Stage -->
+    <section class="stage-pane" id="stage-pane">
+      <div class="stage-top-bar">
+        <div class="proof-controls">
+          <button id="btn-mirror" class="btn" type="button">Mirror R(x,y)=(1−x,y)</button>
+          <button id="btn-loupe" class="btn" type="button">Shaft Loupe (2.8×)</button>
+          <button id="btn-jump-open" class="btn" type="button">Jump to Rank</button>
+        </div>
+        <div class="hud-readout" id="hud-readout">
+          <span class="dot"></span>
+          <span>Hover shaft lattice (333 bits) to inspect · Click to toggle</span>
+        </div>
+      </div>
+
+      <div class="stage-center">
+        <div class="specimen-frame" id="specimen-frame">
+          <div class="reticle r-tl"></div>
+          <div class="reticle r-tr"></div>
+          <div class="reticle r-bl"></div>
+          <div class="reticle r-br"></div>
+          <div class="scan-flash" id="scan-flash"></div>
+
+          <svg id="specimen-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" aria-label="Specimen glyph">
+            <defs>
+              <linearGradient id="opt-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop id="grad-s1" offset="0%" stop-color="#c4d7ff" />
+                <stop id="grad-s2" offset="50%" stop-color="#8ca9ff" />
+                <stop id="grad-s3" offset="100%" stop-color="#b99aff" />
+              </linearGradient>
+              <filter id="opt-aura" x="-15%" y="-15%" width="130%" height="130%">
+                <feGaussianBlur stdDeviation="12" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Subtle axis of symmetry x = 500 when Mirror is active -->
+            <line id="sym-axis" x1="500" y1="70" x2="500" y2="850" stroke="#ff4d6d" stroke-width="1" stroke-dasharray="6 6" opacity="0" />
+
+            <!-- Primary Canonical Glyph S_r -->
+            <path id="glyph-path" fill="url(#opt-grad)" fill-rule="evenodd" d="" />
+
+            <!-- Reflected Mirror Overlay R(S_r) -->
+            <g id="mirror-layer" opacity="0" pointer-events="none">
+              <path id="mirror-outline" fill="none" stroke="#ff4d6d" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.65" d="" />
+              <g id="mirror-holes"></g>
+            </g>
+
+            <!-- Interactive 333-bit Lattice Hit Targets -->
+            <g id="lattice-hits"></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stage-bottom-bar">
+        <div class="extinction-line" id="extinction-line">
+          Scroll, swipe, or press <kbd>Space</kbd> / <kbd>↓</kbd> to summon an unseen specimen from [0, 10¹⁰⁰).
+        </div>
+        <div class="action-row">
+          <button id="btn-next" class="btn primary" type="button">Next Unseen →</button>
+          <button id="btn-preserve" class="btn" type="button">Preserve Specimen</button>
+          <button id="btn-copy" class="btn" type="button">Copy Permalink</button>
+          <button id="btn-export" class="btn" type="button">Export Plate SVG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Telemetry & Controls Rail -->
+    <aside class="rail">
+      <!-- 1. 100-Digit Rank & Presets -->
+      <div class="panel-sec">
+        <div class="sec-head">
+          <span class="sec-title">100-Digit Rank r ∈ [0, 10¹⁰⁰)</span>
+          <span class="sec-meta" id="popcount-meta">w(r) = 0 / 333</span>
+        </div>
+        <div class="rank-box" id="rank-display">0</div>
+        <div class="preset-row">
+          <button class="preset-btn" data-preset="0" type="button">Rank 0 (Solid P)</button>
+          <button class="preset-btn" data-preset="1" type="button">Rank 1 (Bit 0)</button>
+          <button class="preset-btn" data-preset="256" type="button">Rank 256 (Bit 8)</button>
+          <button class="preset-btn" data-preset="horizon" type="button">2³³² Horizon</button>
+          <button class="preset-btn" data-preset="max" type="button">Max (10¹⁰⁰−1)</button>
+        </div>
+      </div>
+
+      <!-- 2. Exact Mathematical Telemetry -->
+      <div class="panel-sec">
+        <div class="sec-head">
+          <span class="sec-title">Exact Local Telemetry</span>
+          <span class="sec-meta">x ≡ 9 vs 7 (mod 12)</span>
+        </div>
+        <div class="kv-grid">
+          <div class="kv full">
+            <div class="kv-k">Exact Symbolic Local Area ∈ ℚ + ℚπ</div>
+            <div class="kv-v" id="area-symbolic">159239/10⁶ − (0/10⁶)π</div>
+          </div>
+          <div class="kv">
+            <div class="kv-k">Numeric Area</div>
+            <div class="kv-v" id="area-numeric">0.15923900</div>
+          </div>
+          <div class="kv">
+            <div class="kv-k">Root Tile a₁</div>
+            <div class="kv-v" id="root-tile-val">00 (x=0, y=0)</div>
+          </div>
+          <div class="kv full">
+            <div class="kv-k">Column i_r (50 digits)</div>
+            <div class="kv-v" id="coord-i">0</div>
+          </div>
+          <div class="kv full">
+            <div class="kv-k">Row j_r (50 digits)</div>
+            <div class="kv-v" id="coord-j">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Base-100 Spatial Radar (10x10 Root Minimap) -->
+      <div class="panel-sec">
+        <div class="sec-head">
+          <span class="sec-title">Base-100 Root Radar (Depth 1)</span>
+          <span class="sec-meta">Proposition 1 · F_b(n)</span>
+        </div>
+        <div class="radar-wrap">
+          <div id="radar-grid" role="grid" aria-label="10 by 10 root tile coverage map"></div>
+          <div class="radar-info">
+            <div>Exact BigInt digit-sum coverage of the 100 root tiles (10⁹⁸ glyphs each).</div>
+            <div>Click any cell to sample strictly inside that tile.</div>
+            <div>
+              <div class="colorbar"></div>
+              <div class="cb-labels"><span>15.076%</span><span>15.107%</span></div>
+            </div>
+            <div id="radar-hover" style="color:var(--fg);">Tile 00 · 10⁹⁸ motifs</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Cosmic Doomscroll / Burn Speed -->
+      <div class="panel-sec">
+        <div class="sec-head">
+          <span class="sec-title">Cosmic Doomscroll · Burn Rate</span>
+          <span class="sec-meta" id="burn-status">MANUAL</span>
+        </div>
+        <div class="speed-row">
+          <button class="speed-btn active" data-speed="0" type="button">Manual</button>
+          <button class="speed-btn" data-speed="1" type="button">1/s</button>
+          <button class="speed-btn" data-speed="12" type="button">12/s</button>
+          <button class="speed-btn" data-speed="60" type="button">60/s Max</button>
+        </div>
+        <div class="kv-grid">
+          <div class="kv full">
+            <div class="kv-k">Time to Exhaust 10¹⁰⁰ Glyphs</div>
+            <div class="kv-v" id="time-to-finish">Manual (~3.17 × 10⁹² yrs at 1/s)</div>
+          </div>
+          <div class="kv full">
+            <div class="kv-k">Cosmological Benchmark (ΛCDM)</div>
+            <div class="kv-v">1.15 × 10²⁰× observable baryons (~8.7 × 10⁷⁹)</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Jump to Rank Modal -->
+<div class="overlay" id="jump-overlay" role="dialog" aria-modal="true" aria-label="Jump to Rank">
+  <div class="modal">
+    <div class="sec-head">
+      <span class="sec-title">Jump to Exact Rank r ∈ [0, 10¹⁰⁰ − 1]</span>
+      <button id="btn-jump-close" class="btn" type="button">Close</button>
+    </div>
+    <textarea id="jump-input" spellcheck="false" placeholder="Enter up to 100 decimal digits..."></textarea>
+    <div id="jump-err" style="font-family:var(--mono);font-size:11px;color:var(--coral);min-height:15px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button id="btn-jump-go" class="btn primary" type="button">Load Specimen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Preserved Vault Drawer -->
+<aside class="drawer" id="vault-drawer" aria-label="Preserved Specimens Vault">
+  <div class="drawer-head">
+    <span class="sec-title">Preserved Vault (LocalStorage)</span>
+    <button id="btn-vault-close" class="btn" type="button">Close</button>
+  </div>
+  <div class="drawer-body" id="vault-list"></div>
+</aside>
+
+<div id="toast">Copied</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. STRICT MATHEMATICAL CONSTANTS (D = 50, M = 10^50, N = 10^100, Q = 333)
+  // =========================================================================
+  const D = 50;
+  const N = 10n ** 100n;
+  const N_LAST = N - 1n;
+  const Q = 333;
+  const ROOT_SPAN = 10n ** 98n;
+  const HOLE_X0 = 453; // Canonical asymmetric offset: 453 + 12k === 9 (mod 12)
+  const HOLE_DX = 12;
+  const HOLE_Y0 = 275;
+  const HOLE_DY = 10;
+  const HOLE_R = 4;
+
+  const POLYGON = [
+    [500,100],[550,109],[585,137],[605,176],[607,220],[590,253],
+    [573,270],[573,640],[626,610],[683,620],[723,654],[741,702],
+    [734,752],[707,789],[659,812],[609,805],[559,784],[500,762],
+    [441,784],[391,805],[341,812],[293,789],[266,752],[259,702],
+    [277,654],[317,620],[374,610],[427,640],[427,270],[410,253],
+    [393,220],[395,176],[415,137],[450,109]
+  ];
+
+  const POLY_PATH = 'M' + POLYGON.map(p => p[0] + ',' + p[1]).join('L') + 'Z';
+
+  // Precompute all 333 canonical hole centers
+  const CENTERS = new Array(Q);
+  for (let b = 0; b < Q; b++) {
+    CENTERS[b] = [
+      HOLE_X0 + HOLE_DX * (b % 9),
+      HOLE_Y0 + HOLE_DY * Math.floor(b / 9)
+    ];
+  }
+
+  // =========================================================================
+  // 2. EXACT BIGINT ARITHMETIC & PROPOSITION 1 (F_b)
+  // =========================================================================
+  const randBuf = new Uint8Array(42);
+
+  function sampleUniformRank() {
+    while (true) {
+      crypto.getRandomValues(randBuf);
+      randBuf[0] &= 31; // 41*8 + 5 = 333 bits
+      let r = 0n;
+      for (let i = 0; i < 42; i++) r = (r << 8n) | BigInt(randBuf[i]);
+      if (r < N) return r;
+    }
+  }
+
+  function sampleUniformInRootTile(tileIdx) {
+    // tileIdx in 0..99 => [tileIdx * 10^98, (tileIdx + 1) * 10^98)
+    // 10^98 < 2^326, so 41 bytes (328 bits) masked to 326 bits (buf[0] &= 63)
+    const buf = new Uint8Array(41);
+    while (true) {
+      crypto.getRandomValues(buf);
+      buf[0] &= 63;
+      let offset = 0n;
+      for (let i = 0; i < 41; i++) offset = (offset << 8n) | BigInt(buf[i]);
+      if (offset < ROOT_SPAN) {
+        return BigInt(tileIdx) * ROOT_SPAN + offset;
+      }
+    }
+  }
+
+  function popcountBigInt(r) {
+    let w = 0;
+    let v = r;
+    while (v > 0n) {
+      if ((v & 1n) === 1n) w++;
+      v >>= 1n;
+    }
+    return w;
+  }
+
+  function rankToBase100Coords(r) {
+    const pad = r.toString().padStart(100, '0');
+    let iStr = '';
+    let jStr = '';
+    for (let k = 0; k < D; k++) {
+      jStr += pad[2 * k];     // tens -> y_k -> row j_r
+      iStr += pad[2 * k + 1]; // units -> x_k -> col i_r
+    }
+    const rootTile = Number(pad.slice(0, 2));
+    return { pad, iStr, jStr, rootTile };
+  }
+
+  function Fb(n, b) {
+    const hb = 1n << BigInt(b);
+    const period = hb << 1n;
+    const full = (n / period) * hb;
+    const rem = n % period;
+    return full + (rem > hb ? rem - hb : 0n);
+  }
+
+  function sumOnesRange(L, U) {
+    let total = 0n;
+    for (let b = 0; b < Q; b++) {
+      total += Fb(U, b) - Fb(L, b);
+    }
+    return total;
+  }
+
+  // =========================================================================
+  // 3. APPLICATION STATE & PERSISTENCE
+  // =========================================================================
+  const VAULT_KEY = 'googol_glyphs_vault_v1';
+  let vault = [];
+  try {
+    const raw = localStorage.getItem(VAULT_KEY);
+    if (raw) vault = JSON.parse(raw).filter(s => typeof s === 'string' && /^\d{100}$/.test(s));
+  } catch (_) { vault = []; }
+
+  const state = {
+    r: 0n,
+    observed: 1,
+    lost: 0,
+    visualMode: 'optical', // 'optical' | 'mono'
+    mirror: false,
+    loupe: false,
+    sound: false,
+    burnRate: 0, // 0, 1, 12, 60
+    burnTimer: null,
+  };
+
+  // =========================================================================
+  // 4. DOM REFERENCES
+  // =========================================================================
+  const el = {
+    ambient: document.getElementById('ambient-glow'),
+    statObs: document.getElementById('stat-observed'),
+    statLost: document.getElementById('stat-lost'),
+    modeOpt: document.getElementById('mode-optical'),
+    modeMono: document.getElementById('mode-mono'),
+    btnSound: document.getElementById('btn-sound'),
+    btnVault: document.getElementById('btn-vault'),
+    vaultCount: document.getElementById('vault-count'),
+    btnMirror: document.getElementById('btn-mirror'),
+    btnLoupe: document.getElementById('btn-loupe'),
+    btnJumpOpen: document.getElementById('btn-jump-open'),
+    hud: document.getElementById('hud-readout'),
+    frame: document.getElementById('specimen-frame'),
+    scanFlash: document.getElementById('scan-flash'),
+    svg: document.getElementById('specimen-svg'),
+    gradS1: document.getElementById('grad-s1'),
+    gradS2: document.getElementById('grad-s2'),
+    gradS3: document.getElementById('grad-s3'),
+    symAxis: document.getElementById('sym-axis'),
+    glyphPath: document.getElementById('glyph-path'),
+    mirrorLayer: document.getElementById('mirror-layer'),
+    mirrorOutline: document.getElementById('mirror-outline'),
+    mirrorHoles: document.getElementById('mirror-holes'),
+    latticeHits: document.getElementById('lattice-hits'),
+    extLine: document.getElementById('extinction-line'),
+    btnNext: document.getElementById('btn-next'),
+    btnPreserve: document.getElementById('btn-preserve'),
+    btnCopy: document.getElementById('btn-copy'),
+    btnExport: document.getElementById('btn-export'),
+    popMeta: document.getElementById('popcount-meta'),
+    rankDisp: document.getElementById('rank-display'),
+    areaSym: document.getElementById('area-symbolic'),
+    areaNum: document.getElementById('area-numeric'),
+    rootTileVal: document.getElementById('root-tile-val'),
+    coordI: document.getElementById('coord-i'),
+    coordJ: document.getElementById('coord-j'),
+    radarGrid: document.getElementById('radar-grid'),
+    radarHover: document.getElementById('radar-hover'),
+    burnStatus: document.getElementById('burn-status'),
+    timeFinish: document.getElementById('time-to-finish'),
+    jumpOverlay: document.getElementById('jump-overlay'),
+    jumpInput: document.getElementById('jump-input'),
+    jumpErr: document.getElementById('jump-err'),
+    btnJumpClose: document.getElementById('btn-jump-close'),
+    btnJumpGo: document.getElementById('btn-jump-go'),
+    vaultDrawer: document.getElementById('vault-drawer'),
+    vaultList: document.getElementById('vault-list'),
+    btnVaultClose: document.getElementById('btn-vault-close'),
+    toast: document.getElementById('toast'),
+  };
+
+  // =========================================================================
+  // 5. OPTIONAL WEB AUDIO CRYSTALLINE / GEIGER SONIFICATION
+  // =========================================================================
+  let audioCtx = null;
+  function playTick(r, w) {
+    if (!state.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const topBits = Number((r >> 320n) & 0xfffn);
+      const baseFreq = 420 + (w % 48) * 18 + (topBits % 240);
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.045);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.032, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    } catch (_) {}
+  }
+
+  // =========================================================================
+  // 6. HELPERS: TOAST & CLIPBOARD
+  // =========================================================================
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 1800);
+  }
+
+  function copyToClipboard(text, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(msg || 'Copied to clipboard');
+    } catch (_) {
+      showToast('Copy failed');
+    }
+    document.body.removeChild(ta);
+  }
+
+  // =========================================================================
+  // 7. INITIALIZE 333 INTERACTIVE LATTICE HIT TARGETS & 10x10 RADAR
+  // =========================================================================
+  function initLatticeHits() {
+    el.mirrorOutline.setAttribute('d', POLY_PATH);
+    const frag = document.createDocumentFragment();
+    const ns = 'http://www.w3.org/2000/svg';
+    for (let b = 0; b < Q; b++) {
+      const [cx, cy] = CENTERS[b];
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', cx);
+      c.setAttribute('cy', cy);
+      c.setAttribute('r', '4.8');
+      c.setAttribute('class', 'hole-hit');
+      c.dataset.b = b;
+      frag.appendChild(c);
+    }
+    el.latticeHits.appendChild(frag);
+
+    el.latticeHits.addEventListener('mouseover', (e) => {
+      const t = e.target;
+      if (!t.dataset || t.dataset.b === undefined) return;
+      const b = Number(t.dataset.b);
+      const [cx, cy] = CENTERS[b];
+      const on = ((state.r >> BigInt(b)) & 1n) === 1n ? 1 : 0;
+      const rx = 1000 - cx;
+      el.hud.innerHTML =
+        `<span class="dot" style="background:${on ? '#34d399' : '#7aa2ff'}"></span>` +
+        `<span>bit <b>${b}</b> · (${cx}/1000, ${cy}/1000) · state <b>${on}</b> · mirror x=${rx} (≡7 mod 12)</span>`;
+    });
+
+    el.latticeHits.addEventListener('mouseleave', () => {
+      el.hud.innerHTML = `<span class="dot"></span><span>Hover shaft lattice (333 bits) to inspect · Click to toggle</span>`;
+    });
+
+    el.latticeHits.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t.dataset || t.dataset.b === undefined) return;
+      const b = Number(t.dataset.b);
+      const toggled = state.r ^ (1n << BigInt(b));
+      if (toggled < N) {
+        loadSpecimen(toggled, { countExtinction: false, animate: false });
+      } else {
+        showToast('Bit toggle exceeds 10¹⁰⁰ − 1 boundary');
+      }
+    });
+  }
+
+  // Exact Proposition 1 10x10 Root Tile Coverage Map
+  const radarCells = [];
+  function initRadar() {
+    const coverages = [];
+    let minC = Infinity, maxC = -Infinity;
+    for (let t = 0; t < 100; t++) {
+      const L = BigInt(t) * ROOT_SPAN;
+      const U = BigInt(t + 1) * ROOT_SPAN;
+      const ones = sumOnesRange(L, U);
+      // Scale mean holes to 8 decimal places via exact BigInt division
+      const meanHoles = Number((ones * 100000000n) / ROOT_SPAN) / 1e8;
+      const rhoPct = (0.159239 - Math.PI * 0.000016 * meanHoles) * 100;
+      coverages.push(rhoPct);
+      if (rhoPct < minC) minC = rhoPct;
+      if (rhoPct > maxC) maxC = rhoPct;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (let t = 0; t < 100; t++) {
+      const cov = coverages[t];
+      const norm = (cov - minC) / (maxC - minC || 1);
+      // Deep scientific teal -> indigo -> violet -> magenta
+      const h = 195 + norm * 125;
+      const s = 48 + norm * 24;
+      const l = 16 + norm * 28;
+      const cell = document.createElement('div');
+      cell.className = 'r-cell';
+      cell.style.background = `hsl(${h.toFixed(1)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%)`;
+      const x = t % 10, y = Math.floor(t / 10);
+      cell.dataset.tile = t;
+      cell.title = `Tile ${String(t).padStart(2, '0')} (x=${x}, y=${y}) · ${cov.toFixed(4)}% ink`;
+
+      cell.addEventListener('mouseenter', () => {
+        el.radarHover.textContent = `Tile ${String(t).padStart(2, '0')} (x=${x}, y=${y}) · ${cov.toFixed(4)}%`;
+      });
+      cell.addEventListener('click', () => {
+        const nextR = sampleUniformInRootTile(t);
+        loadSpecimen(nextR, { countExtinction: true, animate: true });
+      });
+
+      radarCells.push(cell);
+      frag.appendChild(cell);
+    }
+    el.radarGrid.appendChild(frag);
+  }
+
+  // =========================================================================
+  // 8. RENDER CURRENT SPECIMEN & TELEMETRY
+  // =========================================================================
+  function buildGlyphPath(r) {
+    let d = POLY_PATH;
+    let w = 0;
+    for (let b = 0; b < Q; b++) {
+      if (((r >> BigInt(b)) & 1n) === 1n) {
+        const [cx, cy] = CENTERS[b];
+        d += `M${cx - HOLE_R},${cy}a${HOLE_R},${HOLE_R} 0 1,0 ${HOLE_R * 2},0a${HOLE_R},${HOLE_R} 0 1,0 -${HOLE_R * 2},0`;
+        w++;
+      }
+    }
+    return { d, w };
+  }
+
+  function renderMirrorHoles(r) {
+    if (!state.mirror) {
+      el.mirrorLayer.setAttribute('opacity', '0');
+      el.symAxis.setAttribute('opacity', '0');
+      return;
+    }
+    el.mirrorLayer.setAttribute('opacity', '1');
+    el.symAxis.setAttribute('opacity', '0.5');
+
+    let html = '';
+    for (let b = 0; b < Q; b++) {
+      if (((r >> BigInt(b)) & 1n) === 1n) {
+        const [cx, cy] = CENTERS[b];
+        const rx = 1000 - cx; // Reflected center: === 7 (mod 12), never collides with 9 (mod 12)
+        html += `<circle cx="${rx}" cy="${cy}" r="${HOLE_R}" fill="rgba(255,77,109,0.22)" stroke="#ff4d6d" stroke-width="1.2" />`;
+      }
+    }
+    el.mirrorHoles.innerHTML = html;
+  }
+
+  function updateOpticalTint(r) {
+    const hue1 = Number((r >> 322n) % 360n);
+    const hue2 = (hue1 + 48) % 360;
+    const hue3 = (hue1 + 96) % 360;
+    el.gradS1.setAttribute('stop-color', `hsl(${hue1}, 82%, 82%)`);
+    el.gradS2.setAttribute('stop-color', `hsl(${hue2}, 76%, 72%)`);
+    el.gradS3.setAttribute('stop-color', `hsl(${hue3}, 74%, 76%)`);
+    el.ambient.style.background =
+      `radial-gradient(60% 50% at 35% 45%, hsla(${hue1}, 80%, 55%, 0.12), transparent 70%),` +
+      `radial-gradient(45% 45% at 65% 55%, hsla(${hue2}, 75%, 58%, 0.08), transparent 72%)`;
+  }
+
+  function updatePreserveButton(pad) {
+    const saved = vault.includes(pad);
+    el.btnPreserve.classList.toggle('preserved', saved);
+    el.btnPreserve.textContent = saved ? 'Preserved ✓' : 'Preserve Specimen';
+  }
+
+  function renderSpecimen(animate = false) {
+    const r = state.r;
+    const { d, w } = buildGlyphPath(r);
+    const { pad, iStr, jStr, rootTile } = rankToBase100Coords(r);
+
+    if (animate && state.burnRate < 12) {
+      el.scanFlash.classList.remove('run');
+      void el.scanFlash.offsetWidth;
+      el.scanFlash.classList.add('run');
+    }
+
+    el.glyphPath.setAttribute('d', d);
+    updateOpticalTint(r);
+    renderMirrorHoles(r);
+
+    // Visual mode
+    if (state.visualMode === 'mono') {
+      el.glyphPath.setAttribute('fill', '#eef2fa');
+      el.glyphPath.removeAttribute('filter');
+    } else {
+      el.glyphPath.setAttribute('fill', 'url(#opt-grad)');
+      el.glyphPath.setAttribute('filter', 'url(#opt-aura)');
+    }
+
+    // Loupe zoom
+    el.svg.setAttribute('viewBox', state.loupe ? '390 240 220 430' : '0 0 1000 1000');
+
+    // Telemetry
+    el.rankDisp.textContent = pad;
+    el.popMeta.textContent = `w(r) = ${w} / 333`;
+    el.areaSym.textContent = `159239/10⁶ − (${16 * w}/10⁶)π`;
+    const numArea = 0.159239 - (16 * w / 1e6) * Math.PI;
+    el.areaNum.textContent = `${numArea.toFixed(8)} (${(numArea * 100).toFixed(5)}%)`;
+    el.coordI.textContent = iStr;
+    el.coordJ.textContent = jStr;
+    const rx = rootTile % 10, ry = Math.floor(rootTile / 10);
+    el.rootTileVal.textContent = `${String(rootTile).padStart(2, '0')} (x=${rx}, y=${ry})`;
+
+    // Radar crosshair
+    for (let t = 0; t < 100; t++) {
+      radarCells[t].classList.toggle('active', t === rootTile);
+    }
+
+    el.statObs.textContent = state.observed.toLocaleString();
+    el.statLost.textContent = state.lost.toLocaleString();
+    updatePreserveButton(pad);
+
+    if (state.burnRate === 0) playTick(r, w);
+  }
+
+  function loadSpecimen(newR, { countExtinction = true, animate = true } = {}) {
+    if (countExtinction) {
+      const prevPad = state.r.toString().padStart(100, '0');
+      if (!vault.includes(prevPad)) {
+        state.lost++;
+        if (state.burnRate < 12) {
+          el.extLine.innerHTML =
+            `<span class="warn">Specimen #${prevPad.slice(0, 8)}…${prevPad.slice(-6)} lost forever.</span> ` +
+            `Observed once in human history · rediscovery probability 10⁻¹⁰⁰.`;
+        }
+      }
+      state.observed++;
+    }
+    state.r = newR;
+    renderSpecimen(animate);
+  }
+
+  // =========================================================================
+  // 9. PRESERVED VAULT (LOCALSTORAGE)
+  // =========================================================================
+  function saveVault() {
+    try { localStorage.setItem(VAULT_KEY, JSON.stringify(vault)); } catch (_) {}
+    el.vaultCount.textContent = String(vault.length);
+    renderVaultList();
+  }
+
+  function renderVaultList() {
+    el.vaultCount.textContent = String(vault.length);
+    if (vault.length === 0) {
+      el.vaultList.innerHTML =
+        `<div style="font-family:var(--mono);font-size:11px;color:var(--fg-muted);padding:16px;text-align:center;">` +
+        `No preserved specimens yet.<br>Click "Preserve Specimen" to rescue one from extinction.</div>`;
+      return;
+    }
+    el.vaultList.innerHTML = vault.map((pad, idx) => {
+      const r = BigInt(pad);
+      const { d, w } = buildGlyphPath(r);
+      return `
+        <div class="vault-item">
+          <svg class="vault-thumb" data-open="${pad}" viewBox="0 0 1000 1000">
+            <path fill="#eef2fa" fill-rule="evenodd" d="${d}" />
+          </svg>
+          <div class="vault-meta">
+            <div class="vault-rank" data-open="${pad}" title="${pad}">${pad}</div>
+            <div>w(r) = ${w}/333 holes</div>
+            <div class="vault-actions">
+              <button class="preset-btn" data-vcopy="${pad}" type="button">Copy #r</button>
+              <button class="preset-btn" data-vdel="${idx}" type="button" style="color:var(--coral);">Remove</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  el.vaultList.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-open],[data-vcopy],[data-vdel]');
+    if (!t) return;
+    if (t.dataset.open) {
+      loadSpecimen(BigInt(t.dataset.open), { countExtinction: false, animate: true });
+      el.vaultDrawer.classList.remove('open');
+    } else if (t.dataset.vcopy) {
+      const url = location.href.split('#')[0] + '#r=' + t.dataset.vcopy;
+      copyToClipboard(url, 'Vault permalink copied');
+    } else if (t.dataset.vdel !== undefined) {
+      vault.splice(Number(t.dataset.vdel), 1);
+      saveVault();
+      updatePreserveButton(state.r.toString().padStart(100, '0'));
+    }
+  });
+
+  // =========================================================================
+  // 10. ARCHIVAL MUSEUM PLATE SVG EXPORT
+  // =========================================================================
+  function exportMuseumPlate() {
+    const r = state.r;
+    const { d, w } = buildGlyphPath(r);
+    const { pad, iStr, jStr } = rankToBase100Coords(r);
+    const numArea = (0.159239 - (16 * w / 1e6) * Math.PI).toFixed(8);
+
+    const plate = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1240" width="1000" height="1240">
+  <rect width="1000" height="1240" fill="#06080d"/>
+  <rect x="24" y="24" width="952" height="1192" fill="none" stroke="#182032" stroke-width="2"/>
+  <text x="56" y="74" fill="#eef2fa" font-family="ui-monospace, Menlo, monospace" font-size="16" font-weight="600" letter-spacing="2">A GOOGOL OF GLYPHS · E(2) NON-CONGRUENT · x0=453</text>
+  <text x="944" y="74" text-anchor="end" fill="#7b869e" font-family="ui-monospace, Menlo, monospace" font-size="13">N = 10^100 · w(r) = ${w}/333</text>
+  <line x1="56" y1="96" x2="944" y2="96" stroke="#182032" stroke-width="1"/>
+  <g transform="translate(80, 110) scale(0.84)">
+    <path fill="#eef2fa" fill-rule="evenodd" d="${d}"/>
+  </g>
+  <line x1="56" y1="978" x2="944" y2="978" stroke="#182032" stroke-width="1"/>
+  <text x="56" y="1014" fill="#7b869e" font-family="ui-monospace, Menlo, monospace" font-size="12">RANK r (100 DIGITS):</text>
+  <text x="56" y="1038" fill="#eef2fa" font-family="ui-monospace, Menlo, monospace" font-size="13.5">${pad.slice(0, 50)}</text>
+  <text x="56" y="1058" fill="#eef2fa" font-family="ui-monospace, Menlo, monospace" font-size="13.5">${pad.slice(50)}</text>
+  <text x="56" y="1096" fill="#7b869e" font-family="ui-monospace, Menlo, monospace" font-size="12">BASE-100 CELL (i_r, j_r):</text>
+  <text x="56" y="1118" fill="#c8d3e8" font-family="ui-monospace, Menlo, monospace" font-size="12">i_r = ${iStr}</text>
+  <text x="56" y="1138" fill="#c8d3e8" font-family="ui-monospace, Menlo, monospace" font-size="12">j_r = ${jStr}</text>
+  <text x="56" y="1176" fill="#7b869e" font-family="ui-monospace, Menlo, monospace" font-size="12">EXACT SYMBOLIC AREA: 159239/10^6 - (${16 * w}/10^6)*pi  (~${numArea})</text>
+</svg>`;
+
+    const blob = new Blob([plate], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `googol-plate-${pad.slice(0, 12)}.svg`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Museum Plate SVG exported');
+  }
+
+  // =========================================================================
+  // 11. COSMIC DOOMSCROLL / BURN SPEED ENGINE
+  // =========================================================================
+  function setBurnRate(rate) {
+    if (state.burnTimer) {
+      clearInterval(state.burnTimer);
+      state.burnTimer = null;
+    }
+    state.burnRate = rate;
+
+    document.querySelectorAll('.speed-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.speed) === rate);
+    });
+
+    if (rate === 0) {
+      el.burnStatus.textContent = 'MANUAL';
+      el.timeFinish.textContent = 'Manual (~3.17 × 10⁹² yrs at 1/s)';
+      return;
+    }
+
+    el.burnStatus.textContent = `${rate}/s BURN`;
+    const yrs = (1e100 / (rate * 31557600));
+    const exp = Math.floor(Math.log10(yrs));
+    const mant = (yrs / Math.pow(10, exp)).toFixed(2);
+    const univ = yrs / 1.38e10;
+    const uExp = Math.floor(Math.log10(univ));
+    const uMant = (univ / Math.pow(10, uExp)).toFixed(2);
+    el.timeFinish.textContent = `~${mant} × 10^${exp} yrs (~${uMant} × 10^${uExp}× age of universe)`;
+
+    const intervalMs = Math.max(16, Math.round(1000 / rate));
+    state.burnTimer = setInterval(() => {
+      loadSpecimen(sampleUniformRank(), { countExtinction: true, animate: false });
+    }, intervalMs);
+  }
+
+  // =========================================================================
+  // 12. EVENT WIRING (SCROLL, SWIPE, KEYS, BUTTONS)
+  // =========================================================================
+  el.btnNext.addEventListener('click', () => {
+    loadSpecimen(sampleUniformRank(), { countExtinction: true, animate: true });
+  });
+
+  el.btnPreserve.addEventListener('click', () => {
+    const pad = state.r.toString().padStart(100, '0');
+    if (!vault.includes(pad)) {
+      vault.unshift(pad);
+      saveVault();
+      updatePreserveButton(pad);
+      showToast('Specimen preserved in Vault');
+    } else {
+      el.vaultDrawer.classList.add('open');
+    }
+  });
+
+  el.btnCopy.addEventListener('click', () => {
+    const pad = state.r.toString().padStart(100, '0');
+    const hash = '#r=' + pad;
+    history.replaceState(null, '', hash);
+    copyToClipboard(location.href.split('#')[0] + hash, 'Permalink copied (#r=...)');
+  });
+
+  el.btnExport.addEventListener('click', exportMuseumPlate);
+
+  el.modeOpt.addEventListener('click', () => {
+    state.visualMode = 'optical';
+    document.body.classList.remove('mode-mono');
+    el.modeOpt.classList.add('active');
+    el.modeMono.classList.remove('active');
+    renderSpecimen(false);
+  });
+
+  el.modeMono.addEventListener('click', () => {
+    state.visualMode = 'mono';
+    document.body.classList.add('mode-mono');
+    el.modeMono.classList.add('active');
+    el.modeOpt.classList.remove('active');
+    renderSpecimen(false);
+  });
+
+  el.btnMirror.addEventListener('click', () => {
+    state.mirror = !state.mirror;
+    el.btnMirror.classList.toggle('active-toggle', state.mirror);
+    renderMirrorHoles(state.r);
+  });
+
+  el.btnLoupe.addEventListener('click', () => {
+    state.loupe = !state.loupe;
+    el.btnLoupe.classList.toggle('active-loupe', state.loupe);
+    el.svg.setAttribute('viewBox', state.loupe ? '390 240 220 430' : '0 0 1000 1000');
+  });
+
+  el.btnSound.addEventListener('click', () => {
+    state.sound = !state.sound;
+    el.btnSound.textContent = state.sound ? 'Sound: ON' : 'Sound: OFF';
+    if (state.sound) playTick(state.r, popcountBigInt(state.r));
+  });
+
+  el.btnVault.addEventListener('click', () => el.vaultDrawer.classList.add('open'));
+  el.btnVaultClose.addEventListener('click', () => el.vaultDrawer.classList.remove('open'));
+
+  // Jump Modal
+  el.btnJumpOpen.addEventListener('click', () => {
+    el.jumpInput.value = state.r.toString();
+    el.jumpErr.textContent = '';
+    el.jumpOverlay.classList.add('open');
+    el.jumpInput.focus();
+  });
+  el.btnJumpClose.addEventListener('click', () => el.jumpOverlay.classList.remove('open'));
+  el.jumpOverlay.addEventListener('click', (e) => {
+    if (e.target === el.jumpOverlay) el.jumpOverlay.classList.remove('open');
+  });
+  el.btnJumpGo.addEventListener('click', () => {
+    const clean = el.jumpInput.value.replace(/\s+/g, '');
+    if (!/^\d{1,100}$/.test(clean)) {
+      el.jumpErr.textContent = 'Enter a valid non-negative integer up to 100 digits.';
+      return;
+    }
+    const val = BigInt(clean);
+    if (val >= N) {
+      el.jumpErr.textContent = 'Rank must be strictly less than 10¹⁰⁰.';
+      return;
+    }
+    el.jumpOverlay.classList.remove('open');
+    loadSpecimen(val, { countExtinction: true, animate: true });
+  });
+
+  // Deadpan Presets
+  document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.preset;
+      let target = 0n;
+      if (p === '0') target = 0n;
+      else if (p === '1') target = 1n;
+      else if (p === '256') target = 256n;
+      else if (p === 'horizon') target = 1n << 332n;
+      else if (p === 'max') target = N_LAST;
+      loadSpecimen(target, { countExtinction: true, animate: true });
+    });
+  });
+
+  // Burn speed buttons
+  document.querySelectorAll('.speed-btn').forEach(btn => {
+    btn.addEventListener('click', () => setBurnRate(Number(btn.dataset.speed)));
+  });
+
+  // Debounced wheel on specimen frame
+  let wheelLock = false;
+  el.frame.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (wheelLock || Math.abs(e.deltaY) < 10) return;
+    wheelLock = true;
+    loadSpecimen(sampleUniformRank(), { countExtinction: true, animate: true });
+    setTimeout(() => { wheelLock = false; }, 160);
+  }, { passive: false });
+
+  // Touch swipe on specimen frame
+  let touchY = null;
+  el.frame.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) touchY = e.touches[0].clientY;
+  }, { passive: true });
+  el.frame.addEventListener('touchend', (e) => {
+    if (touchY === null) return;
+    const dy = touchY - e.changedTouches[0].clientY;
+    touchY = null;
+    if (Math.abs(dy) > 36) {
+      loadSpecimen(sampleUniformRank(), { countExtinction: true, animate: true });
+    }
+  }, { passive: true });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (el.jumpOverlay.classList.contains('open')) {
+      if (e.key === 'Escape') el.jumpOverlay.classList.remove('open');
+      return;
+    }
+    if (e.code === 'Space' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      loadSpecimen(sampleUniformRank(), { countExtinction: true, animate: true });
+    }
+  });
+
+  // =========================================================================
+  // 13. BOOTSTRAP
+  // =========================================================================
+  initLatticeHits();
+  initRadar();
+  renderVaultList();
+
+  const hashMatch = location.hash.match(/^#r=(\d{1,100})$/);
+  if (hashMatch) {
+    const parsed = BigInt(hashMatch[1]);
+    state.r = parsed < N ? parsed : sampleUniformRank();
+  } else {
+    state.r = sampleUniformRank();
+  }
+
+  renderSpecimen(false);
+})();
+</script>
+</body>
+</html>
