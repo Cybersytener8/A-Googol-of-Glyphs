@@ -1,0 +1,204 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={The Ten-Googol Grid},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Research note\enspace $\cdot$\enspace 01\enspace $\cdot$\enspace 18 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{The ten-googol grid}{start}
+{\sffamily\bfseries\fontsize{28}{32}\selectfont The ten-googol grid\par}
+{\Large\sffamily\color{deep}Can every step change at most two holes?\par}
+{\sffamily Mykyta Yakunin's \emph{A Googol of Glyphs} project\enspace $\cdot$\enspace Working note\par}
+
+\head{The short answer}
+Give each cell of a rectangular grid a different integer. Read a one in its binary expansion as a hole and a zero as solid paper. Walk to a neighbouring cell, moving horizontally or vertically. Count how many positions change. How small can we make the worst step, if we must use exactly the first ten googols of nonnegative integers?
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily]
+\foreach \x/\num/\title/\detail in {0/1/Impossible/Dimension bound,5.4/2/Unresolved here/Target,10.8/3/Achieved/Explicit labelling}{
+ \fill[pale] (\x,0) rectangle ++(4.85,2.9);
+ \node[text=deep,font=\sffamily\bfseries\Huge] at (\x+2.425,2.05) {\num};
+ \node[font=\sffamily\bfseries] at (\x+2.425,1.08) {\title};
+ \node[font=\sffamily\small] at (\x+2.425,.5) {\detail};
+}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Problem.} Set $m=10^{50}$, $n=10^{51}$ and $N=mn=10^{101}$. Write $[a]=\{0,\ldots,a-1\}$. For a bijection $f:[m]\times[n]\to[N]$, let $D(f)$ be the largest Hamming distance between labels across a shared side. The distance counts bits that differ, with leading zeros included. No edges wrap around the grid.
+
+\textbf{Result.} \emph{For this exact label set, $2\le D_*=\min_f D(f)\le3$. Both directions of the constructed bijection can be evaluated without storing the grid. Within the restricted family on page 4, three is optimal.}
+
+\head{Why one change cannot suffice}
+There are $336$ available bits since $2^{335}<N<2^{336}$. Suppose every step flips one bit. In each elementary square, the four flips must cancel in pairs. Consecutive flips cannot be equal, since then opposite cells would have identical labels. Thus opposite edges flip the same bit.
+
+It follows that each horizontal step between two fixed columns flips the same bit in every row. Likewise a vertical step is independent of the column. The sets of bits used in the two directions must be disjoint, since any horizontal step and any vertical step meet in a square. A row needs at least $\lceil\log_2 m\rceil=167$ bits and a column at least $\lceil\log_2 n\rceil=170$. Together they require 337. This is the standard grid dimension argument \cite{chin}.
+
+\head{What the restriction buys us}
+The full 336-bit cube contains more labels than cells. Choosing an arbitrary subset changes the question. Here every integer from zero to $10^{101}-1$ must appear, with no gaps. The construction below is a separate experiment. The original googol artwork retains its 333 sites and its original ordering.
+
+\pageTitle{01\quad CONSTRUCTION}{Split the labels into two fields}
+
+Let $W=2^{166}$ and write $N=CW+R$ with $0\le R<W$. Think of the label as $W$ times a high field plus a low field. Each low value below $R$ must occur $C+1$ times, and each other low value $C$ times. We build $W$ ordered lists of cells called chains. Index them by $i\in[W]$, with lengths and cumulative lengths
+\[
+ L_i=C+\mathbf1_{\{i<R\}},\qquad S_i=iC+\min(i,R),\qquad S_W=N.
+\]
+The following checks use integers only. In particular $C$ is odd, $R$ is even, $2\le R\le W-2$, and
+\[
+ 1.06<C/n<(C+1)/n<1.07,\qquad
+ \beta=(S_R\bmod n)/n>0.99. \tag{1}
+\]
+
+\head{Assign a cell to a chain}
+Use the rounded cumulative count $P(i,j)=\lfloor j S_i/n\rfloor$ for $0\le i\le W$ and $0\le j\le n$. Take its first differences in each direction,
+\[
+ B_i(j)=P(i,j+1)-P(i,j),\qquad E_i(j)=P(i+1,j)-P(i,j).
+\]
+Here $B_i(j)$ is the boundary before chain $i$ in row $j$. It rounds $S_i/n$ either down or up. Since successive $S_i/n$ increase by more than one, the boundaries are nondecreasing from 0 to $m$. Chain $i$ receives the cells $B_i(j)\le x<B_{i+1}(j)$ in row $j$. An empty interval is allowed.
+
+Process rows in increasing order and each interval from right to left. The number already assigned to chain $i$ before row $j$ is $E_i(j)$, since
+\[
+ E_i(j+1)-E_i(j)=B_{i+1}(j)-B_i(j),\qquad E_i(0)=0,\quad E_i(n)=L_i.
+\]
+Thus every pair $(i,k)$ with $0\le k<L_i$ occurs once. The position of $(x,j)$ in its chain is
+\[
+ k=E_i(j)+B_{i+1}(j)-1-x=P(i+1,j+1)-P(i,j)-1-x. \tag{2}
+\]
+
+\head{Convert the pair into an integer}
+Write $G(t)=t\oplus\lfloor t/2\rfloor$ for reflected Gray code, with $\oplus$ denoting bitwise XOR. On odd chains, swap positions $0,1$ then $2,3$ and so on, leaving an unmatched last position alone. On even chains do nothing. Denote this involution by $T_i$. Put $G_a(t)=G(t)\oplus\lfloor a/2\rfloor$ and set
+\[
+ \boxed{f(x,j)=W\,G_C(T_i(k))+G_R(i).} \tag{3}
+\]
+The map $G_a$ fixes $a$ and preserves the set $[a]$. Indeed, it is invertible by recovering bits from most significant to least significant. At the highest position where $t$ differs from $a$, the bits just above agree, so the XOR mask cancels the shift there and at all higher positions. Thus $t$ and $G_a(t)$ are on the same side of $a$. This preserves exactly the $R$ longer chains and the extra high value $C$ on them. Hence (3) is a bijection onto $[N]$.
+
+\pageTitle{02\quad PROOF}{How far can a step move inside the lists?}
+
+For a rightward or downward step write $(i,k)\to(l,k')$. We first bound the change in the unmodified positions. The basic estimate is
+\[
+ \lfloor j L_i/n\rfloor\le E_i(j)\le\lceil j L_i/n\rceil. \tag{4}
+\]
+It follows by subtracting the floors in $P$. Each such rounding has absolute error strictly less than one.
+
+\head{A step to the right}
+The chain index can increase by at most two. Indeed $B_{i+3}(j)>B_{i+1}(j)$ whenever both exist, since their unrounded values differ by more than two. Within one chain $k'=k-1$. When a boundary is crossed, the step goes from the last cell in the interval by $x$ to the first cell in the next nonempty interval. Thus
+\[
+ k'-k=E_l(j+1)-1-E_i(j).
+\]
+Before rounding, the right side is $L_l/n-1+j(L_l-L_i)/n$, strictly between $-1$ and $0.07$. By (4) the integer difference is between $-2$ and $2$.
+
+\textbf{Skipping an empty chain.} If $l=i+2$, we need $|k'-k|\le1$. Put $s=i+1$. Then $E_s(j)=E_s(j+1)=F$ because chain $s$ is empty in this row. As $L_s/n>1$, (4) forces
+\[
+ F=\lceil j L_s/n\rceil=\lfloor(j+1)L_s/n\rfloor.
+\]
+For three equal lengths, $F-1\le E_i(j)\le F\le E_l(j+1)\le F+1$, as required.
+
+Only $s=R$ or $s=R-1$ could straddle the change in length. For $s=R$, (1) gives $B_{R+1}(j)>B_R(j)$ because $\beta+C/n>2$, excluding an empty chain. For $s=R-1$ the earlier bounds still hold except possibly $E_R(j+1)\ge F$. To check it, $B_{R-1}(j)=B_R(j)$ forces $B_R(j)=\lfloor S_R/n\rfloor$ since the two unrounded values are more than one apart. Thus the fractional part $v$ of $(j+1)S_R/n$ is at least $\beta$. Consequently
+\[
+ E_R(j+1)=\lfloor v+(j+1)C/n\rfloor
+ \ge \lceil j(C+1)/n\rceil=F,
+\]
+since $v+C/n-j/n>1$. This finishes the skipped-chain case.
+
+\head{A step down from row $j$}
+A boundary can move by at most one and successive unrounded boundaries are more than one apart. In particular $B_{a+1}(j')\ge B_a(j)$ for any two rows, so $|l-i|\le1$. For $l=i$, (2) gives $k'-k=B_{i+1}(j+1)-B_i(j)$, between 1 and 3. When the chain changes, the crossed boundary moves by exactly one. Substituting its two endpoint cells into (2) gives
+\[
+\begin{array}{ll}
+ l=i+1:&k'-k=E_l(j+2)-1-E_i(j)\in[-1,3],\\
+ l=i-1:&k'-k=E_l(j+1)+1-E_i(j+1)\in[0,3].
+\end{array}
+\]
+These ranges follow from (4) and (1). In the second case the upper bound drops to 2 if $L_l=L_i$.
+
+\pageTitle{03\quad PROOF}{Why three bits suffice}
+
+The fixed XOR masks do not affect distances. Consecutive Gray words differ at one bit, since the trailing ones and the next zero all flip on increment, and the shift cancels all but one flip. Every step starting at an even index changes the least significant bit. Every step starting at an odd index changes a different bit. Swapping a complete pair therefore toggles just the last bit of its Gray word.
+
+\head{Putting the two fields together}
+\textbf{Same chain.} The gap is at most three. Swapping both endpoints preserves distance. If only one is swapped, a gap of at most two still costs at most three. For a gap of three, the three successive Gray flips include the last bit either once or twice. Toggling it once more leaves at most two differing bits.
+
+\textbf{Two chains apart.} The low field costs at most two bits. The position gap is at most one and both chains have the same parity. A skipped chain cannot occur in the final row, where $B_i(n-1)=\lceil S_i/n\rceil$ increases strictly. Only the final row can contain an unpaired last position, since every chain occurs there. Thus both positions undergo the same last-bit operation and the high field costs at most one bit.
+
+\textbf{Adjacent chains.} The low field costs one bit. For a position gap of at most two, the high field costs at most two bits. In particular, for a gap of two exactly one of the two Gray steps flips the last bit, so the swap can only reduce that distance.
+
+A gap of three requires a downward step. Exactly one endpoint should be swapped, which brings the high cost down to at most two as above. The only possible exception would be an odd chain's unmatched last position. This can occur only on a short chain, since $C$ is odd. It would have to be the destination in the final row. Moving to $i+1$ requires a boundary to decrease, impossible in the final row where every boundary is maximal. Moving to $i-1$ with a short destination means both chains are short, where the gap is at most two. This proves $D(f)\le3$.
+
+\head{Why changing just the pair swaps cannot reach two}
+Consider \emph{any} labels formed from three disjoint fields: an injective code for $i$, an injective code for $\lfloor k/2\rfloor$, and a final freely assigned bit. This includes (3), because dropping the last bit of $G(k)$ gives $G(\lfloor k/2\rfloor)$. Equation (2) yields the following three edges.
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Cells $(x,j)$ & Chain and position $(i,k)$ & Pair indices $\lfloor k/2\rfloor$\\
+\midrule
+$(1,5)\to(2,5)$ & $(1,5)\to(2,6)$ & $2\to3$\\
+$(2,3)\to(3,3)$ & $(2,3)\to(3,4)$ & $1\to2$\\
+$(2,7)\to(3,7)$ & $(1,7)\to(3,8)$ & $3\to4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every edge spends at least one bit on the pair index. A two-bit limit would force the codes for chains 1, 2 and 3 to be pairwise one bit apart. This is impossible since a single flip reverses parity. Thus three is optimal in this family. Other layouts need not use these fields.
+
+\pageTitle{04\quad REPRODUCTION}{Finding a cell without drawing the grid}
+
+\head{Forward and inverse queries}
+Given $(x,j)$, binary search for the last $i$ with $B_i(j)\le x$, then apply (2) and (3). Given $r\in[N]$, split it by division by $W$. Invert the low field to find $i$, invert the high field and undo the swap to get $k$, then binary search for the last $j$ with $E_i(j)\le k$. Recover $x=P(i+1,j+1)-P(i,j)-1-k$. Taking the last qualifying index skips any empty intervals.
+
+The searches take $O(\log W)$ and $O(\log n)$ boundary evaluations, respectively. Each evaluation uses a constant number of arbitrary-precision operations. The implementation also uses a linear number of shifts in the field width for inverse Gray decoding.
+
+\head{A small witness from the full grid}
+The downward step $(5,1)\to(5,2)$ gives $(i,k)=(5,1)\to(4,2)$. The low Gray words differ at bit 0. After the swap, high positions 0 and 2 have Gray words 0 and 3. Thus the labels differ in exactly bits $0,166,167$, counting from zero. This proves $D(f)=3$ independently of the restricted-family argument.
+
+Run the following commands from the repository root with Python 3.10 or later.
+\begin{quote}\small\ttfamily
+python3 research/ten\_googols.py check\\
+python3 research/ten\_googols.py encode 5 1\\
+python3 research/ten\_googols.py decode 0
+\end{quote}
+The checks verify the exact numerical assumptions, the witnesses and both query directions. They inspect every edge on five smaller grids and sample the full grid, including boundaries around chain $R$. The small grids are regression examples. The proof uses (1) specifically for the stated ten-googol dimensions.
+
+\head{Relation to earlier work}
+Chan's result \cite{chan} gives dilation two into the smallest full cube, where unused words can be chosen freely. The chain organisation and Gray coding here draw on Chan and Chun \cite{parallel}. Our additional constraint prescribes the entire image $[N]$. The closest identified title on incomplete cubes is Fang, Hsiao and Tang \cite{fang}. We could verify its bibliographic record but could not check the full theorem against these dimensions. We make no priority claim. The remaining question for this note is whether a different bijection achieves two.
+
+{\small
+\renewcommand{\refname}{\large\sffamily\color{deep}References}
+\begin{thebibliography}{4}
+\setlength{\itemsep}{1pt}
+\bibitem{chin} M.\,Y. Chan and F.\,Y.\,L. Chin. \href{https://doi.org/10.1109/12.5991}{On embedding rectangular grids in hypercubes}. IEEE Transactions on Computers 37 (1988), 1285--1288.
+\bibitem{chan} M.\,Y. Chan. \href{https://doi.org/10.1137/0220052}{Embedding of grids into optimal hypercubes}. SIAM Journal on Computing 20 (1991).
+\bibitem{parallel} M.\,Y. Chan and F. Chun. \href{https://hub.hku.hk/bitstream/10722/54878/2/31800866.pdf}{Parallelized simulation of grids by hypercubes}. Section 2.
+\bibitem{fang} J.-F. Fang, J.\,Y. Hsiao and C.\,Y. Tang. \href{https://doi.org/10.1080/00207160008804962}{Embedding cycles and meshes onto incomplete hypercubes}. International Journal of Computer Mathematics 75 (2000), 1--19.
+\end{thebibliography}}
+\vfill
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the construction, proof and code in response to the author's question. Author approval and independent review are pending. All rights reserved.\par}
+\end{document}

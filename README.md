@@ -30,6 +30,21 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 
 *Three views of the same construction from the earlier edition. The map stretches a difference of about 0.0304 percentage points over the colour scale.*
 
+## Research note · The ten-googol grid
+
+Can we arrange **10¹⁰¹ glyphs** in a rectangle of 10⁵⁰ columns and 10⁵¹ rows so that a move to any side neighbour changes at most two hole sites? Each integer from 0 through 10¹⁰¹ − 1 must occur exactly once, encoded at 336 sites.
+
+The [working note](research/ten-googols.pdf) rules out one change and gives a reversible arrangement that guarantees at most three. It also shows why a particular family of arrangements cannot reach two. The general two-change question remains unresolved here. This experiment leaves the original artwork and viewer unchanged.
+
+Read the [LaTeX source](research/ten-googols.tex) or run the [Python implementation](research/ten_googols.py) with Python 3.10 or later. The two sample cells differ at exactly three sites, numbered 0, 166 and 167 from the least significant bit.
+
+```bash
+python3 research/ten_googols.py check
+python3 research/ten_googols.py encode 5 1
+python3 research/ten_googols.py encode 5 2
+python3 research/ten_googols.py decode 0
+```
+
 ## Run the viewer
 
 ```bash
