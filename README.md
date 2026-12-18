@@ -30,7 +30,7 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 
 *Three views of the same construction from the earlier edition. The map stretches a difference of about 0.0304 percentage points over the colour scale.*
 
-## Research note · The ten-googol grid
+## Research notes · The ten-googol grid
 
 Can we arrange **10¹⁰¹ glyphs** in a rectangle of 10⁵⁰ columns and 10⁵¹ rows so that a move to any side neighbour changes at most two hole sites? Each integer from 0 through 10¹⁰¹ − 1 must occur exactly once, encoded at 336 sites.
 
@@ -43,6 +43,18 @@ python3 research/ten_googols.py check
 python3 research/ten_googols.py encode 5 1
 python3 research/ten_googols.py encode 5 2
 python3 research/ten_googols.py decode 0
+```
+
+### How often does a second hole change?
+
+[One hole at a time](research/folded-grid.pdf) gives a different arrangement. Inside each tile every step changes one bit. Reversing the local order in alternating tiles keeps the local bits fixed when a step crosses a tile boundary. Counting all such boundaries bounds the fraction of steps changing more than one bit by **less than 3 / 2⁵²**. The maximum is still three.
+
+The note also shows that any solution with a maximum of two must have at least 157 two-bit edges. The [proof source](research/folded-grid.tex) and [reversible implementation](research/folded_grid.py) use the first note's chain construction. To check the arithmetic, test the inverse and reproduce the three-bit example, run
+
+```bash
+python3 research/folded_grid.py check
+python3 research/folded_grid.py encode 5629499534213120 4503599627370495
+python3 research/folded_grid.py encode 5629499534213120 4503599627370496
 ```
 
 ## Run the viewer

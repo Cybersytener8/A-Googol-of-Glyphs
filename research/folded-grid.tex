@@ -1,0 +1,172 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={One hole at a time},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Research note\enspace $\cdot$\enspace 02\enspace $\cdot$\enspace 18 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{One hole at a time}{start}
+{\sffamily\bfseries\fontsize{28}{32}\selectfont One hole at a time\par}
+{\Large\sffamily\color{deep}How often do neighbours need a second change?\par}
+{\sffamily Mykyta Yakunin's \emph{A Googol of Glyphs} project\enspace $\cdot$\enspace Working note 02\par}
+
+\head{The result}
+Put the integers $0$ through $10^{101}-1$ in a rectangle of $m=10^{50}$ columns and $n=10^{51}$ rows, using each exactly once. Read each integer as 336 bits. An edge joins two cells sharing a side, with no wraparound. Its cost is the number of bits that differ. Write $D$ for the maximum cost and $p$ for the fraction of edges costing more than one.
+
+\begin{center}
+\colorbox{pale}{\parbox{.925\linewidth}{\vspace{5pt}\centering
+{\sffamily\bfseries\color{deep} A reversible layout with a worst step of three}\par
+$\displaystyle D=3,\qquad p<\frac{3}{2^{52}}<6.662\times10^{-16}.$\par
+{\small For a uniformly chosen edge the mean cost is below $1+6/2^{52}$.}\par\vspace{3pt}}}
+\end{center}
+This is a counting bound on a deterministic layout. Even a small fraction of roughly $2\times10^{101}$ edges can represent many exceptions. The worst case is still unresolved between two and three. We also prove that \emph{any} solution with $D=2$ must contain at least 157 two-bit edges.
+
+\head{Why the direction reverses}
+Divide the grid into $M=5^{50}$ by $H=5^{51}$ tiles, each $A=2^{50}$ cells wide and $B=2^{51}$ cells tall. The high 235 bits identify a tile. The low 101 bits identify a position inside it. Reverse the local horizontal order in odd tile columns and the vertical order in odd tile rows.
+\begin{center}
+\begin{tikzpicture}[x=1.17cm,y=.84cm,font=\sffamily]
+\foreach \i/\word in {0/00,1/01,2/11,3/10,4/10,5/11,6/01,7/00,8/00,9/01,10/11,11/10}{
+\pgfmathtruncatemacro{\tile}{floor(\i/4)}
+\ifnum\tile=1 \fill[deep!16] (\i,0) rectangle ++(.97,1);
+\else \fill[pale] (\i,0) rectangle ++(.97,1);\fi
+\node[font=\ttfamily\large] at (\i+.48,.5) {\word};}
+\foreach \i in {4,8}{\draw[rust,line width=1pt] (\i-.015,-.17)--++(0,1.34);}
+\foreach \i/\label in {2/Tile 0,6/Tile 1,10/Tile 2}{\node[deep] at (\i,1.54){\label};}
+\draw[deep,->,thick] (.15,-.35)--(3.8,-.35);
+\draw[deep,<-,thick] (4.15,-.35)--(7.8,-.35);
+\draw[deep,->,thick] (8.15,-.35)--(11.8,-.35);
+\end{tikzpicture}
+\end{center}
+\figtext{1}{Local horizontal bits for tiles of width four. The end word repeats across each red line, so only the tile identifier changes there. Inside a tile, consecutive Gray words differ at one bit.}
+
+\head{A smaller sufficient problem}
+Any bijection of the $M\times H$ tile grid onto $[0,5^{101})$ with maximum cost two would solve the original problem by this same construction. That reduces the required word length from 336 to 235 for a sufficient construction. A failure on the smaller grid would leave other approaches open.
+
+\pageTitle{01\quad CONSTRUCTION}{Counting every possible exception}
+For $q\ge1$ and $0\le u<q$, set $F_q(i,u)=u$ if $i$ is even and $q-1-u$ otherwise. Let $G(t)=t\mathbin{\oplus}\lfloor t/2\rfloor$ be the reflected Gray code. For any bijection $h$ from tiles to the integers in $[0,MH)$, assign cell $(iA+u,jB+v)$ the label
+\[
+ f=2^{101}h(i,j)+2^{50}G(F_B(j,v))+G(F_A(i,u)).
+\]
+The three fields are disjoint. On each tile, reflection and Gray coding permute the full set of low words. Since $2^{101}MH=10^{101}$, this fills the exact prefix. To invert, split the fields, invert $h$, undo Gray coding and apply the same reflections.
+
+\head{All edges inside tiles cost exactly one}
+Moving one cell inside a tile changes a single Gray word by one step. On crossing a tile boundary, the two local words agree at the endpoints. Thus each horizontal coarse edge is copied $B$ times and each vertical coarse edge $A$ times, with exactly its original cost. In particular $D(f)=D(h)$ for this grid.
+
+The total edge count $E$ and the number $S$ crossing tile boundaries are
+\[
+ E=2mn-m-n,\qquad S=(M-1)n+(H-1)m.
+\]
+Only those $S$ edges can cost more than one. Put $z=1/m+1/n$. Then
+\[
+ p\le\frac{S}{E}=\frac{1/A+1/B-z}{2-z}
+ <\frac{1/A+1/B}{2}=\frac{3}{2^{52}}.
+\]
+The strict inequality uses $z>0$ and $1/A+1/B<2$. For a maximum cost of three the mean is at most $1+2p$. No assumption of independence or sampling is involved.
+
+\head{A step that still costs three}
+Take the tile labelling $h$ justified on page 3. In that construction the tiles $(5,1)$ and $(5,2)$ have chain and position $(5,1)$ and $(4,2)$, respectively. Their labels have XOR $1+3\cdot2^{116}$. The full-grid edge
+\[
+ (5A,2B-1)\longrightarrow(5A,2B)
+\]
+therefore changes precisely bits $101,217,218$, counting the least significant as bit zero. This proves the asserted maximum is attained. All $A$ copies of this coarse edge have the same cost.
+
+\head{Reproduce the calculation}
+Run the following from the repository root with Python 3.10 or later. The script imports the chain implementation from Note 01.
+\begin{quote}\small\ttfamily
+python3 research/folded\_grid.py check\\
+python3 research/folded\_grid.py encode 5629499534213120 4503599627370495\\
+python3 research/folded\_grid.py decode 0
+\end{quote}
+The test enumerates three small grids and deliberately probes hard boundaries at full size. Its sample frequencies do not estimate $p$.
+
+\pageTitle{02\quad PROOF}{The coarse grid needs a new boundary check}
+Use the construction of \href{https://github.com/Cybersytener8/A-Googol-of-Glyphs/blob/0e9f3a72fbd10e683474e0281a0a4ed9b9bf7967/research/ten-googols.pdf}{Note 01, \emph{The ten-googol grid}}, pp.~2--4, with $(m,n,W)$ there replaced by $(M,H,2^{116})$. Write $MH=CW+R$, $0\le R<W$, $S_i=iC+\min(i,R)$ and $L_i=S_{i+1}-S_i$. Integer arithmetic gives
+\[
+ 1.06<C/H<(C+1)/H<1.07,\quad C\text{ odd},\quad 2\le R\le W-2,
+ \quad \beta=\{S_R/H\}<0.21,
+\]
+where braces mean fractional part. Here $R$ is odd. Its parity is immaterial since the low Gray permutation preserves the first $R$ integers for every cutoff. The large-$\beta$ condition used for a skipped chain in Note 01 fails. We replace that step below.
+
+\head{The case to check}
+With $P(i,j)=\lfloor jS_i/H\rfloor$, let $B_i(j)=P(i,j+1)-P(i,j)$ and $E_i(j)=P(i+1,j)-P(i,j)$. Suppose a horizontal step skips an empty chain $s$ in row $j$, so $B_s(j)=B_{s+1}(j)$ and $E_s(j)=E_s(j+1)=F$. We need
+\[
+ |E_{s+1}(j+1)-1-E_{s-1}(j)|\le1.
+\]
+Only $s=R-1,R$ have unequal lengths among the three chains. Put
+\[
+ a=L_s/H,\quad u=F-j a,\quad v=(j+1)a-F,\quad
+ q=\{jS_s/H\},\quad q'=\{(j+1)S_s/H\}.
+\]
+Since $E_s$ rounds its unrounded count with error strictly below one, $u,v<1$ and $u+v=a>1$, hence both are positive. In both cases $q>0.79$. Indeed if $s=R$, equality of the boundaries requires rounding $S_R/H$ up, so $q\ge1-\beta$. For $s=R-1$ it requires rounding $S_R/H$ down, so $q'=q+\beta-a\ge0$. These rounding directions follow because consecutive real boundaries differ by more than one.
+
+\head{Two floor differences}
+Define $d=(L_{s-1}-L_s)j/H$ and $e=(L_s-L_{s+1})(j+1)/H$. Both lie in $[0,1]$ and at most one is nonzero. Direct substitution gives
+\[
+ E_{s-1}(j)=F-\lfloor q+u-d\rfloor,\qquad
+ E_{s+1}(j+1)=F+\lfloor q'+2v-e\rfloor .
+\]
+For $s=R-1$, the first count is at most $F$ and the second at least $F-1$. If the first equals $F$, then $u<0.21$ and $v>0.85$, so the second is at least $F$. For $s=R$, the second is at least $F$ and the first at most $F+1$. If the first equals $F+1$, then $q+u<d\le1$, again giving $v>0.85$ and the second at least $F+1$.
+
+Thus the second count is at least the first. It exceeds it by at most two since the first is at least $F-1$ and the second at most $F+1$ by rounding and nonincreasing lengths. This proves the needed inequality. The other step bounds and the Gray swaps of Note 01 now give $D(h)\le3$.
+
+\pageTitle{03\quad NECESSARY CONDITION}{What any two-change solution must pay}
+Assume a bijection on the original rectangle has $D\le2$. Call a two-bit edge \emph{marked}, and a unit square containing at least one such edge \emph{affected}. We will show that at least 157 edges are marked. This bound concerns every layout, including ones without tiles.
+
+\head{Counting bits forced into affected squares}
+Suppose bit $k$ never flips on an edge of an affected square. If it flips on a horizontal edge, it must flip on the opposite edge of every incident square. Indeed those squares have only one-bit steps, and opposite edges of such a square flip the same bit by cancellation and injectivity. Repeating this argument propagates the flip through the entire stack of rows. The same holds vertically. Both directions cannot occur, since the two stacks would meet in a square with identical flips on adjacent edges.
+
+Consequently that bit depends on only one coordinate or is constant. Its number of ones must be a multiple of $m$, since $m$ divides $n$. For $N=10^{101}$ and $t=2^k$, the prescribed number of ones is
+\[
+ w_k=t\left\lfloor N/(2t)\right\rfloor+\max(0,(N\bmod 2t)-t).
+\]
+Exactly the 235 positions $101$ through $335$ have $m\nmid w_k$. Here is the full finite arithmetic check in Python, independent of the layout.
+\begin{quote}\small\ttfamily
+N, m = 10**101, 10**50\\
+for k in range(336):\\
+\hspace*{2em}t = 1 << k\\
+\hspace*{2em}w = t*(N//(2*t)) + max(0, N\%(2*t)-t)\\
+\hspace*{2em}assert (w \% m != 0) == (k >= 101)
+\end{quote}
+
+\head{How many bits can one group of squares cover?}
+Every affected square has two or four marked edges, by parity around its boundary. Join affected squares across shared marked edges. In one connected component let $r$ squares have two marks and $s$ have four. Let $b$ count marked edges on the outer grid boundary and $e$ count all distinct marked edges in the component. Double counting gives $e=r+2s+b/2$.
+
+Each bit occurs an even number of times around a square. A square with two marks thus uses at most three distinct bits, and one with four uses at most four. Visit the squares in spanning-tree order. Each after the first shares two bits with its parent. The component covers at most $2+r+2s=2+e-b/2$ bits.
+
+If $b>0$, then $b\ge2$ by parity and $e\ge2$. If $b=0$, the component has minimum degree two, so contains a cycle of length at least four in the square grid and $e\ge4$. Either way the bound is at most $3e/2$. Summing gives at least $\lceil 2\cdot235/3\rceil=157$ marked edges. This necessary condition does not rule out two.
+
+\vfill
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed this extension and its checks. Independent review and author approval are pending. No priority claim. All rights reserved.\par}
+\end{document}
