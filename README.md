@@ -2,7 +2,7 @@
 
 *Mykyta Yakunin · A Finite Procedural Artwork Beyond Its Display · December 2026*
 
-**[Read the illustrated paper (v4, PDF)](googol-of-glyphs-v4.pdf)** · [Open the observatory](https://cybersytener8.github.io/A-Googol-of-Glyphs/) · [LaTeX source](googol-of-glyphs-v4.tex)
+**[Read the illustrated paper (v5, PDF)](googol-of-glyphs-v5.pdf)** · [Open the observatory](https://cybersytener8.github.io/A-Googol-of-Glyphs/) · [LaTeX source](googol-of-glyphs-v5.tex)
 
 Imagine punching holes in a paper cutout and handing it to someone who can turn it over. Could they tell which cutout you gave them, even if there were a googol of them?
 
@@ -18,11 +18,13 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 
 | Question | Result | Page |
 | --- | --- | --- |
-| How many sites are necessary? | Exactly 333 for a fixed outline and fixed binary hole sites. At most 332 can be open at once. | 2, 6 |
+| How many sites are necessary? | Exactly 333 for a fixed outline and fixed binary hole sites. At most 332 can be open at once. | 2, 8 |
 | Could any two shapes match? | All 10¹⁰⁰ connected components are distinct even after any rigid motion or reflection. | 3 |
 | Can neighbours disagree at every site? | Exactly one pair sharing a cell edge does. Compare the [left](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=8749002899132047697490008908470485461412677723572849745703082425639811996797503692894052708092215295) and [right](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=8749002899132047697490008908470485461412677723572849745703082425639811996797503692894052708092215296) cells. | 4 |
-| How much ink covers the square? | Approximately 15.08985267%. The formula applies at all 50 subdivision levels. | 5 |
-| How many different areas occur? | Exactly 333. About 90.97% of figures have 150 to 180 holes. | 6 |
+| How often do neighbours differ at just one or two sites? | About 70% of horizontal pairs and 23% of vertical pairs. A vertical move always changes at least two sites. | 5–6 |
+| Can the rank cutoff force extra edits? | No. Close unwanted holes before opening new ones. Every intermediate rank is valid. | 5 |
+| How much ink covers the square? | Approximately 15.08985267%. The formula applies at all 50 subdivision levels. | 7 |
+| How many different areas occur? | Exactly 333. About 90.97% of figures have 150 to 180 holes. | 8 |
 
 ![A map of average ink coverage, a group of 100 cutouts and a single enlarged figure](figure1.png)
 
@@ -39,28 +41,31 @@ Open [index.html](index.html) in a modern browser with JavaScript BigInt support
 
 ## Verify the paper
 
-From the repository root, run these commands with Node.js. Neither requires external packages.
+From the repository root, run these commands with Node.js. None requires external packages.
 
 ```bash
 node test.js index.html
-node verify-v4.js
+node verify-v4.js --v5
+node verify-v5.js
 ```
 
-The [original suite](test.js) checks geometry, symmetry and indexing against the actual browser code. The [v4 checks](verify-v4.js) compare the printed coordinates, edge lengths, figure data and example ranks with that implementation. They cross-check the area distribution against an independent digit sum and exhaustively inspect all neighbouring cells at depths 1, 2 and 3. The proof on page 4 handles every positive depth.
+The [original suite](test.js) checks geometry, symmetry and indexing against the actual browser code. The [v4 checks](verify-v4.js) compare the printed coordinates, edge lengths, figure data and example ranks with that implementation. They cross-check the area distribution against an independent digit sum and exhaustively inspect all neighbouring cells at depths 1, 2 and 3. The proof on page 4 handles every positive depth. The [v5 checks](verify-v5.js) independently build three grids, count horizontal and vertical changes, and verify all 50 possible lengths of a decimal carry in the full artwork.
 
 To regenerate the [vector plot data](docs/plots-v4.tex) and rebuild the paper, use Node.js and a TeX installation with pdfLaTeX, Latin Modern, TikZ, microtype, fancyhdr and the standard AMS packages.
 
 ```bash
-node verify-v4.js --write
-pdflatex -halt-on-error googol-of-glyphs-v4.tex
-pdflatex -halt-on-error googol-of-glyphs-v4.tex
+node verify-v4.js --v5 --write
+pdflatex -halt-on-error googol-of-glyphs-v5.tex
+pdflatex -halt-on-error googol-of-glyphs-v5.tex
 ```
 
 The [earlier illustration](figure1.png) can be rebuilt with [generate_figure.py](generate_figure.py) using NumPy and Matplotlib.
 
 ## Editions and citation
 
-**[Manuscript v4](googol-of-glyphs-v4.pdf)** is a working paper awaiting independent review. Cite it by title, author, revision and the Git commit you consulted. Its appendix describes the checks and AI assistance. The exact claims concern ideal geometry. Two distinct figures can look identical at screen resolution.
+**[Manuscript v5](googol-of-glyphs-v5.pdf)** is a working paper awaiting independent review. Cite it by title, author, revision and the Git commit you consulted. Its appendix describes the checks and AI assistance. The exact claims concern ideal geometry. Two distinct figures can look identical at screen resolution.
+
+The [previous working paper (v4)](googol-of-glyphs-v4.pdf) and its [source](googol-of-glyphs-v4.tex) remain available. Version 5 adds two pages on changes between neighbours and the shortest sequence of valid edits.
 
 The [Zenodo DOI](https://doi.org/10.5281/zenodo.25368998) identifies **software release v1.0.0**, which includes [manuscript v3](googol-of-glyphs-v3.pdf). The [release](https://github.com/Cybersytener8/A-Googol-of-Glyphs/releases/tag/v1.0.0), [v3 source](googol-of-glyphs-v3.tex) and [earlier text](docs/manuscript.md) remain available for comparison.
 

@@ -106,7 +106,7 @@ else assert.equal(fs.readFileSync(file,'utf8'),data,'Plot data differ from the s
 console.log('Verified the three glyphs, first-level map and histogram.');
 
 // Cross-check the printed certificate, new examples and links, not just the plots.
-const paper=fs.readFileSync('googol-of-glyphs-v4.tex','utf8');
+const paper=fs.readFileSync(process.argv.includes('--v5') ? 'googol-of-glyphs-v5.tex' : 'googol-of-glyphs-v4.tex','utf8');
 const appendix=paper.split('A short certificate for the outline}')[1];
 const vertices=Array.from(appendix.split('\\end{tabular}')[0].matchAll(/\((\d+),(\d+)\)/g),
   m=>[Number(m[1]),Number(m[2])]);
