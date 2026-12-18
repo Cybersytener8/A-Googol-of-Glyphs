@@ -1,135 +1,71 @@
 # A Googol of Glyphs
 
-### A finite procedural artwork beyond its display
+*Mykyta Yakunin · A Finite Procedural Artwork Beyond Its Display · December 2026*
 
-**Mykyta Yakunin · December 2026**
+**[Read the illustrated paper (v4, PDF)](googol-of-glyphs-v4.pdf)** · [Open the observatory](https://cybersytener8.github.io/A-Googol-of-Glyphs/) · [LaTeX source](googol-of-glyphs-v4.tex)
 
-[Archived release v1.0.0 · DOI: 10.5281/zenodo.25368998](https://doi.org/10.5281/zenodo.25368998) · [GitHub release](https://github.com/Cybersytener8/A-Googol-of-Glyphs/releases/tag/v1.0.0)
+Imagine punching holes in a paper cutout and handing it to someone who can turn it over. Could they tell which cutout you gave them, even if there were a googol of them?
 
-> Can a finite artwork contain more distinct objects than there are baryons in the observable universe, without requiring a correspondingly large file?
+This artwork gives every one of **10¹⁰⁰ figures** a place in a single square. Each figure has the same deliberately phallic outline. Its holes encode its address. The program can draw any requested figure without storing a list of them all.
 
-A Googol of Glyphs is an experiment in mathematical art, procedural geometry and descriptive complexity. It defines a single planar artwork containing exactly **10¹⁰⁰ connected components** — one googol of individually addressable, perforated phallic glyphs.
+## Start with a cutout
 
-The deliberately absurd motif serves a serious purpose: exploring the difference between a mathematical object, its description, its visualization and its physical realization.
+Open [rank 5](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=5) and select **Proof Mono**. Read the first row from left to right. The sites are worth 1, 2, 4, 8 and so on. The two open sites give 1 + 4 = 5. Open the second site as well and the address becomes 7.
 
-[Explore the source](index.html) · [Read the v3 working manuscript (PDF)](googol-of-glyphs-v3.pdf) · [LaTeX source](googol-of-glyphs-v3.tex)
+Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 256](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=256). They look like mirror images. The template shifts the hole grid one thousandth of a cell to the right. Flip one figure over and the centres miss by two thousandths. Page 3 shows why this rules out every possible mirror match.
 
-## The artwork in numbers
+## What the paper proves
 
-| Property | Value |
-| --- | ---: |
-| Connected components | 10¹⁰⁰ |
-| Grid dimensions | 10⁵⁰ × 10⁵⁰ |
-| Hierarchical depth | 50 |
-| Children per hierarchical tile | 100 |
-| Candidate perforations per glyph | 333 |
-| Mean perforations per glyph | ≈ 165.9284434 |
-| Total ink coverage | ≈ 15.0898527% |
-| Estimated baryons in the observable universe | ≈ 8.7 × 10⁷⁹ |
+| Question | Result | Page |
+| --- | --- | --- |
+| How many sites are necessary? | Exactly 333 for a fixed outline and fixed binary hole sites. At most 332 can be open at once. | 2, 6 |
+| Could any two shapes match? | All 10¹⁰⁰ connected components are distinct even after any rigid motion or reflection. | 3 |
+| Can neighbours disagree at every site? | Exactly one pair sharing a cell edge does. Compare the [left](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=8749002899132047697490008908470485461412677723572849745703082425639811996797503692894052708092215295) and [right](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=8749002899132047697490008908470485461412677723572849745703082425639811996797503692894052708092215296) cells. | 4 |
+| How much ink covers the square? | Approximately 15.08985267%. The formula applies at all 50 subdivision levels. | 5 |
+| How many different areas occur? | Exactly 333. About 90.97% of figures have 150 to 180 holes. | 6 |
 
-The artwork contains roughly 10²⁰ times as many components as the estimated baryon count of the observable universe. This is an illustrative cosmological comparison, not an exact physical bound.
+![A map of average ink coverage, a group of 100 cutouts and a single enlarged figure](figure1.png)
 
-## Extinction Observatory
+*Three views of the same construction from the earlier edition. The map stretches a difference of about 0.0304 percentage points over the colour scale.*
 
-The accompanying interactive browser artwork provides a way to inspect selected specimens from this otherwise unrenderable collection.
-
-- Address any glyph by its integer rank, from zero to 10¹⁰⁰ − 1.
-- Explore the root-level aggregate coverage map.
-- Inspect the binary perforation pattern of an individual specimen.
-- Preserve selected specimens in a local vault.
-- Export an archival museum plate as SVG.
-
-The observatory samples with replacement using browser cryptographic pseudorandomness; truly independent uniform draws are an idealized model. The observatory is a viewing instrument, not a full raster of the artwork. Its extinction metaphor is an artistic interface layer; it does not alter the underlying mathematical set.
-
-## Mathematical construction
-
-The unit square is recursively divided into 10 × 10 children over 50 levels. Every cell corresponds to a unique base-100 address and contains one scaled copy of a fixed polygon with selected circular holes.
-
-The 333-bit binary representation of rank r determines which candidate holes are removed. Because the holes are disjoint and strictly interior, each glyph remains connected. Because different ranks differ in at least one bit, their normalized local geometries are distinct. The cells separate the components from one another.
-
-The canonical asymmetric hole-grid offset (x₀ = 453/1000) eliminates reflection collisions. The v3 manuscript proves pairwise non-congruence under planar Euclidean isometries and gives explicit symmetry and containment checks.
-
-### Exact aggregate area
-
-A prefix of length k, interpreted as a base-100 integer p, identifies the interval
-
-$$
-[L,U)=[p\,100^{50-k},(p+1)\,100^{50-k}).
-$$
-
-Let a be the polygon area, c the area of one circular hole, and h = 2ᵇ. The number of ones in bit position b among ranks from zero to n − 1 is
-
-$$
-F_b(n)=h\left\lfloor\frac{n}{2h}\right\rfloor+\max(0,n\bmod(2h)-h).
-$$
-
-The ink fraction of the corresponding tile is
-
-$$
-\rho(L,U)=a-\frac{c}{U-L}\sum_{b=0}^{332}(F_b(U)-F_b(L)).
-$$
-
-This requires O(q) arbitrary-precision integer operations for q bit positions, rather than enumeration of the tile's glyphs. Bit complexity is higher than the operation count. Displayed decimal coverage values are rounded.
-
-## Running locally
-
-No installation, build step, server or API key is required.
+## Run the viewer
 
 ```bash
 git clone https://github.com/Cybersytener8/A-Googol-of-Glyphs.git
 cd A-Googol-of-Glyphs
 ```
 
-Open `index.html` in a modern browser with JavaScript BigInt support. The viewer is self-contained.
+Open [index.html](index.html) in a modern browser with JavaScript BigInt support. It runs offline. Pick a rank with **Jump to Rank**, sample a region with the root map, or export a single cutout as an SVG plate. Random sampling permits repeats. Keeping the rank lets you return to the exact figure.
 
-## Verification and reproducibility
+## Verify the paper
+
+From the repository root, run these commands with Node.js. Neither requires external packages.
 
 ```bash
 node test.js index.html
-pdflatex googol-of-glyphs-v3.tex
-pdflatex googol-of-glyphs-v3.tex
+node verify-v4.js
 ```
 
-The zero-dependency Node.js suite verifies the polygon geometry, symmetry, disk separation, addresses, exact bit sums, and agreement with the actual shipped HTML core. The checked-in figure can be regenerated using `python3 generate_figure.py` (NumPy and Matplotlib required).
+The [original suite](test.js) checks geometry, symmetry and indexing against the actual browser code. The [v4 checks](verify-v4.js) compare the printed coordinates, edge lengths, figure data and example ranks with that implementation. They cross-check the area distribution against an independent digit sum and exhaustively inspect all neighbouring cells at depths 1, 2 and 3. The proof on page 4 handles every positive depth.
 
-## Repository
+To regenerate the [vector plot data](docs/plots-v4.tex) and rebuild the paper, use Node.js and a TeX installation with pdfLaTeX, Latin Modern, TikZ, microtype, fancyhdr and the standard AMS packages.
 
-| File | Purpose |
-| --- | --- |
-| [index.html](index.html) | Extinction Observatory — standalone HTML, CSS and JavaScript |
-| [googol-of-glyphs-v3.pdf](googol-of-glyphs-v3.pdf) | Current working manuscript (v3), with figures and mathematical proofs |
-| [googol-of-glyphs-v3.tex](googol-of-glyphs-v3.tex) | LaTeX source |
-| [figure1.png](figure1.png) and [generate_figure.py](generate_figure.py) | Reproducible three-scale illustration |
-| [test.js](test.js) | Automated verification and regression checks |
-| [CITATION.cff](CITATION.cff) | Citation metadata |
-| [COPYRIGHT.md](COPYRIGHT.md) | Copyright and rights notice |
-| [docs/manuscript.md](docs/manuscript.md) | Archived earlier manuscript |
+```bash
+node verify-v4.js --write
+pdflatex -halt-on-error googol-of-glyphs-v4.tex
+pdflatex -halt-on-error googol-of-glyphs-v4.tex
+```
 
-## Scope and limitations
+The [earlier illustration](figure1.png) can be rebuilt with [generate_figure.py](generate_figure.py) using NumPy and Matplotlib.
 
-- This is a finite construction, not an infinite fractal or a collection of independently randomized images.
-- The compact procedural definition does not imply that a fully resolved raster can be stored or displayed at comparable cost.
-- No googol-sized physical collection or raster has been produced.
-- The project is an expository mathematical-art experiment, not a claim of a new theorem in information theory or cosmology.
-- The manuscript remains a working text; author review of the final prose and AI disclosure, independent mathematical review, and a fuller prior-art review are still needed. The DOI identifies the archived software release (which includes the working manuscript), not an independently peer-reviewed article.
+## Editions and citation
 
-## Suggested citation
+**[Manuscript v4](googol-of-glyphs-v4.pdf)** is a working paper awaiting independent review. Cite it by title, author, revision and the Git commit you consulted. Its appendix describes the checks and AI assistance. The exact claims concern ideal geometry. Two distinct figures can look identical at screen resolution.
 
-Yakunin, M. (2026). *A Googol of Glyphs: A Finite Procedural Artwork Beyond Its Display* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25368998
+The [Zenodo DOI](https://doi.org/10.5281/zenodo.25368998) identifies **software release v1.0.0**, which includes [manuscript v3](googol-of-glyphs-v3.pdf). The [release](https://github.com/Cybersytener8/A-Googol-of-Glyphs/releases/tag/v1.0.0), [v3 source](googol-of-glyphs-v3.tex) and [earlier text](docs/manuscript.md) remain available for comparison.
 
-Version-specific DOI: [10.5281/zenodo.25368998](https://doi.org/10.5281/zenodo.25368998). All-versions DOI: [10.5281/zenodo.25368997](https://doi.org/10.5281/zenodo.25368997).
+> Yakunin, M. (2026). *A Googol of Glyphs: A Finite Procedural Artwork Beyond Its Display* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25368998
 
-## Copyright and rights
+[Citation metadata for the software](CITATION.cff) · [All archived versions](https://doi.org/10.5281/zenodo.25368997)
 
-**Copyright © 2026 Mykyta Yakunin. All rights reserved.** The work is publicly available for reference and citation; no additional permission to reproduce, distribute, adapt, or commercially exploit the author's protected material is granted. Applicable law, platform terms, and any third-party licenses remain unaffected. See [COPYRIGHT.md](COPYRIGHT.md). The Zenodo archive uses an explicit custom All rights reserved designation.
-
-## References
-
-- Ken Perlin, [An Image Synthesizer](https://doi.org/10.1145/325165.325247), 1985.
-- Paul M. B. Vitányi, [How Incomputable Is Kolmogorov Complexity?](https://doi.org/10.3390/e22040408), 2020.
-- Planck Collaboration, [Planck 2018 Results. VI. Cosmological Parameters](https://doi.org/10.1051/0004-6361/201833910), 2020.
-
----
-
-*Small as a definition. Vast as an artwork.*
-
+**Copyright © 2026 Mykyta Yakunin. All rights reserved.** See [COPYRIGHT.md](COPYRIGHT.md).

@@ -1,0 +1,348 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={A Googol of Glyphs: A Finite Procedural Artwork Beyond Its Display},
+ pdfauthor={Mykyta Yakunin},pdfsubject={Mathematical art, discrete geometry, working manuscript v4}]{hyperref}
+\urlstyle{same}
+\input{docs/plots-v4.tex}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}MYKYTA YAKUNIN\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Working manuscript\enspace $\cdot$\enspace v4\enspace $\cdot$\enspace 18 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{A Googol of Glyphs}{start}
+{\sffamily\bfseries\fontsize{30}{34}\selectfont A Googol of Glyphs\par}
+{\Large\sffamily\color{deep}A Finite Procedural Artwork Beyond Its Display\par}
+\smallskip
+{\sffamily Mykyta Yakunin\enspace $\cdot$\enspace 18 December 2026\par}
+
+\head{How do you draw a googol of different figures?}
+Imagine punching holes in a paper cutout, then handing it to someone who can turn it over. Could they recover its number from the holes alone? Could you do that for a googol of cutouts, with no two alike?
+
+The joke is to repeat the same phallic silhouette a googol of times, once for each integer from zero to $10^{100}-1$. From a distance, each figure looks like the next. Up close, the holes spell out the figure's address. Even a mirror cannot turn one address into another.
+
+\medskip
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \dx/\lab/\sub in {0/Rank 5/Two holes,5.4/Left neighbour/332 holes,10.8/Right neighbour/One hole}{
+ \fill[pale] (\dx,0) rectangle ++(4.88,5.96);
+ \node[font=\sffamily\bfseries] at (\dx+2.44,5.52) {\lab};
+ \node[font=\sffamily\small,text=deep] at (\dx+2.44,.43) {\sub};
+}
+\foreach \dx/\shape in {2.44/\rankFive,7.84/\manyHoles,13.24/\oneHole}{
+ \begin{scope}[shift={(\dx,3.04)}]
+ \begin{scope}[x=.0058cm,y=-.0058cm,shift={(-500,-456)}]\shape\end{scope}
+ \end{scope}
+}
+\draw[rust,line width=.8pt] (2.24,4.09) circle (.235);
+\draw[rust,thin] (2.47,4.09) -- (3.24,4.09);
+\begin{scope}[shift={(3.24,4.09)}]
+ \fill[ink] (0,-.23) rectangle (1.4,.23);
+ \foreach \px/\val in {.175/1,.525/2,.875/4,1.225/8}{
+  \node[font=\scriptsize\sffamily,text=deep] at (\px,.45) {\val};
+ }
+ \fill[pale] (.175,0) circle (.113) (.875,0) circle (.113);
+ \node[font=\scriptsize\sffamily,text=deep] at (.7,-.48) {$1+4=5$};
+\end{scope}
+\draw[rust,line width=.8pt] (13.524,2.002) circle (.185);
+\end{tikzpicture}
+\figtext{1}{Read the holes from left to right, starting at the top. In the first cutout the first and third positions are open, encoding $1+4=5$. The other two cutouts occupy neighbouring cells. Each open site in one is closed in the other. Rust-coloured rings guide the eye.}
+\end{center}
+
+\head{Abstract}
+We construct a single subset of the unit square with exactly $10^{100}$ connected components. Each component carries its address in a pattern of circular holes. Shifting the grid of possible holes one thousandth of a cell to the right breaks a mirror ambiguity. We prove that no two components are congruent under any plane isometry.
+
+The same address determines where the figure sits. We show that exactly one pair of side-adjacent cells differs at all 333 hole positions. We compute the full distribution of hole counts and the ink coverage of any square in the subdivision. The whole work covers about $15.08985\%$ of the canvas.
+
+\smallskip
+\textbf{What the number means.} A googol is a one followed by a hundred zeros. The program draws any one of those figures on request. All of them have a fixed place in the picture, including the ones nobody will ever ask to see.
+\vfill
+{\small\sffamily\color{deep}\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/}{Open the observatory}\enspace $\cdot$\enspace
+\href{\repo}{Source and verification}\enspace $\cdot$\enspace Working paper, pending independent review.\par}
+
+\pageTitle{01\quad CONSTRUCTION}{One number gives both an address and a shape}
+
+Divide a square into ten rows and ten columns. Number the cells from 00 to 99, reading across each row from the upper left. Repeat inside each cell until there have been 50 subdivisions. Rows and columns count from zero, with $y$ increasing down the page. Put
+\[
+ d=50,\qquad M=10^d,\qquad N=M^2=10^{100},\qquad q=\lceil\log_2 N\rceil=333.
+\]
+A \emph{rank} is an integer $0\le r<N$. Write it with exactly 100 decimal digits, including leading zeros, and read successive pairs $y_1x_1,\ldots,y_dx_d$. At step $k$, take row $y_k$ and column $x_k$. The column $i_r$ has digits $x_1\ldots x_d$ and the row $j_r$ has digits $y_1\ldots y_d$. Interleaving recovers the rank, so every cell occurs once. This is a decimal variant of Morton ordering \cite{morton}.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily, x=1cm, y=1cm]
+\foreach \k/\lab/\y/\x in {0/24/2/4,1/71/7/1}{
+ \begin{scope}[shift={(\k*4.1,0)}]
+ \fill[pale] (0,0) rectangle (3,3);
+ \fill[tealblue] (.3*\x,2.7-.3*\y) rectangle ++(.3,.3);
+ \draw[white,step=.3cm] (0,0) grid (3,3);
+ \node[below,font=\small\sffamily] at (1.5,-.08) {Pair \lab};
+ \node[font=\scriptsize\sffamily] at (.3*\x+.15,3.19) {\x};
+ \node[font=\scriptsize\sffamily] at (-.18,2.85-.3*\y) {\y};
+ \end{scope}
+}
+\draw[thin,tealblue] (1.5,2.4)--(4.1,3) (1.5,2.1)--(4.1,0);
+\node[anchor=west,align=left,text=ink] at (8.1,1.56) {\textbf{A two-step example}\\[6pt]
+Rank \textbf{24\,71} selects\\[3pt]
+row \textbf{27} and column \textbf{41}.\\[5pt]
+The same rule works at depth 50.};
+\end{tikzpicture}
+\figtext{2}{The first pair chooses a large square. The second pair chooses a square inside it. Appending any 96 digits to 2471 keeps the resulting rank inside that second square.}
+\end{center}
+
+\head{Read the same number in binary}
+Let $P$ be the filled polygon in the appendix. Throughout, drawing coordinates are in thousandths of a cell. Arrange 333 possible circular holes in 37 rows of nine. Number the sites $b=0,\ldots,332$ in reading order. Site $b$ has centre and open disk
+\[
+ c_b=\frac{(453+12(b\bmod9),\ 275+10\lfloor b/9\rfloor)}{1000},
+ \qquad D_b=\{u:\|u-c_b\|<4/1000\}.
+\]
+Give the sites the values $1,2,4,8,\ldots,2^{332}$ in order. Open the sites whose values add up to $r$. In binary notation this opens exactly those sites $b$ where bit $b$ is one. For instance, $5=101_2$ opens sites 0 and 2. Define the local cutout $S_r$ and the entire artwork $A$ by
+\[
+ S_r=P\setminus\bigcup_{b:\,\lfloor r/2^b\rfloor\bmod 2=1}D_b,
+ \qquad
+ A=\bigcup_{r=0}^{N-1}\frac{(i_r,j_r)+S_r}{M}.
+\]
+The boundary circles remain part of the cutout. Each component contains a continuum of points.
+
+\head{Why use exactly 333 sites?}
+One hole of varying radius could already distinguish a googol of cutouts. Here the outline, sites and punch size are fixed. Each of $m$ sites has only two states, giving at most $2^m$ patterns. Since $2^{332}<10^{100}<2^{333}$, at least 333 sites are necessary. Theorem~1 shows they suffice even when a cutout can be turned over.
+
+\pageTitle{02\quad GEOMETRY}{Why turning a cutout over cannot change its number}
+
+\textbf{Theorem 1.} \emph{The set $A$ is compact and has exactly $10^{100}$ connected components. No two components can be superimposed by a translation, rotation, reflection or any combination of these motions.}
+
+\head{The holes stay inside}
+In drawing units the closed disks fit in $[449,553]\times[271,639]$. The vertex list shows that every edge lies in at least one of the half-planes $x\le427$, $x\ge573$, $y\le220$ or $y\ge762$. The open rectangle between these bounds contains $(500,455)$, whose rightward ray crosses the boundary just once. Thus the rectangle lies inside $P$. The minimum disk-to-boundary distance is 20, attained between $(553,275)$ and $(573,275)$. Distinct centres are at least 10 apart, leaving a gap of at least two units between disks.
+
+Any two points remaining in $P$ can be joined by a polygonal path in $P$. Replace each excursion through a removed disk by a boundary arc. There are finitely many excursions, and the arcs avoid all other holes. Each $S_r$ is therefore path connected and compact. Each copy lies strictly inside its own cell. A finite union of these separated compact sets is compact and has one component per cell.
+
+\head{Only one reflection needs checking}
+Suppose an isometry carries one component onto another. Undoing their placements and common scale gives an isometry $T$ from $S_r$ onto $S_s$. The complement of either cutout has a unique unbounded component, the exterior of $P$. Therefore $T(P)=P$. In particular, $T$ must send corners to corners.
+
+The two incident edges at $(500,100)$ both have squared length 2581. At $(500,762)$ both have squared length 3965. Each pair identifies its corner uniquely (appendix). Fixing these two points leaves just the identity and reflection $R$ across $x=500$ in drawing units. The polygon admits that reflection.
+
+\begin{center}
+\begin{tikzpicture}[x=.110cm,y=.110cm,font=\small\sffamily]
+ \draw[soft,dashed] (500,-3)--(500,24);
+ \foreach \yy/\start in {17/452,3/453}{
+  \foreach \i in {0,...,8} {\draw[soft,fill=pale] (\start+12*\i,\yy) circle[radius=4];}
+  \fill[deep] (\start,\yy) circle[radius=4];
+  \draw[rust,line width=1.1pt] (1000-\start,\yy) circle[radius=4];
+ }
+ \node[anchor=east] at (444,17) {Centred};
+ \node[anchor=east] at (444,3) {Shifted};
+ \node[anchor=west,text=rust] at (558,17) {$452\mapsto548$};
+ \node[anchor=west,text=rust] at (558,3) {$453\mapsto547$};
+\end{tikzpicture}
+\figtext{3}{A single row, enlarged. Reflect the filled disk into the red ring. In a centred row it lands exactly on the last site, identifying ranks 1 and 256 under reflection. In the artwork the last site is at 549. Partial overlap cannot make two disks equal.}
+\end{center}
+All allowed horizontal coordinates equal $453+12i\equiv9\pmod{12}$. Their reflections equal $547-12i\equiv7\pmod{12}$. An isometry must match whole holes, since they are the bounded components of the complement. Reflection cannot match even one. The solid cutout occurs only at rank zero. Under the identity each open site agrees, so the binary digits agree and $r=s$.\hfill$\square$
+
+\pageTitle{03\quad NEIGHBOURS}{Where does every hole change at once?}
+
+Take two cutouts and align their cells without rotating or reflecting them. Hold one against the other. The patches of paper present in just one cutout form their \emph{symmetric difference}. Because the disks are disjoint, each changed bit contributes exactly one disk of area, whichever of the two cutouts contains it.
+
+If $w(r)$ counts ones in the binary expansion of $r$ and $\oplus$ denotes bitwise exclusive OR, then
+\[
+ \area(S_r\mathbin{\triangle} S_s)
+ =c\,w(r\oplus s),\qquad c=\frac{16\pi}{10^6}.
+\]
+This comparison uses the fixed orientation of the artwork. Minimising over rigid motions would be a different question. For instance, ranks 1 and 256 have the same ink area. Superimposing their cells reveals two changed disks.
+
+\head{Many complete reversals, only one between neighbours}
+Write $h=2^{332}$ and $B=2^{333}-1$. Two 333-bit words disagree everywhere precisely when their sum is $B$. The partner of $r$ is $B-r$. Both ranks are valid when $2^{333}-N\le r<N$. Counting each pair twice gives $N-h$ unordered pairs, about $1.25\times10^{99}$.
+
+\textbf{Theorem 2.} \emph{Among the $2M(M-1)$ unordered pairs of cells sharing an edge, exactly one pair differs at all 333 sites. Its ranks are $h-1$ and $h$.}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Cell & Binary digits (highest first) & Final decimal pair & Open sites\\
+\midrule
+Left, $h-1$ & $0\,\underbrace{11\ldots11}_{332}$ & 95 & 332\\[4pt]
+Right, $h$ & $1\,\underbrace{00\ldots00}_{332}$ & 96 & 1\\[3pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textit{Proof.} The last decimal digit of a rank is the last digit of its column. Vertical neighbours have the same last digit, so their sum is even. They cannot sum to $B$, which is odd.
+
+For horizontal neighbours there are two cases. If moving right carries into the next column digit, the last digits are 9 and 0. Their sum ends in 9. But $2^{332}$ ends in 6, so $B$ ends in 1. Without a carry, the two ranks are consecutive because only their final digit changes. Solving $r+(r+1)=B$ gives $r=h-1$.
+
+Finally, $2^{332}\equiv96\pmod{100}$, as follows by repeated squaring. Both ranks are below $N$, and their addresses agree except for the last column digit, 5 versus 6. They really are horizontal neighbours, as shown in Figure~1.\hfill$\square$
+
+\head{Why this persists at other depths}
+For any positive decimal depth $d$, put $q_d=\lceil\log_2(100^d)\rceil$. The same argument applies to the $q_d$-bit labels. The sum $2^{q_d}-1$ is odd and cannot end in 9, since a power of two is never divisible by ten. The consecutive ranks $2^{q_d-1}-1$ and $2^{q_d-1}$ are both valid and complementary. The latter cannot end in 0, so the step between them involves no decimal carry. Thus the unique neighbouring reversal is a property of the indexing rule at every depth. The drawn pattern here uses only $d=50$.
+
+\pageTitle{04\quad AREA}{How much of the square is ink?}
+
+The polygon has area $a=159239/10^6$ in a unit cell. Removing $w(r)$ disks leaves $a-c\,w(r)$. To average this over a region we need only the total number of open sites. Even the first subdivision contains $10^{98}$ figures per square, so we count one bit at a time.
+
+\head{From a square to an interval}
+A prefix of $k$ pairs, read as a base-100 integer $p$, fixes a square whose ranks fill the interval
+\[
+ [L,U)=[p\cdot100^{50-k},(p+1)\cdot100^{50-k}).
+\]
+All $50-k$ remaining pairs are free. The empty prefix denotes the full canvas. An arbitrary rank interval still selects a union of cells, but that union need not be a single square in the subdivision.
+
+For bit $b$, put $t=2^b$. Its values repeat in blocks of $t$ zeros, then $t$ ones. For example, bit 1 reads $0011\,0011\,00$ on ranks 0 through 9 and contributes four holes. Counting complete periods and the final partial period gives the number of ones below $n$,
+\[
+ F_b(n)=t\left\lfloor\frac{n}{2t}\right\rfloor+\max\{0,(n\bmod 2t)-t\}.
+\]
+Hence $W(L,U)=\sum_{b=0}^{332}(F_b(U)-F_b(L))$ counts all open sites. Dividing total ink area by the combined area of the selected cells cancels the common scale factor $M^{-2}$. For any $0\le L<U\le N$ the fraction covered is therefore
+\[
+ \boxed{\displaystyle \rho(L,U)=\frac{159239}{10^6}-\frac{16\,W(L,U)}{10^6(U-L)}\pi.}
+\]
+Over the full square $W(0,N)/N\approx165.92844341$ holes per cell and $\rho(0,N)\approx15.08985267\%$. The two coefficients in the formula are exact. Decimal percentages and colours below are rounded.
+
+\begin{center}
+\begin{tikzpicture}[x=.47cm,y=-.47cm, font=\sffamily\small]
+ \inkMap
+ \draw[white,line width=.35pt,step=.47cm] (0,0) grid (10,10);
+ \foreach \i in {0,...,9}{
+   \node[font=\sffamily\scriptsize] at (\i+.5,-.45) {\i};
+   \node[font=\sffamily\scriptsize] at (-.46,\i+.5) {\i};
+ }
+ \draw[rust,line width=1.1pt] (7,8) rectangle (8,9);
+ \node[anchor=west,text=deep,font=\sffamily\bfseries] at (11.4,.5) {First pair};
+ \node[anchor=east,text=deep,font=\sffamily\bfseries] at (21,.5) {Ink coverage};
+ \foreach \y/\lab/\value/\desc in {2/00/15.1066/Maximum,3.6/86/15.0761/Minimum,5.2/87/15.0871/Reversal,6.8/88/15.0979/Next tile}{
+  \node[anchor=west] at (11.4,\y) {\lab};
+  \node[anchor=east] at (21,\y) {\value\%};
+  \node[anchor=west,text=note] at (21.8,\y) {\desc};
+ }
+ \draw[soft] (11.6,7.75)--(27.8,7.75);
+ \node[anchor=west,font=\bfseries\sffamily] at (11.4,9) {All cells};
+ \node[anchor=east,font=\bfseries\sffamily] at (21,9) {15.0899\%};
+\end{tikzpicture}
+\figtext{4}{Each square summarises $10^{98}$ cells. Darker means more ink. The colour scale stretches a range of only 0.0304 percentage points. The marked square, row 8 and column 7, contains both neighbours in Figure~1.}
+\end{center}
+
+The highest bit changes \emph{inside} tile 87, about 49\% of the way through its ranks. It opens one hole while the 332 lower bits reset. The table averages over all the bits in each tile. A colour boundary alone cannot locate the switch.
+
+\pageTitle{05\quad DISTRIBUTION}{How different can two equal areas be?}
+
+There are $10^{100}$ distinct shapes but only \textbf{333 different areas}. Every weight $k$ from 0 through 332 occurs at rank $2^k-1$. The all-ones word $2^{333}-1$ is outside the artwork. The only rank with 332 holes is $2^{332}-1$. The next smallest word with 332 ones would be $2^{333}-1-2^{331}$, already larger than $N-1$. By contrast, all 333 single-hole patterns occur.
+
+\head{Counting shapes of each area}
+Let $H_n(z)=\sum_{0\le r<n}z^{w(r)}$. The coefficient of $z^k$ counts cutouts with $k$ holes among ranks below $n$. We use the identity surveyed by Chen, Hwang and Zacharovas \cite[Eq.~(13)]{chen}, omitting the probability normalisation. For $0\le n\le N$,
+\[
+ H_n(z)=\sum_{j:\,\text{bit }j\text{ of }n\text{ is }1}
+ z^{w(\lfloor n/2^{j+1}\rfloor)}(1+z)^j.
+\]
+To see why, compare $r<n$ with $n$ from the highest bit downward. At their first difference $j$, a one in $n$ becomes a zero in $r$. Higher bits are fixed and contribute the exponent of $z$. Each of the $j$ lower bits is free and contributes a factor $1+z$. Every smaller rank has exactly one first difference.
+
+For example, $13=1101_2$ gives $H_{13}(z)=(1+z)^3+z(1+z)^2+z^2=1+4z+6z^2+2z^3$. Six of the first thirteen shapes have two holes. Subtracting $H_L$ from $H_U$ gives the distribution in any rank interval.
+
+\begin{center}
+\begin{tikzpicture}[x=.185cm,y=.88cm,font=\sffamily\small]
+ \foreach \v in {0,1,2,3,4,5} {
+  \draw[soft!40] (129.45,\v)--(202.55,\v);
+  \node[anchor=east,font=\sffamily\scriptsize] at (129.45,\v) {\v\%};
+ }
+ \inkHist
+ \draw[note] (129.45,0)--(202.55,0);
+ \foreach \k in {130,140,150,160,170,180,190,200}
+    \node[below,font=\scriptsize\sffamily] at (\k,0) {\k};
+ \draw[rust,thick] (166,4.39)--(171,4.75)--(174,4.75);
+ \node[anchor=west,text=rust,font=\small\sffamily] at (174,4.75) {166 holes, 4.38\%};
+ \node at (166,-.82) {Open sites per cutout};
+\end{tikzpicture}
+\figtext{5}{Share of all $10^{100}$ cutouts at each hole count. The chart shows counts 130 through 202. Dark bars mark 150 through 180 inclusive, encompassing 90.9742\% of all ranks. The calculation includes both tails.}
+\end{center}
+\head{An extreme pair at the most common area}
+Exactly $[z^{166}]H_N(z)$ cutouts have 166 holes, about $4.3773\%$ of the total. This is the most common count. Open the first 166 sites in one cutout and the next 166 in another. Leave the final site closed in both. Both ranks are below $2^{332}$ and they differ at 332 sites. This is the maximum at equal area, since equal weights imply an even number of changes.
+
+\pageTitle{06\quad VIEWING}{What a visitor can actually see}
+
+John F.\ Simon Jr.'s \emph{Every Icon} (1997) advances through the black-and-white configurations of a $32\times32$ grid \cite{simon}. Its viewer encounters a sequence in time. Here the sequence has a fixed spatial arrangement. A visitor can ask which figure lies next to another, turn a figure over, or measure how much ink covers a region containing more figures than anyone could inspect.
+
+\head{Three experiments in the observatory}
+Open the \href{https://cybersytener8.github.io/A-Googol-of-Glyphs/}{Extinction Observatory} or the local file \texttt{index.html}. Use \textsf{Proof Mono} to remove the colour gradient. Each linked rank below can also be entered with \textsf{Jump to Rank}.
+
+\textbf{1.\quad Read a number.} Start at \viewrank{5}{rank 5}. The first and third sites are open. Toggle the second site to add 2, reaching rank 7. The exact shape determines the rank even after a rigid motion. First identify the two corners of Theorem~1 and orient the figure upright. For a perforated figure, choose the unique orientation in which all holes match the grid. The solid figure needs no orientation.
+
+\textbf{2.\quad Look for a false match.} Compare \viewrank{1}{rank 1} with \viewrank{256}{rank 256}. Use \textsf{Shaft Loupe} and enable \textsf{Mirror}. The reflected hole of rank 1 misses the centre of the rank-256 hole by $2/1000$ of the cell width. A small raster may hide the discrepancy. The proof refers to the underlying geometry.
+
+\textbf{3.\quad Visit the unique reversal.} Open the \viewrank{8749002899132047697490008908470485461412677723572849745703082425639811996797503692894052708092215295}{left cell} or the \viewrank{8749002899132047697490008908470485461412677723572849745703082425639811996797503692894052708092215296}{right cell} from Figure~1. In the viewer, select the $2^{332}$ preset for the right cell. To go left, change the final digit of its rank from 6 to 5. The row stays fixed. Every hole changes state.
+
+\head{What is lost when a cutout leaves the screen?}
+The random control draws a 333-bit candidate and retries if it is at least $N$. Under independent uniform input bits, each trial succeeds with probability $N/2^{333}\approx0.57149$, and all accepted ranks have equal probability. For $k$ independent global draws the chance of revisiting a given rank is $1-(1-1/N)^k\le k/N$. This model excludes manual jumps and sampling within one tile.
+
+In this work, \emph{extinction} means losing track of the address. Nothing is erased from the square. A copied rank recovers the figure exactly, even offline. By contrast, an image of a region coloured by average ink cannot tell a visitor which holes any one figure has.
+
+\head{The cost of looking}
+The definition uses a fixed polygon, a rule for the holes and a depth. A single query inspects 333 sites. Computing coverage uses 333 pairs of bit counts on large integers. With $q$-bit endpoints a direct implementation takes $O(q^2)$ bit operations for the sum, allowing linear time per shift, mask and addition.
+
+A raster required to place a distinct foreground sample inside each component needs at least $10^{100}$ such samples. This bound depends on that display requirement. It says nothing about the size of a formula or the resolution needed to tell near-mirror images apart.
+
+\linespread{1.01}\selectfont
+\pageTitle{A\quad APPENDIX}{Coordinates and checks}
+
+\head{A short certificate for the outline}
+Use drawing units and positive $y$ downward. The right half of the boundary, from the apex $v_0$ to the notch $v_{17}$, has vertices in the following order.
+\begin{center}\small\ttfamily
+\begin{tabular}{@{}rrrrrr@{}}
+(500,100)&(550,109)&(585,137)&(605,176)&(607,220)&(590,253)\\
+(573,270)&(573,640)&(626,610)&(683,620)&(723,654)&(741,702)\\
+(734,752)&(707,789)&(659,812)&(609,805)&(559,784)&(500,762)
+\end{tabular}
+\end{center}
+Append $R(v_{16}),\ldots,R(v_1)$, where $R(x,y)=(1000-x,y)$, and close the polygon. Divide by 1000 to obtain $P$. To check simplicity, follow the right half down to $v_7$. Its $y$ coordinate increases strictly. The next four edges move strictly right to $v_{11}$, staying at $x>573$ after $v_7$ and $y\ge610$. The return to $v_{17}$ moves strictly left. After $v_{11}$ it stays below $v_{11}$ on the page. The reflected half meets this chain only at its endpoints.
+
+The squared lengths of the first 17 edges, in the same order, are
+\[
+\begin{gathered}
+2581,\ 2009,\ 1921,\ 1940,\ 1378,\ 578,\ 136900,\ 3709,\ 3349,\\
+2756,\ 2628,\ 2549,\ 2098,\ 2833,\ 2549,\ 2941,\ 3965.
+\end{gathered}
+\]
+The remaining lengths occur in reverse order. The smallest absolute cross product of consecutive edge vectors is 139, so every vertex is a corner. The two equal-length pairs used in Theorem~1 occur only at the joins. With indices modulo 34, $\sum_i\det(v_i,v_{i+1})=318478$. Halving and rescaling gives the area in Section~04.
+
+\head{Reproducing the results}
+From the \href{\repo}{project directory}, run the following commands with Node.js.
+\begin{quote}\ttfamily
+node test.js index.html\\
+node verify-v4.js
+\end{quote}
+The first suite checks the polygon, disk positions, index and browser arithmetic. The second compares the histogram with direct counts on small intervals, verifies $H_N(1)=N$ and $H'_N(1)=W(0,N)$, and checks the figure data against the browser code. It enumerates all grid edges at depths 1, 2 and 3. The argument in Theorem~2 covers depth 50.
+
+{\small
+\renewcommand{\refname}{\large\sffamily\color{deep}References}
+\begin{thebibliography}{3}
+\setlength{\itemsep}{2pt}
+\bibitem{morton} G.\,M. Morton. \emph{A Computer Oriented Geodetic Data Base and a New Technique in File Sequencing}. IBM Ltd., Ottawa, 1966.
+\bibitem{chen} L.\,H.\,Y. Chen, H.-K. Hwang and V. Zacharovas. Distribution of the sum-of-digits function of random integers: A survey. \emph{Probability Surveys} \textbf{11} (2014), 177--236. \href{https://doi.org/10.1214/12-PS213}{doi:10.1214/12-PS213}.
+\bibitem{simon} J.\,F. Simon Jr. \emph{Every Icon}. Internet artwork, 1997. \href{https://artport.whitney.org/v1/everyicon.html}{Whitney Museum of American Art, Artport}.
+\end{thebibliography}}
+\vfill
+{\footnotesize\sffamily\color{note}
+Mykyta Yakunin conceived the work. OpenAI ChatGPT assisted with writing, proofs, code and figures. This revision awaits author and independent review. The \href{https://doi.org/10.5281/zenodo.25368998}{Zenodo software archive, v1.0.0} contains manuscript v3.\\
+Copyright \textcopyright\ 2026 Mykyta Yakunin. All rights reserved.\par}
+\end{document}
