@@ -1,5 +1,6 @@
 """General-depth hybrid, using the previous construction down to area 100."""
 from old import Level
+from compact import Compact
 from layout import Level as Terminal
 
 def query(d,*,xy=None,rank=None):
@@ -11,6 +12,8 @@ def query(d,*,xy=None,rank=None):
     level=Level(1,n*n,{(0,0):0},({},{}))
     x=y=0
     for step in range(d):
+        if level.w==10000:
+            level=Compact(level.n,level.w,level.starts,level.lines)
         if level.w==100:
             level=Terminal(level.n,level.w,level.starts,level.lines)
         m=level.tile(x,y)

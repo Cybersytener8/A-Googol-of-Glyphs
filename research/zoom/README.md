@@ -12,7 +12,13 @@ The hierarchy applies to ranks **before** encoding. For Gray words use the refle
 2. [Eight bits at every decimal scale](eight/gray-eight-direct.pdf) · [TeX](eight/gray-eight-direct.tex) · [Русское введение](eight/gray-eight-ru.md). A Gray layout works at every depth. The proof is analytic and the code supports both address lookup and inversion.
 3. [Six-bit steps through depth five](six/gray-six.pdf) · [TeX](six/gray-six.tex) · [Data and verification](six/). The finite layouts have maxima 4, 6, 6, 6 and 6. At depth five the certificate covers 19,999,800,000 edges of a 100,000 × 100,000 grid. Optimality of these maxima remains unknown.
 
-For arbitrary depth d ≥ 2, the last note also refines the eight-bit layout. All edges inside 10 × 10 tiles and across the largest subdivisions cost at most six. The only possible higher cost is eight. Its fraction is at most (n/10 − 10)/(n − 1), where n = 10ᵈ. This upper bound comes from counting boundary lines. The finite certificates do not establish six at depth 50.
+## How often are eight changes needed?
+
+The [general construction](six/general.py) keeps **more than 96.55%** of steps within six changes for any depth, including 50. Every remaining step costs eight. This bound counts the interfaces that could produce an eight-bit step. The actual fraction can be much smaller.
+
+On each square of side 100, at most 49 of the 180 interfaces between its children can contribute. Each has ten edges. Counting the remaining grid lines gives an upper bound of (0.0345n − 10)/(n − 1) on the fraction of eight-bit steps when n = 10ᵈ and d ≥ 3. See [pages 7–8](six/gray-six.pdf#page=7) for the analytic argument. At depths one and two the fraction is zero.
+
+On the 1,000 × 1,000 grid the general construction has [1,341 eight-bit edges](six/compact.txt) among 1,998,000. The [certified layout](six/checks.txt) on the same grid has none. The latter uses a separate choice of rank intervals. Whether six suffices for every edge at depth 50 is open here.
 
 ## Reproduce the checks
 
@@ -37,6 +43,6 @@ These snapshots preserve the development history. Use the direct proof and the f
 
 ## Коротко по-русски
 
-Если при увеличении любой десятичный квадрат должен сохранять сплошной диапазон номеров, то на квадрате из гугола клеток при обычной двоичной записи лучший возможный худший шаг меняет 327 битов. В коде Грея удалось ограничить шаг восемью битами на любой глубине. Для первых пяти глубин есть отдельные раскладки с максимумом до шести битов. Для всех 50 уровней вопрос о шести битах на каждом шаге остаётся открытым.
+Если при увеличении любой десятичный квадрат должен сохранять сплошной диапазон номеров, то на квадрате из гугола клеток при обычной двоичной записи лучший возможный худший шаг меняет 327 битов. В коде Грея на любой глубине более 96,55% шагов меняют до шести битов включительно. Остальные меняют восемь. Для первых пяти глубин есть отдельные раскладки с максимумом до шести битов. Для всех 50 уровней вопрос о шести битах на каждом шаге остаётся открытым.
 
 These working notes supplement the [original artwork](../../README.md). Independent review and a priority assessment are pending. All rights reserved.

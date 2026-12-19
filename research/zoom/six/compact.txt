@@ -1,0 +1,6 @@
+masks [42, 74, 82, 84, 85, 86, 90] partners of 128 [37, 41, 42, 43, 45, 53, 85]
+depth 2 parents 1 max candidate interfaces 0
+all edges [(1, 7232), (2, 7620), (3, 2024), (4, 1551), (5, 952), (6, 421)]
+depth 3 parents 100 max candidate interfaces 30
+all edges [(1, 736798), (2, 677825), (3, 212101), (4, 246635), (5, 75385), (6, 47915), (8, 1341)]
+depth 4 parents 10000 max candidate interfaces 40

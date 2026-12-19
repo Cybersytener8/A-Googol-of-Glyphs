@@ -36,6 +36,8 @@ def box(c,n,r):
     return range(max(0,c-r),min(n,c+r+1))
 
 class Level:
+    choose_side = choose_exterior = None
+
     def __init__(self,n,w,starts,lines):
         self.n,self.w,self.starts,self.lines=n,w,starts,lines
         self.h=w//100
@@ -123,6 +125,8 @@ class Level:
             for b,c in zip(first,cells):self.slots[c].add(b+t)
         if axis<0:
             chosen=[next(i for i in range(M) if free(i))]
+        elif self.choose_side is not None:
+            chosen = self.choose_side(color, (j for j in range(M) if free(j)))
         else:
             step=10 if axis==0 else 1
             corners=[tuple(i-step for i in positions[0]),tuple(i+step for i in positions[-1])]
@@ -197,6 +201,10 @@ class Level:
         for start,step in [(0,1),(90,1),(0,10),(9,10)]:
             if start+step in m:continue
             pool=sorted(set(range(100))-set(m.values()))
+            if self.choose_exterior is not None:
+                for i, j in enumerate(self.choose_exterior(pool), 1):
+                    m[start+i*step] = j
+                continue
             group=max([[j for j in pool if j//50==k] for k in (0,1)],key=len)
             u=next(j for j in group if not F(m[start],j))
             v=next(j for j in group if j!=u and not F(m[start+9*step],j))

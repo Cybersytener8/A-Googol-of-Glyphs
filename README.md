@@ -40,7 +40,7 @@ Can we rearrange the square so that neighbours differ in only a few holes **and*
 | Any depth, reflected Gray encoding | **At most 8** | [Direct proof](research/zoom/eight/gray-eight-direct.pdf) |
 | Depths 1–5, reflected Gray encoding | **At most 6** | [Finite proof](research/zoom/six/gray-six.pdf) and [certificates](research/zoom/six/) |
 
-At depth 50 the refined Gray layout keeps more than 90% of steps within six changes. Every other step costs eight. Whether **all** steps can stay within six at that depth remains open here. The two-change result below allows ranks to move freely across zoom squares.
+At depth 50 the [refined Gray layout](research/zoom/six/gray-six.pdf#page=7) keeps **more than 96.55%** of steps within six changes. The remaining steps cost eight. This guarantee holds at every depth. Whether **all** steps can stay within six at that depth remains open here. The two-change result below allows ranks to move freely across zoom squares.
 
 [Research guide, earlier versions and reproducibility instructions](research/zoom/)
 

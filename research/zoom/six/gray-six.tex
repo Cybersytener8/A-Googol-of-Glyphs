@@ -49,7 +49,7 @@ Assign the ranks $0,\ldots,100^d-1$ bijectively to a square grid of side $n=10^d
 \[
                      D_G(d)\le6\qquad (1\le d\le5).
 \]
-\small For arbitrary depth, six suffices inside every aligned $10\times10$ tile while the overall maximum stays at most eight.\par\vspace{6pt}}}
+\small At every depth a separate construction keeps more than $96.55\%$ of all steps within six changes. All remaining steps cost eight.\par\vspace{6pt}}}
 
 \head{What improved}
 On the million-cell grid the previous layout had 4,630 edges of cost seven and 1,780 of cost eight. Of these latter edges 235 were internal to the smallest nontrivial tiles and 1,545 crossed their boundaries. Changing the last subdivision deals with internal edges. Reducing the cost across boundaries also requires controlling the coarser layout.
@@ -70,7 +70,7 @@ Depth & Side & Edges covered & Layout maximum\\
 The first three rows were enumerated completely. The last two use a certificate for all interfaces, the terminal lemma below and explicit edges attaining six. These are maxima of specific layouts. We make no assertion that they are minimal.
 
 \head{Scope and dependencies}
-Pages 2--5 give the finite argument. The arbitrary-depth corollary on page 6 uses the companion draft \emph{Eight bits at every decimal scale}, included in the review archive. The finite argument does not require its forbidden-partner bound.
+Pages 2--6 give the finite argument. The analytic bound on pages 7--8 uses the companion draft \emph{Eight bits at every decimal scale}, available in the companion directory. The finite argument does not require its forbidden-partner bound.
 
 \pageTitle{01\quad REDUCTION}{A certificate at the tile scale}
 Stop with squares of side ten, each carrying 100 ranks. Whenever an edge first separates into two siblings of area $w$, assign the interface the period
@@ -94,7 +94,7 @@ test $x$ against $x+kp$ on the nonempty intersection of $[a,a+w)$ and $[b-kp,b+w
 The checker can skip a pair if $b-a+w\le43p$. Indeed, for quotients $u,v$ each run of ones in $u\oplus v$ contributes two Gray changes since $p$ is even for $w\ge100$. Four runs require $|u-v|\ge 1+2+8+32=43$. To see this, take the leading unequal bit. Even maximal cancellation by lower unequal bits leaves one plus the weights of all lower zero bits of the XOR. Three separating zeros have positions at least $1,3,5$.
 
 \head{The remaining condition}
-The tile intervals must also admit simultaneous choices at the corners and sides. Pages 3--4 give sufficient conditions checked by \texttt{verify.cpp}. There is no geometric assumption on the order in which the witness was found.
+The tile intervals must also admit simultaneous choices at the corners and sides. Pages 3--5 give sufficient conditions checked by \texttt{verify.cpp}. There is no geometric assumption on the order in which the witness was found.
 
 \pageTitle{02\quad LAST SUBDIVISION}{Choose the corners first}
 Call an internal tile side new if its tiles are siblings, and old otherwise. New sides have period 64. Old sides have period at least 4096. Each tile meets at most two old sides, and those meet at a corner. The overlap of starts $a,b$ across period $P$ is
@@ -114,7 +114,30 @@ A window of length $L$ is a list of $L$ consecutive ranks in each incident tile,
 \head{Avoiding repetitions}
 Process urgent junctions on old vertical lines, then those on old horizontal lines. Each round touches each tile at most once. At most two incident tiles of a second-round junction have been touched in the first, since only one of its columns abuts a vertical parent boundary. Thus four choices suffice. Now process other junctions by the four parity pairs of their indices. At most $4\cdot3=12$ choices are blocked by previous corners. Choose a free position in each window. This allocates all four corners of every tile.
 
-\pageTitle{03\quad LOCAL LEMMA}{Keep all internal edges at six or below}
+\pageTitle{03\quad DEGREE BOUNDS}{Seven possible partners}
+Call two ranks incompatible when their reflected Gray words differ in more than six bits. For any interval of 100 consecutive ranks, every rank has at most seven incompatible partners. Shorter intervals give stronger bounds.
+
+\head{What a large change requires}
+Take $x<y$ with $y-x\le99$. Write $z=x\oplus y$, let $b$ be its highest set bit and put $A=2^{b+1}-1-z$. Thus $A$ records the zero positions below bit $b$ in $z$. The distance is the number of ones in $z\oplus\lfloor z/2\rfloor$. Each run of ones in $z$ contributes at most two, so incompatibility requires at least four runs and $b\ge6$.
+
+The leading bit contributes $2^b$ to $y-x$. Even if all lower unequal bits reduce the difference, we have
+\[
+         99\ge y-x\ge 2^b-(z-2^b)=1+A.
+\]
+Equality on the right requires $x$ to have a one at every lower unequal bit.
+
+\head{Classifying the gaps}
+The three gaps separating four runs in $z$ give three runs of ones in $A$ strictly above bit zero, each bounded on both sides by zeros of $A$. Since $A\le98$, no bit above position 6 is set.
+\begin{itemize}
+\item If bit 6 is zero, the only way to fit three such runs in positions 1 through 5 is to use bits 1, 3 and 5 alone. Bit 0 must be zero. Thus $A=42$.
+\item If bit 6 is one, write $A=64+B$ with $B\le34$. Bit 5 must be zero, since setting it leaves at most two units for two further gaps. Bits 4 through 1 must contain two separate runs. The four-bit strings are $0101,1001,1010,1011,1101$. Only $1010$ allows bit 0 to be one as well. Thus $B\in\{10,18,20,21,22,26\}$.
+\end{itemize}
+For either endpoint $r$, the other endpoint is congruent to $r\oplus(127-A)$ modulo 128, because $b\ge6$. Each of the seven masks therefore gives at most one partner in an interval of length 100.
+
+\head{Short intervals and sharpness}
+The minimum gap is 43, excluding length 40. At length 76 the only extra possibility beyond $A=42$ is $A=74$, forcing a gap of 75. Then $x$ is the interval start. A start divisible by four makes $x$ even. But bit zero of $z$ is one, so equality requires $x$ odd. This leaves at most one partner for aligned starts. The pair $21,64$ attains the bound in $[0,76)$. In $[32,132)$ rank 128 has partners $37,41,42,43,45,53,85$. \hfill$\square$
+
+\pageTitle{04\quad LOCAL LEMMA}{Keep all internal edges at six or below}
 Call ranks incompatible if their Gray distance exceeds six. In an interval of length $m$ starting at a multiple of four the following maximum degrees are sufficient.
 \begin{center}
 \begin{tabular}{@{}lrrr@{}}
@@ -125,7 +148,7 @@ Maximum incompatible partners & 0 & 1 & 7\\
 \bottomrule
 \end{tabular}
 \end{center}
-The script \texttt{terminal.py} checks all start residues divisible by four modulo 128. For ranks less than 100 apart, translating both by a multiple of 64 preserves Gray distance. Below bit 5 the differences stay fixed and at bit 5 both words receive the same toggle. The upper Gray fields are Gray words of the quotients by 64, whose difference is 0, 1 or 2. Their distances are respectively 0, 1 and 2, since consecutive Gray flips are distinct. This proves periodicity and shows that compatibility along a matched side is identical in both tiles.
+Page 4 proves these bounds directly. The script \texttt{terminal.py} is a regression check. For ranks less than 100 apart, translating both by a multiple of 64 preserves Gray distance. Below bit 5 the differences stay fixed and at bit 5 both words receive the same toggle. The upper Gray fields are Gray words of the quotients by 64, whose difference is 0, 1 or 2. Their distances are respectively 0, 1 and 2, since consecutive Gray flips are distinct. This proves periodicity and shows that compatibility along a matched side is identical in both tiles.
 
 \head{Place eight positions between the corners}
 First allocate short old sides, then all remaining old sides. At most eight candidates are blocked on a short side by corners. On the others at most $2(4+8)=24$ are blocked. For $M\le40$ any eight unused pairs work, because the two corners also lie in that unique old overlap. For $44\le M\le76$ at least 20 remain and at most one partner per corner is forbidden. For $M\ge80$ at least 56 remain and at most seven partners per corner are forbidden.
@@ -134,7 +157,7 @@ Before allocating new sides, reserve both endpoints of each new side with $M\le7
 
 Choose distinct admissible endpoints, then the six intervening pairs in order. The last must also fit the far endpoint. With $M\le76$ at least $12-7=5$ remain at the last choice and at most two are forbidden. With $M\ge80$ the corresponding counts are $24-7=17$ and 14. Earlier choices have more slack.
 
-\pageTitle{04\quad CERTIFICATION}{Finish the interiors and verify the files}
+\pageTitle{05\quad CERTIFICATION}{Finish the interiors and verify the files}
 For an exterior side at least 72 ranks are available in its one tile. The same greedy argument works with degree seven. Fill the 64 interior positions with the remaining ranks in any order. For an interior position on an incompatible edge, swap with another interior position. Exclude itself and adjacent positions, ranks incompatible with its neighbours, and positions next to an incompatible partner of its present rank. At most
 \[
                            5+4\cdot7+4\cdot7=61<64
@@ -163,25 +186,56 @@ At depth five the terminal checks include 17,982,000 mixed junctions and 998,001
 \head{Examples attaining six}
 With zero-based coordinates the depth-four edge $(0,4),(1,4)$ carries ranks 22 and 60. At depth five the edge $(8,7),(9,7)$ carries 91 and 9. Both Gray distances equal six. The file \texttt{checks.py} verifies these values using the certified layouts.
 
-\pageTitle{05\quad LIMITS}{What holds at one googol}
-\textbf{Corollary.} For any $d\ge2$ there is an interval-preserving layout with maximum cost eight or less, no cost-seven edges, and a fraction of cost-eight edges bounded by
+\pageTitle{06\quad GENERAL DEPTH}{Keeping eight-bit steps rare}
+\textbf{Theorem.} At every depth $d\ge1$ there is an interval-preserving Gray layout with maximum step at most eight and no step of cost seven. For $n=10^d$ and $d\ge3$, the fraction $f_8$ of edges of cost eight satisfies
 \[
-                    \frac{n/10-10}{n-1}<\frac1{10},\qquad n=10^d .
+ f_8\le\frac{490(n/100)^2+2n(n/100-10)}{2n(n-1)}
+     =\frac{0.0345n-10}{n-1}<3.45\%.
 \]
-In particular, more than 90 percent of all side-neighbour steps have cost at most six. This is a worst-case counting bound for this construction. It does not estimate the true frequency of eight-bit steps.
+At depths one and two we may take $f_8=0$. The proof uses no finite certificates.
 
-\head{Proof}
-Keep the coarser subdivisions of the companion eight-bit construction and replace only the last subdivision. The overlap, matching and window conditions on page 3 hold by its induction. All inherited congruences survive. Internal tile edges now cost at most six. Every edge crossing a tile boundary has equal remainders modulo an even period. Its cost is even and bounded by eight by the companion's sibling condition.
+\head{The two final subdivisions}
+Use the companion eight-bit construction down to squares of side 100. In each such square place its 100 children of side ten as below. Keep the companion's corner rule and aligned pairs of slots on each side. Then use pages 3--6 of this note for the final subdivision. The choice of aligned pairs preserves the window induction of the companion (pages 4--5). In particular short old sides form a matching. At the terminal scale overlaps are multiples of four, so the two cutoffs below $100/3$ and below 34 agree.
 
-In the root the children are in row order. For their area $w$, the largest quotient difference is less than $11w/P(w)<33$, since $P(w)>0.335w$. Hence even steps across the nine largest boundaries in each direction cost at most six.
+Each child slot contains 100 ranks. All child interfaces inside the square use period 64. Congruent ranks differ by less than $10{,}000<171\cdot64$, so five runs in the quotient XOR are impossible by the companion's gap bound. Thus any slot permutation respects eight. If the two slot indices differ by at most 26, the rank difference is less than $2700<43\cdot64$, so even four runs are impossible. Such an interface costs at most six.
 
-There are $n/10-1$ internal tile lines per direction. Discard the nine root lines. Each of the remaining lines contributes $n$ edges, and the full grid has $2n(n-1)$ edges. Division gives the bound. \hfill$\square$
+\head{A short chain on each side}
+Use the same largest phase gap as in the companion. The available pair copies have consecutive indices before exclusions, and advancing one copy increases both slot numbers by one. Split the free indices wherever the next gap is at least 27. Each split consumes at least 26 blocked indices. Choose eight successive members of one run and place them in increasing order along both sides. No reservations are needed.
+\begin{itemize}
+\item Short old sides have at least 24 copies with at most eight blocked. Other old sides have at least 32 with at most 24 blocked. These counts follow from overlaps of at least a quarter and a third, respectively, and at most one earlier old side per square. Neither pool can split.
+\item New sides have period 4096 across the two parent squares. The nearest shift is at most 2048 ranks, so the nearest slot offset is at most 20. Of at least 80 copies, at most $2(4+3\cdot8)=56$ are blocked. At least 24 survive in at most three runs. One run has at least eight.
+\item Exterior sides have at least 72 slots free and at most 28 blocked. At most two runs suffice.
+\end{itemize}
+\pageTitle{07\quad COUNTING}{At most 49 candidate interfaces}
+\head{The interior}
+Fill the $8\times8$ interior in row order with the 64 remaining slot indices in increasing order $a_0,\ldots,a_{63}$. The root, if it has side 100, can simply use row order everywhere. An interior edge connects indices $i<j$ with $j-i=1$ or 8. For a potentially costly edge, $a_j-a_i\ge27$, so the interval between them contains at least
+\[
+                      27-(j-i)\ge19
+\]
+of the 36 omitted slots. Two disjoint intervals of this kind would need at least 38 omissions. Consequently the sets of gaps $\{i,\ldots,j-1\}$ intersect pairwise. Intervals on a line with pairwise intersection share a gap, as is seen by taking the largest left endpoint. At most one horizontal edge and eight vertical edges span that gap.
 
-\head{What is still unknown}
-For $d=50$ the grid has $10^{100}$ cells. The finite certificate does not scale to this grid directly. It remains open here whether the six-bit bound holds at every depth. The lower bound of two from the companion draft still leaves room for improvement even at finite depths.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Child interfaces inside a square & Total & Possibly above six\\
+\midrule
+Between noncorners on the same outer side & 28 & 0\\
+Incident to a corner & 8 & 8\\
+Between perimeter and interior & 32 & 32\\
+Inside the $8\times8$ interior & 112 & 9\\
+\midrule
+Total & 180 & 49\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\head{Reproduction}
-Use \texttt{certified.Board} for depths one through five. The finite version uses precomputed tables. It changes cell addresses relative to the earlier eight-bit layout. At depth five a dedicated C++ subdivision supplies the last table. Direct calls to the Python search routine need not return that table. Verification instructions and the separate general-depth construction are in the archive.
+\head{Count edges at every scale}
+All edges internal to a terminal tile cost at most six. Across tiles the ranks agree modulo an even power of two, so the distance is even and at most eight. Each of the 49 candidate interfaces contributes at most ten edges per square of side 100.
+
+At the root the child slots are in row order. Their area $w$ satisfies $P(w)>0.335w$. The quotient difference is less than $11w/P(w)<33$, so the nine root boundaries in each direction are safe. For $d\ge3$ they lie on lines separating squares of side 100. This leaves at most $n/100-10$ further lines per direction, each with $n$ edges. Dividing by $2n(n-1)$ proves the claim. \hfill$\square$
+
+\head{Scope and reproduction}
+At depth 50 the worst-case guarantee remains eight. Whether every edge can stay within six at every depth remains open here. Use \texttt{general.py} for this construction and \texttt{certified.Board} for the separate finite layouts. The general layout at depth three has 1,341 eight-bit edges among 1,998,000. The certified layout has none. See \texttt{check\_compact.py} and \texttt{checks.py}.
 \vfill
 
 {\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the argument and program. Independent review and a priority check are pending. All rights reserved.\par}
