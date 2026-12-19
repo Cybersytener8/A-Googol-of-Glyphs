@@ -1,0 +1,9 @@
+offset formula checked for 512 gaps
+2000 arbitrary perimeters passed
+depth 1 edgewise maxima over offsets [(1, 90), (4, 90)]
+depth 2 edgewise maxima over offsets [(1, 6650), (2, 6620), (3, 1832), (4, 1790), (5, 1273), (6, 1290), (7, 335), (8, 10)]
+depth 3 edgewise maxima over offsets [(1, 698629), (2, 580563), (3, 157973), (4, 271041), (5, 144212), (6, 111060), (7, 24671), (8, 9851)]
+depth 4 sample bounds [1, 8, 2, 2] inverse ok
+depth 6 sample bounds [1, 2, 6, 6, 6, 2] inverse ok
+depth 13 sample bounds [1, 2, 2, 2, 6, 2] inverse ok
+depth 50 sample bounds [6, 2, 2, 6, 4, 4] inverse ok

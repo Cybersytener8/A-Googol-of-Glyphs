@@ -44,6 +44,8 @@ The [depth-six certificate](research/zoom/depth6/) covers all 1,999,998,000,000 
 
 At depth 50 the [refined Gray layout](research/zoom/six/gray-six.pdf#page=7) keeps **more than 96.55%** of steps within six changes. The remaining steps cost eight. This guarantee holds at every depth. Whether **all** steps can stay within six at that depth remains open here. The two-change result below allows ranks to move freely across zoom squares.
 
+**What if the catalogue starts at a different number?** [One layout for every starting rank](research/zoom/shift/gray-shift.pdf) gives a single arrangement at each depth that keeps every step within eight changes for any common nonnegative offset added before Gray encoding. Word length may grow. The proof uses a [small finite check](research/zoom/shift/).
+
 [Research guide, earlier versions and reproducibility instructions](research/zoom/)
 
 ## Research notes · The ten-googol grid

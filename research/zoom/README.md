@@ -13,6 +13,10 @@ The hierarchy applies to ranks **before** encoding. For Gray words use the refle
 3. [Six-bit steps through depth five](six/gray-six.pdf) · [TeX](six/gray-six.tex) · [Data and verification](six/). The finite layouts have maxima 4, 6, 6, 6 and 6. At depth five the certificate covers 19,999,800,000 edges of a 100,000 × 100,000 grid. Optimality of these maxima remains unknown.
 4. [Six-bit steps on a trillion cells](depth6/gray-depth-six.pdf) · [TeX](depth6/gray-depth-six.tex) · [Reproduction and queries](depth6/). At depth six a computer-assisted certificate extends the same upper bound to a 1,000,000 × 1,000,000 square. The proof covers all 1,999,998,000,000 side-neighbour pairs.
 
+## What if the starting rank changes?
+
+[One layout for every starting rank](shift/gray-shift.pdf) · [TeX](shift/gray-shift.tex) · [Proof check and examples](shift/). For any depth one can choose a single layout that preserves all zoom intervals and changes at most eight bits per step for **every** nonnegative offset added before Gray encoding. The proof uses 272 finite cases for the matching argument. A separate 10 × 10 pattern has optimal uniform maximum two. The offset can increase the word length.
+
 ## How often are eight changes needed?
 
 The [general construction](six/general.py) keeps **more than 96.55%** of steps within six changes for any depth, including 50. Every remaining step costs eight. This bound counts the interfaces that could produce an eight-bit step. The actual fraction can be much smaller.
@@ -44,6 +48,6 @@ These snapshots preserve the development history. Use the direct proof and the f
 
 ## Коротко по-русски
 
-Если при увеличении любой десятичный квадрат должен сохранять сплошной диапазон номеров, то на квадрате из гугола клеток при обычной двоичной записи лучший возможный худший шаг меняет 327 битов. В коде Грея на любой глубине более 96,55% шагов меняют до шести битов включительно. Остальные меняют восемь. Для глубин от 1 до 6 есть отдельные раскладки с максимумом до шести битов, включая квадрат из триллиона клеток. Для всех 50 уровней вопрос о шести битах на каждом шаге остаётся открытым.
+Если при увеличении любой десятичный квадрат должен сохранять сплошной диапазон номеров, то на квадрате из гугола клеток при обычной двоичной записи лучший возможный худший шаг меняет 327 битов. В коде Грея на любой глубине более 96,55% шагов меняют до шести битов включительно. Остальные меняют восемь. Для глубин от 1 до 6 есть отдельные раскладки с максимумом до шести битов, включая квадрат из триллиона клеток. Для всех 50 уровней вопрос о шести битах на каждом шаге остаётся открытым. [Отдельная конструкция](shift/) сохраняет предел восемь при любом общем неотрицательном сдвиге нумерации.
 
 These working notes supplement the [original artwork](../../README.md). Independent review and a priority assessment are pending. All rights reserved.

@@ -1,0 +1,212 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={One layout for every starting rank},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Working draft\enspace $\cdot$\enspace Gray hierarchy\enspace $\cdot$\enspace 19 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont One layout for every starting rank\par}
+{\Large\sffamily\color{deep}Eight Gray changes suffice at every decimal depth\par}
+{\sffamily A Googol of Glyphs\enspace $\cdot$\enspace Working draft for Mykyta Yakunin\par}
+
+Suppose a square catalogue is moved to a new range of numbers. Can its cells keep their relative positions while every horizontal and vertical step still changes only a few bits? A common offset added to ranks can change Hamming distances after Gray encoding.
+
+\medskip
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{6pt}
+\textbf{Theorem (computer-assisted).} For every integer $d\ge1$ there is a bijection $r$ from the cells of a square of side $10^d$ to the integers $[0,100^d)$. Each aligned square of side $10^j$, $0\le j\le d$, gets a consecutive rank interval. For every edge $uv$ and every integer $t\ge0$,
+\[
+   d_H\bigl(G(t+r(u)),G(t+r(v))\bigr)\le8,
+   \qquad G(x)=x\oplus\lfloor x/2\rfloor .
+\]
+The same $r$ works for all $t$.\par\vspace{6pt}}}
+
+Here alignment requires both starting coordinates to be multiples of the side. Edges join cells sharing a side. Integers are padded with leading zeros as needed. At offset zero one can use the common mask $100^d/2$ by XOR to recover exactly the label set $[0,100^d)$ as in the companion note. For positive offsets we allow the word length to grow. We require consecutive ranks before encoding.
+
+\head{A concrete reason to ask}
+On the $10^4\times10^4$ grid, consider the step from $(300,1900)$ to $(300,1899)$ with zero-based coordinates. Adding $6{,}949{,}727$ to the two ranks before encoding gives the following comparison. The last column maximises over all nonnegative offsets.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Layout & Rank pair & At zero & After shift & Worst\\
+\midrule
+Earlier eight-bit & $10{,}110{,}113$, $10{,}941{,}601$ & 6 & 10 & 10\\
+This note & $10{,}211{,}505$, $10{,}830{,}001$ & 6 & 8 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+The earlier guarantee concerned offset zero. Page 2 gives an exact formula for the last column. Pages 3--7 prove the theorem. The argument uses the alignment lemma of \href{\repo/blob/dc126d9304d328a0cc115a7f9a8dbcd4b074f36c/research/zoom/eight/gray-eight-direct.pdf}{\emph{Eight bits at every decimal scale}}, pp.~4--5, and a finite check with exact arithmetic. We make no claim that eight is optimal. The question of six at every depth remains open here even at offset zero.
+
+\pageTitle{01\quad GRAY DISTANCE}{An exact test for every offset}
+Write a positive gap $a$ as a sum of signed powers of two with no two occupied positions adjacent. To obtain these digits, halve an even number. For an odd number remove $+1$ or $-1$ so the remainder is divisible by four, then halve. Stop at zero. Let $w(a)$ count the occupied positions.
+
+\textbf{Lemma.} For any $x\ge0$,
+\[
+  \max_{t\ge0} d_H(G(x+t),G(x+a+t))=2w(a)-(a\bmod 2).
+\]
+\textbf{Proof.} Adding one flips a single Gray bit. Adding $2^j$ for $j>0$ leaves the low $j$ binary bits unchanged and increments the high quotient. Its Gray word flips once and the Gray bit at $j-1$ also flips, since the quotient changes parity. Subtraction has the same cost in reverse. Add all positive terms before subtracting the negative ones. The triangle inequality gives the upper bound.
+
+Let $A$ be the sum of the magnitudes of the negative terms and $B$ the sum of the positive ones. Then $B-A=a$. Add the same power of two greater than $x,A,B$ to both. Their XOR is unchanged and consists of $w(a)$ isolated ones. Gray encoding is linear under XOR. Each isolated one contributes two changes except at bit zero, where it contributes one. The lower endpoint is at least $x$, giving an admissible translation. \hfill$\square$
+
+\head{An exact small case}
+The following $5\times5$ array uses the integers $0,\ldots,24$ once. Neighbouring entries differ by powers of two.
+\[
+\begin{pmatrix}
+ 2&0&16&14&15\\
+ 3&1&17&18&19\\
+ 4&5&9&10&11\\
+ 6&7&8&12&13\\
+ 22&23&24&20&21
+\end{pmatrix}
+\]
+Replace entry $b$ in column $i$, row $j$ by a $2\times2$ block. At local coordinates $u,v\in\{0,1\}$ use
+\[
+ 4b+(u\oplus(i\bmod2))+2(v\oplus(j\bmod2)).
+\]
+At a block boundary the local terms agree. All 180 edge gaps are powers of two, so two changes suffice for every offset. A uniform bound of one would force all gaps to be one by the lemma, impossible at a cell with four neighbours. Thus the uniform optimum is two at depth one. This template is separate from the recursive implementation.
+
+\pageTitle{02\quad REDUCTION}{A finite family of forbidden gaps}
+In each square of $W=100h$ ranks the children receive consecutive intervals of $h$ ranks each. Call their indices $0,\ldots,99$ slots. Assign a sibling interface the period
+\[
+ p=P(h)=\max\{1,2^{\lfloor\log_2(67h/100)\rfloor}\}.
+\]
+Every descendant pair touching across that interface must ultimately have equal rank remainders modulo $p$. Thus the rank gap across the interface is $kp$ for a positive integer $k$. For $h=1$ all gaps are at most 99 and have weight at most four. For $h\ge100$ write $s=h/p$. Then $100/67\le s<200/67$ and $k<100s<299$.
+
+\head{Which slot pairs do we avoid?}
+Multiplication by $p$ leaves the signed weight unchanged. Applying the page 2 recurrence to $1,\ldots,298$ gives exactly eight values of weight above four,
+\[
+   K=\{171,173,179,181,203,205,211,213\}.
+\]
+Forbid a slot difference $j$ if some rank pair in the two intervals could have gap $kp$ with $k\in K$. This gives
+\[
+   F_s=\{1\le j\le99:\ (j-1)s<k<(j+1)s\text{ for some }k\in K\}.
+\]
+For $h=1$ use $F=\varnothing$. The check on page 7 gives $|F|\le12$, $G=\min(F\cup\{100\})\ge57$ and $\max F-\min F\le21$ for nonempty $F$. Each slot has at most 12 forbidden partners since they can occur on only one side. It suffices to avoid $F$ along all sibling edges while enforcing the prescribed remainders. A grid edge first separates at one unique sibling interface.
+
+\head{Alignment inherited from the companion}
+Use the companion's corner construction and side overlaps unchanged. At each subdivision the current squares meet along new sides if they are siblings, and old sides otherwise. For two incident squares align the rank intervals by the nearest allowed translation. In the overlap take the repeated copies of the larger gap between the two slot phases, breaking a tie consistently. The copies are indexed $0,\ldots,M-1$. In each square their slot indices increase by one at each step. If the absolute shift is $b$, then $M=100-k$ with $k$ a nearest integer to $b/h$.
+
+The companion's window induction uses only the choice of the largest phase gap, the simultaneous corner windows and distinctness of slots. It allows any eight distinct complete copies along the noncorner part of each side. Pages 4--5 show how to choose them. Interior positions have no inherited side constraints.
+
+\pageTitle{03\quad BOUNDARIES}{Choosing copies near the corners}
+Every side has eight positions between its two corners. An end copy must avoid forbidden differences with the fixed corner in each incident square. Each end therefore loses at most 24 candidates. Between two copies the slot difference in both squares is simply the index difference. Within either half of the copy list all pairs are compatible, because the difference is at most 49.
+
+\head{Old sides}
+Process sides of overlap below $W/3$ first. They form a matching and have at least 24 copies with at most eight blocked by corners. Other old sides have at least 32 copies with at most 24 blocked, since each incident square meets at most one other old side. When $M\le56$, the corners and all copies lie within $M+1$ consecutive slots in each square. Indeed the unique old translation makes every such slot meet the same overlap at one end of the interval. Thus any eight free copies work. Otherwise at least 33 remain. Choose distinct admissible ends and use the large-pool rule on page 5.
+
+\head{New sides}
+Here $b\le P(W)/2$, so $M\ge66$. When $h\ge100$, $P(W)/p\le128$, whence $100-M\le64/s+1/2$. Thus
+\[
+ G\ge\min(100,\lfloor171(99.5-M)/64\rfloor).
+\]
+For $M\le72$ this gives $G\ge73$. For $M\le67$ it gives $G\ge86$ and only the first four values in $K$ can contribute, since $s\le64/32.5$. Each contributes at most two differences. These bounds also hold for $h=1$.
+
+For $73\le M\le80$ first reserve one bridge copy compatible with every copy. Indices from $\max(0,M-G)$ through $\min(M,G)-1$ work, at least 34 choices. Let $b_0$ count the other old sides at the two squares. At most three are possible. Process new sides incident to a corner square of the common parent first, in two orientation rounds. Each such side meets at most one previously processed priority side, so at most $8+3\cdot8+1=33$ copies are blocked. All other new sides have $b_0\le2$ and lose at most $8+8b_0+(6-b_0)\le28$.
+
+Next reserve both ends on every new side with $M\le81$. Other sides block at most $8+8b_0+3(6-b_0)\le41$ indices. Our own bridge and first end block at most two more. Adding 24 corner exclusions gives 67, below $M$ for $M\ge68$. For $M\le67$ the 24 drops to 16, so there is room again.
+
+\pageTitle{04\quad PATHS}{Joining the two ends}
+At final allocation at most $2(4+3\cdot8)=56$ copies are blocked by other positions. Include this side's own reservations in the available pool. For $M\ge82$ at least 26 copies remain, giving at least two choices for each unreserved end. For $M\le72$ the entire copy list is compatible, and at least ten copies remain.
+
+\head{The bridge case, $73\le M\le80$}
+Put the bridge between two groups, one containing each prescribed end. If the ends lie in opposite halves, take any five other free copies besides the bridge and ends, placing each on the side of its own half. If the ends share a half with at least five additional copies besides the bridge, use these five and put the bridge just before the second end.
+
+Otherwise at most six nonbridge copies lie in the ends' half. The other half has at least $M-56-1-6=M-63$ free nonbridge copies. Choose five there and put the bridge just after the first end. We need one of the five to be compatible with the second end. For $M\ge76$ there are at least 13 candidates and at most 12 forbidden. For $M=73,74,75$ the bounds on $G$ give respectively at least $70,68,65$. At most $M-G$ candidates are then forbidden, fewer than $M-63$.
+
+\head{Large pools with at least 25 copies}
+Use this rule for $M\ge81$ and for the old sides specified on page 4. Split the full list into two halves before deleting unavailable copies.
+\begin{itemize}
+\item For ends in the same half, use six further copies there if possible. Otherwise the other half has at least 18 available copies. Choose distinct neighbours of the two ends there, then any four further copies in that half.
+\item For ends in different halves, try crossing directly from either end to a nonendpoint in the opposite half, using six nonendpoints in that half in total. If one half has at most six available copies, this works from its end since the other half has at least 19.
+\item If both halves have at least seven copies and this direct crossing fails, take a nonendpoint in the smaller half. It has a compatible copy in the larger half, which has at least 13 members. That copy must be a nonendpoint by the failure of the direct crossing. Use the pair for the crossing and four further nonendpoints on the starting side.
+\end{itemize}
+For an exterior side at least 72 slots remain in its one square. One half contains at least 36. Choose two compatible ends there and six further slots in that half. This completes the perimeter.
+
+\pageTitle{05\quad INTERIOR}{A matching for the last 32 positions}
+\begin{minipage}[c]{.59\linewidth}
+The perimeter now uses 36 distinct slots. Sort the other 64 and split them into two consecutive groups of 32. Their spans sum to at most 98, so the shorter group has span at most 49. Every pair in this shorter group is compatible.
+
+Place the longer group in row order in the teal region, the central $6\times6$ square with its central $2\times2$ removed. Adjacent positions there differ by at most six places in the list. At most 36 omitted perimeter slots intervene. The slot difference is at most 42.
+\end{minipage}\hfill
+\begin{minipage}[c]{.37\linewidth}
+\centering
+\begin{tikzpicture}[x=.46cm,y=.46cm]
+\fill[note] (0,0) rectangle (10,10);
+\fill[pale] (1,1) rectangle (9,9);
+\fill[tealblue] (2,2) rectangle (8,8);
+\fill[pale] (4,4) rectangle (6,6);
+\draw[white,line width=.55pt,step=.46cm] (0,0) grid (10,10);
+\foreach \x in {2.5,7.5}\foreach \y in {2.5,7.5}
+  \fill[white] (\x,\y) circle (.095cm);
+\end{tikzpicture}
+
+{\small\sffamily\color{note}Fixed perimeter, teal core and pale matching positions.}
+\end{minipage}
+
+\head{What could prevent a matching?}
+Each pale position has exactly two fixed neighbours. Match it to any shorter-group slot compatible with both. For a slot $a$ put $N(a)=\{b\in[0,100):|b-a|\in F\}$. Each neighbour blocks at most 12 slots. By Hall's marriage theorem a failure would give $k$ pale positions with at most $k-1$ available slots in their union. At least $33-k$ shorter-group slots would then be blocked at \emph{every} one of those positions. In particular $k\ge9$.
+
+A fixed label occurs in at most one of these neighbour pairs, except for the four marked core corners, which occur twice. No slot can be blocked by three marked corners. Their indices in the longer list are $0,5,26,31$. Any three span at least 26. But all partners of one slot are on one side of it and span at most 21. A slot is therefore blocked in at most $12+2=14$ positions. Thus $k\le14$.
+
+\head{An incidence bound}
+Take the two neighbours $a,b$ of any one of the $k$ positions. The common blocked set is contained in $U=N(a)\cup N(b)$, so $|U|\ge33-k$. For each possible neighbour $c$ compute $v_c=|N(c)\cap U|$. Append a second copy of the four largest entries to the list of 100 values. The largest $2k$ entries of this enlarged list must sum to at least $k(33-k)$ if Hall fails. Indeed the $2k$ actual neighbour occurrences include at most four repeated labels, and each position must block the full common set. The finite check on page 7 rules this out.
+
+\pageTitle{06\quad VERIFICATION}{Six inequalities finish the proof}
+For each $k$ the maximum incidence bound from page 6 is strictly smaller than the number required by a failure of Hall's condition.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$k$ & 9&10&11&12&13&14\\
+\midrule
+Maximum upper bound &200&215&228&240&252&264\\
+Required $k(33-k)$ &216&230&242&252&260&266\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\head{How to check the table}
+The only breakpoints of the strict inequalities on page 3 are $k/j$ for $k\in K$ and $1\le j\le100$. Insert those inside $(100/67,200/67)$ along with the two endpoints. Take rational midpoints of the 291 resulting open intervals. There are 272 distinct forbidden sets. At a breakpoint the forbidden set is a subset of either neighbouring open-interval set, since all inequalities are strict. Removing forbidden differences preserves the matching and cannot increase the incidence bounds.
+
+For each set, form all 100 neighbourhoods, try all unordered pairs of distinct labels $a,b$ and form their union $U$ as on page 6. Skip pairs with $|U|<33-k$. Maximise the indicated sum over the rest. The standalone program \texttt{certificate.py} does these operations with integers and rational numbers. It also verifies the gap list and the three bounds on $F$ used earlier.
+
+Thus the matching exists regardless of the perimeter. Together with the simultaneous alignment and side construction this supplies all subdivisions. At first separation the rank gap of every grid edge meets the test on page 3. The exact offset formula proves the theorem. \hfill$\square$
+
+\head{Reproduction and context}
+In the \href{\repo/tree/main/research/zoom/shift}{source directory}, run \texttt{python3 certificate.py} with assertions enabled and compare with \texttt{certificate.txt}. The layout implementation uses local recursion. Six corner rounds, three old-side rounds, six bridge rounds, four end rounds and four final rounds give a conservative dependency radius of 23 current squares. A window of radius 28 suffices because $23+\lceil28/10\rceil\le28$. The other tests cover sample queries and small grids. They are supplementary.
+
+The relationship between list distance and Hamming distance is classical. See A.~J.~van Zanten and I.~N.~Suparta, \emph{The Separability of Standard Cyclic $N$-ary Gray Codes}, IEEE Transactions on Information Theory 49(2), 2003. Here the construction must control all grid edges for all integer offsets with one hierarchy. We make no priority claim for the distance formula or the layout.
+\vfill
+
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the argument and programs. Independent review is pending. All rights reserved.\par}
+\end{document}

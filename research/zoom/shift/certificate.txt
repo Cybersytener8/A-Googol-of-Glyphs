@@ -1,0 +1,10 @@
+heavy gaps [171, 173, 179, 181, 203, 205, 211, 213]
+open cells 291 distinct masks 272
+degree <= 12, minimum gap 57, diameter <= 21
+k, maximum overlap bound, required incidence count
+9 200 216
+10 215 230
+11 228 242
+12 240 252
+13 252 260
+14 264 266
