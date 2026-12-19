@@ -11,6 +11,7 @@ The hierarchy applies to ranks **before** encoding. For Gray words use the refle
 1. [The binary optimum](hierarchy.pdf) · [TeX](hierarchy.tex). At depth 50, ordinary binary ranks force a step of at least 327 changes. A matching construction attains 327. Without the interval requirement, two changes suffice on this same square. The unrestricted construction builds on [Note 07](../decimal-grids.pdf).
 2. [Eight bits at every decimal scale](eight/gray-eight-direct.pdf) · [TeX](eight/gray-eight-direct.tex) · [Русское введение](eight/gray-eight-ru.md). A Gray layout works at every depth. The proof is analytic and the code supports both address lookup and inversion.
 3. [Six-bit steps through depth five](six/gray-six.pdf) · [TeX](six/gray-six.tex) · [Data and verification](six/). The finite layouts have maxima 4, 6, 6, 6 and 6. At depth five the certificate covers 19,999,800,000 edges of a 100,000 × 100,000 grid. Optimality of these maxima remains unknown.
+4. [Six-bit steps on a trillion cells](depth6/gray-depth-six.pdf) · [TeX](depth6/gray-depth-six.tex) · [Reproduction and queries](depth6/). At depth six a computer-assisted certificate extends the same upper bound to a 1,000,000 × 1,000,000 square. The proof covers all 1,999,998,000,000 side-neighbour pairs.
 
 ## How often are eight changes needed?
 
@@ -28,7 +29,7 @@ Run the binary check from this directory with Python 3.10 or later and assertion
 python3 check_hierarchy.py hierarchy-review.zip
 ```
 
-Compare with [verification.txt](verification.txt). The [binary review package](hierarchy-review.zip) contains the finite patterns and supporting material. For Gray layouts follow the [eight-bit checks](eight/) and [six-bit checks](six/). The latter include the complete compressed tables and a separate C++17 verifier. Use each layout's own decoder because its addresses can differ from earlier versions.
+Compare with [verification.txt](verification.txt). The [binary review package](hierarchy-review.zip) contains the finite patterns and supporting material. For Gray layouts follow the [eight-bit checks](eight/) and [six-bit checks](six/). For depths up to five the tables are compressed in the repository. For [depth six](depth6/) the script regenerates the 10.104 GB of data locally and checks all three digests before running the C++17 verifier. Use each layout's own decoder because its addresses can differ from earlier versions.
 
 ## Earlier Gray constructions
 
@@ -43,6 +44,6 @@ These snapshots preserve the development history. Use the direct proof and the f
 
 ## Коротко по-русски
 
-Если при увеличении любой десятичный квадрат должен сохранять сплошной диапазон номеров, то на квадрате из гугола клеток при обычной двоичной записи лучший возможный худший шаг меняет 327 битов. В коде Грея на любой глубине более 96,55% шагов меняют до шести битов включительно. Остальные меняют восемь. Для первых пяти глубин есть отдельные раскладки с максимумом до шести битов. Для всех 50 уровней вопрос о шести битах на каждом шаге остаётся открытым.
+Если при увеличении любой десятичный квадрат должен сохранять сплошной диапазон номеров, то на квадрате из гугола клеток при обычной двоичной записи лучший возможный худший шаг меняет 327 битов. В коде Грея на любой глубине более 96,55% шагов меняют до шести битов включительно. Остальные меняют восемь. Для глубин от 1 до 6 есть отдельные раскладки с максимумом до шести битов, включая квадрат из триллиона клеток. Для всех 50 уровней вопрос о шести битах на каждом шаге остаётся открытым.
 
 These working notes supplement the [original artwork](../../README.md). Independent review and a priority assessment are pending. All rights reserved.

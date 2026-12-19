@@ -1,0 +1,8 @@
+First four subdivisions passed.
+Short sides 1320499, mixed junctions 1799820000, double-old junctions 99980001
+Child side 10, interfaces 18000000000
+Child side 100, interfaces 180000000
+Child side 1000, interfaces 1800000
+Child side 10000, interfaces 18000
+Child side 100000, interfaces 180
+Grid edges covered with terminal lemma 1999998000000

@@ -1,0 +1,2 @@
+Six changes (8, 5) (9, 5) ranks 75 17
+240 sampled edges, 100 inverse queries and both extreme corners passed.

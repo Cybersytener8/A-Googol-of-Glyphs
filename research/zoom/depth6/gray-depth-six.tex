@@ -1,0 +1,114 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={Six-bit steps on a trillion cells},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Working draft\enspace $\cdot$\enspace Gray hierarchy\enspace $\cdot$\enspace 19 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{22}{27}\selectfont Six-bit steps on a trillion cells\par}
+{\Large\sffamily\color{deep}A finite certificate for the sixth decimal depth\par}
+{\sffamily A Googol of Glyphs\enspace $\cdot$\enspace Working draft for Mykyta Yakunin\par}
+
+Number a million rows and a million columns starting at zero. Give each cell a distinct integer from 0 to $10^{12}-1$. Each aligned square of side $10^j$ must receive one consecutive interval of ranks, for every $0\le j\le6$. Alignment means that the two starting coordinates are multiples of the side. How many holes have to change when we move one cell horizontally or vertically?
+
+\medskip
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{6pt}
+\textbf{Theorem (computer-assisted).} Such an assignment exists in which every pair of side neighbours differs in at most six of the 40 displayed bits. The displayed word of rank $r$ is
+\[
+    L(r)=G(r)\oplus (10^{12}/2),\qquad G(r)=r\oplus\lfloor r/2\rfloor .
+\]
+In the notation of the earlier note, $D_G(6)\le6$. Together with the previous certificates this gives $D_G(d)\le6$ for $1\le d\le6$.\par\vspace{6pt}}}
+
+\head{A step anyone can check}
+Cells $(8,5)$ and $(9,5)$ in the supplied implementation have ranks 75 and 17. Their Gray words before the common mask are 110 and 25. The XOR is 119, binary $1110111$, which has six ones. The mask cancels. This witnesses the cost of one layout. Whether a different layout can do better is open here.
+
+The fixed mask also ensures that the displayed labels are exactly the first $10^{12}$ integers. At the highest bit where $r$ differs from $10^{12}$, the shifted terms cancel there and above. Thus $L(r)<10^{12}$. The map is invertible by recovering bits from high to low. The zoom condition always refers to ranks before encoding.
+
+\head{What changed at depth six}
+The search uses period $67{,}108{,}864$ at child side $10{,}000$, twice the earlier choice at this scale. In the fourth subdivision a three-position rotation is available when a two-position repair stalls. The last large array is built in strips. A separate verifier reads every array and checks its mathematical conditions. Neither the heuristics nor the strip edges need to be trusted.
+
+\head{Scope}
+This is a finite extension of \href{\repo/blob/655418ed15e2089bf56435c1efc0e409d0c356cf/research/zoom/six/gray-six.pdf}{\emph{Six-bit steps through depth five}}, cited below as the terminal note. Its analytic eight-bit guarantee at arbitrary depth remains unchanged. In particular this certificate does not establish a six-bit bound at depth 50.
+
+\pageTitle{01\quad CERTIFICATE}{What the verifier proves}
+A parent divides its interval into 100 slots, one per child in a $10\times10$ array. The verifier checks that each slot occurs exactly once. It reconstructs the three upper levels from the first file, then checks the next two files directly. A terminal tile is a square of side ten. Its individual cells are filled by the terminal lemma on pages 3--6 of the terminal note.
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Child side $s$ & Period $p$ & Sibling interfaces\\
+\midrule
+100,000 & 4,294,967,296 & 180\\
+10,000 & 67,108,864 & 18,000\\
+1,000 & 524,288 & 1,800,000\\
+100 & 4,096 & 180,000,000\\
+10 & 64 & 18,000,000,000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\head{The interval test}
+An edge outside a terminal tile first separates inside a unique parent, across two sibling squares. The period in the table is inherited down that interface. For two sibling intervals $[a,a+w)$ and $[b,b+w)$ with $w=s^2$ and $a<b$, the verifier requires every pair of ranks agreeing modulo $p$ to have Gray distance at most six.
+
+Such ranks have the form $x,x+t$, where $t$ is a positive multiple of $p$ with $b-a-w<t<b-a+w$. The possible values of $x$ fill the intersection of $[a,a+w)$ and $[b-t,b+w-t)$. On each segment between consecutive multiples of $p$, the low bits cancel and both quotients are constant. Checking the first rank on each segment is exact.
+
+If $b-a+w\le43p$, the quotient difference is below 43. Four runs of ones in the quotient XOR would require a difference of at least $1+2+8+32=43$ by the separating-zero argument on page 2 of the terminal note. Each run gives two Gray changes since $p$ is an even power of two. This justifies the shortcut in \texttt{safe}.
+
+\head{Why the edge count is complete}
+For each row of the table there are $180(10^5/s)^2$ sibling interfaces of length $s$. Each of the $10^{10}$ terminal tiles contributes 180 internal edges. The disjoint total is
+\[
+ 180\cdot10^{10}+\sum_{j=1}^{5}180(10^5/10^j)^2\,10^j
+ =1{,}999{,}998{,}000{,}000=2\cdot10^6(10^6-1).
+\]
+
+\pageTitle{02\quad TERMINAL CHECKS}{Why the local choices fit together}
+The interval test requires equal remainders. To realise them simultaneously we invoke the terminal lemma. A line separating terminal tiles inside a common square of side 100 is new and has period 64. Other internal lines are old and use the table on page 2. The periods form a divisibility chain. Each terminal tile meets at most two old sides, and those two meet at a corner.
+
+\head{The verified hypotheses}
+Across an old side with starts $a,b$ and period $p$, take the signed representative $v$ of $b-a$ modulo $p$ nearest zero. The overlap has length $100-|v|$. The verifier checks $|v|\le75$. At each crossing of two old lines, the translated starts agree around the cycle and span at most 86, leaving at least 14 common ranks. No short horizontal pair and short vertical pair can occur at the same crossing, where short means overlap below 34. This is exactly the matching constraint there.
+
+Where one line is old, let the two consecutive translated overlaps be $[a,a+A)$ and $[b,b+B)$. A window of length $L$ fits both with matching residues if
+\[
+       [b-a-A+L,\ b-a+B-L]
+\]
+contains a multiple of 64. The verifier tests this with $L=4$ at transverse indices ending in 1 or 9 and $L=14$ elsewhere. Two new lines satisfy the window condition automatically, since both overlaps are at least 68. These are the terminal note's hypotheses. Its proof now supplies all cell ranks and ensures the required congruences and internal costs. Together with the interval test this proves the theorem. \hfill$\square$
+
+\head{Reproducible evidence}
+The run counted 1,320,499 short sides, 1,799,820,000 mixed junctions and 99,980,001 crossings of two old lines. The three files total 10,104,000,000 bytes. The \href{\repo/tree/main/research/zoom/depth6}{source directory} supplies their deterministic generators, checksums and a C++17 checker. Run \texttt{sh reproduce.sh} in that directory. The checker requires only the three generated files. It scans consecutive pairs of rows, including the joins between generated strips.
+
+The lookup examples in \texttt{query.py} are supplementary tests. A duplicate slot and a permutation preserving all intervals but violating a sibling check are rejected in \texttt{negative.py}. Independent mathematical review and a priority assessment are pending.
+\vfill
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the argument and programs. All rights reserved.\par}
+\end{document}
