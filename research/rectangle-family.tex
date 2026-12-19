@@ -1,0 +1,258 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={One change or two? Exact-prefix grid labellings},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Research note\enspace $\cdot$\enspace 05\enspace $\cdot$\enspace 19 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+\newcommand{\parity}{\operatorname{par}}
+\pdfbookmark[1]{One change or two?}{start}
+{\sffamily\bfseries\fontsize{27}{31}\selectfont One change or two?\par}
+{\Large\sffamily\color{deep}Exact-prefix labellings of rectangular grids\par}
+{\sffamily Mykyta Yakunin's \emph{A Googol of Glyphs} project\enspace $\cdot$\enspace Working note 05\par}
+
+\head{Why nine cells already matter}
+Write $[s]=\{0,\ldots,s-1\}$. Label the $m$ columns and $n$ rows of a rectangle by a bijection $f:[m]\times[n]\to[mn]$. Two cells are adjacent when they share a side. The cost of an edge is the number of differing binary digits. Let $D_*(m,n)$ be the smallest possible maximum cost. There is no wraparound. Give the one-cell grid cost zero.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily]
+\foreach \offset/\label in {0/Free choice of nine words,7.7/Exactly the numbers 0 to 8}{
+\node[font=\sffamily\bfseries,deep] at (\offset+3,3.55){\label};
+\foreach \i in {0,1,2}{
+\draw[deep,thick] (\offset+1,1.28*\i)--(\offset+5,1.28*\i);
+\draw[deep,thick] (\offset+1+2*\i,0)--(\offset+1+2*\i,2.56);}}
+\foreach \x in {8.7,10.7,12.7}{\draw[rust,ultra thick,dashed] (\x,2.56)--(\x,1.28);}
+\foreach \i/\w in {0/0000,1/0001,2/0011,3/0100,4/0101,5/0111,6/1100,7/1101,8/1111}{
+\node[fill=pale,inner xsep=7pt,inner ysep=5pt,font=\ttfamily\large] at ({1+2*mod(\i,3)},{2.56-1.28*floor(\i/3)}){\w};}
+\foreach \i/\w in {0/0001,1/0000,2/1000,3/0010,4/0110,5/0100,6/0011,7/0111,8/0101}{
+\node[fill=pale,inner xsep=7pt,inner ysep=5pt,font=\ttfamily\large] at ({8.7+2*mod(\i,3)},{2.56-1.28*floor(\i/3)}){\w};}
+\end{tikzpicture}
+\end{center}
+\figtext{1}{Every solid edge changes one bit. The three dashed edges each change two. Four bits suffice in either picture. Prescribing the image changes the optimum from one to two.}
+
+\head{Results}
+\textbf{One change.} A rectangle with at least two cells has $D_*=1$ exactly when at least one side is a power of two. Page 2 proves the corresponding criterion for any number of axes.
+
+\textbf{Two changes.} Pages 3--5 give a sufficient arithmetic test for an explicit reversible layout. If neither side is a power of two and the test passes, $D_*=2$. The construction extends Notes 03 and 04 to rotations with repeated addresses, either colour in the majority, and closer spacing between the longer row intervals.
+
+\textbf{Decimal rectangles.} Among positive exponents $k$, the test on page 6 covers a set of natural density $\log_2(5/3)\approx73.6966\%$ for $10^k\times10^{k+1}$. This measures the reach of a specified test. The remaining exponents may admit other constructions.
+
+{\small\color{note}This note includes the ten-googol example $k=50$. Its ordering can differ from Note 04. The project viewer retains the original ordering of the one-googol artwork.}
+
+\pageTitle{01\quad CHARACTERISATION}{Exactly when one bit suffices}
+\textbf{Proposition.} For a rectangular box of positive integer side lengths $m_1,\ldots,m_d$ and volume $N>1$, there exists a bijection onto $[N]$ changing one bit per grid edge if and only if at most one side length is not a power of two. We count $1=2^0$.
+
+\head{Necessity}
+Use $b=\lceil\log_2 N\rceil$ bits. In each unit square, the four flips cancel in pairs. Equal consecutive flips would give the same label to two different vertices. Hence opposite edges flip the same bit. Propagating along the other axes shows that the flip between two consecutive coordinate levels depends only on the axis and the two levels. This is the usual grid dimension argument \cite{chin}.
+
+Let $S_j$ be the set of bits used along axis $j$. Different axes use disjoint sets, since any two steps on distinct axes can be brought to the same square. Each bit occurs somewhere because $[N]$ contains zero and each individual power of two below $2^b$, and the grid is connected. The $S_j$ therefore partition the bits.
+
+Project labels onto $S_j$. The result depends only on coordinate $j$ and has exactly $m_j$ possible values by injectivity along any line. Now let $S_i$ contain the most significant bit. The entire lower half $[2^{b-1}]$ occurs. For each $j\ne i$ it contains every possible pattern on $S_j$. Thus
+\[
+ m_j=2^{|S_j|}\quad\text{for every }j\ne i .
+\]
+This last step uses the exact prefix. Counting the available bits alone would miss the obstruction in Figure 1.
+
+\head{Sufficiency}
+For a power-of-two axis use binary reflected Gray code $G(x)=x\oplus\lfloor x/2\rfloor$. Reserve the highest field for the remaining axis of length $s$ (choose any axis if all qualify). On that field use
+\[
+ G_s(x)=G(x)\oplus\lfloor s/2\rfloor .
+\]
+This invertible map fixes $s$ and preserves $[s]$. Indeed the highest differing position of $x$ and $s$ is also the highest differing position of their images, since the shift cancels at and above that position. The bits there retain their original order relative to $s$.
+
+Each low field runs through all its words and the high field runs through $[s]$. Their concatenation fills precisely $[N]$. Consecutive Gray words differ in one bit, and each step changes just one field. This includes the known construction for a power-of-two side in two dimensions \cite{chang}.
+
+\pageTitle{02\quad TWO CHANGES}{A test for a whole family of rectangles}
+\textbf{Theorem.} In either orientation of a rectangle, denote the width and height by $m,n$. Let $W$ be the largest power of two at most $m$. Choose a power of two $B<W$ dividing $n$. Put $Q=W/B=2^a$. The following conditions suffice for a bijection onto $[mn]$ of cost at most two, with both directions computable without storing the grid:
+\[
+ \boxed{\quad 3\left\lceil\frac{m-W}{Q}\right\rceil\le B,\qquad
+                   37a+2\le B/4 .\quad} \tag{1}
+\]
+If neither side is a power of two, page 2 proves optimality. The constant 37 is a convenient worst-case bound. A shorter verified program can also fit when (1) fails.
+
+\head{Partition into chains}
+Write $m-W=dQ+t$ and $mn=CW+R$ by Euclidean division. As in Note 03, construct a binary sequence $\delta$ of period $W$ in $Q$ blocks of $B$ terms each. In block $p$ set ones at offsets $2,5,\ldots,3d-1$, with none if $d=0$. At offset $B-1$ put the optional bit
+\[
+ \epsilon_p=\lfloor(p+1)t/Q\rfloor-\lfloor pt/Q\rfloor .
+\]
+All other entries are zero. If $t=0$ the optional bit is always zero. Since $B$ is a power of two, $3d\ne B$. If $t>0$ then $3(d+1)\le B$. In both cases the spacing between ones is at least three, even across block boundaries.
+
+Put $H(0)=0$, $H(i+1)-H(i)=\delta_i$ for all integer $i$. In row $j$ chain $i$ begins at column $i+H(i+j)-H(j)$ and has width $1+\delta_{i+j}$. Its positions start at $j+H(i+j)-H(i)$. In a double interval place the smaller position on the left exactly when $\delta_j>\delta_i$ or $\delta_{j-1}>\delta_{i-1}$.
+
+These are the formulas of Note 03, pp.~2--3 \cite{three}. The step proof there only excludes two ones at separations one and two. Thus spacing three still gives $|i-i'|\le1$ and $|i-i'|+|k-k'|\le2$ for adjacent chain positions $(i,k),(i',k')$.
+
+\head{The prescribed colour sequence}
+Put $h=n/B$ and $K=R/B=ht\bmod Q$. A length-$n$ window starting in block $p$ sees $hd$ fixed ones and the optional bits in blocks $p$ through $p+h-1$. Its chain has length $C+1$ precisely if
+\[
+ pt\bmod Q\ \ge Q-K.
+\]
+Call these blocks red and the others blue. We need a Gray order for the chain names giving exactly the words below $KB$ to the red blocks.
+
+\pageTitle{03\quad GENERAL ROTATIONS}{Distinguish repeated visits}
+The special rotation in Note 04 required odd $t$ and $0<t\le K<Q/2$. Here $t$ may vanish, and either colour may be larger. Let $g=\gcd(t,Q)$ and $P=Q/g$. For $0\le p<Q$ define
+\[
+ r_p=((pt+K)\bmod Q)+\lfloor p/P\rfloor .
+\]
+Because $g$ divides $K$, the first summand runs through all multiples of $g$ once per period $P$. The second distinguishes the $g$ passes. Thus $r_p$ is a permutation, red exactly for $r_p<K$. Its residue modulo $g$ gives the pass. Divide the remaining congruence by $g$ and invert $t/g$ modulo $P$ to find the index within the pass. When $P=1$ that index is zero.
+
+\head{Predecessors and colour changes}
+To obtain $r_{p-1}$ from $r_p$ cyclically, first rotate $[K,K+g)$ left by one, then subtract $t$ modulo $Q$. Only the first position of each pass needs the correction. This predecessor map $D$ is a translation on at most five intervals. The correction has at most four pieces and the modular subtraction adds at most one cut.
+
+The correction never changes colour. Outgoing transitions therefore have the colours of $r$ and $(r+t)\bmod Q$. Their types are constant on at most four intervals cut at $K$, $-t\bmod Q$ and $(K-t)\bmod Q$. The number of red-to-blue transitions is $b=\min(K,Q-K,t,Q-t)$, by counting the integers in $[\max(0,K-t),\min(K,Q-t))$. The blue-to-red count is the same.
+
+\head{Assign the joins}
+Let $J=Q/2$ and $l=\max(0,K-J)$. Pair the red interval $[l,l+b)$ with $[l+J,l+J+b)$ by the top bit. Denote the exchange by $\mu$ and fix all remaining addresses. Assign each outgoing address $r$ to an address $A(r)$ of the same colour whose mate has the next colour. Within each transition type, match source and destination positions in increasing order. The counts agree.
+
+Both $A$ and $\mu A$ translate the same partition of at most five intervals. Indeed the two changing types each have one destination interval. At most one unchanged type has two destination intervals, since the paired interval touches the left end of one colour. This introduces at most one extra cut in the four source intervals. Empty types require no cuts.
+
+The two arms of block $p$ now start at $A(r_p)$ and $\mu A(r_{p-1})$. Lane 1 must realise the colour-preserving permutation $\pi=(\mu A)\circ D\circ A^{-1}$. It has at most $5+4+4=13$ pieces since each new cut splits at most one existing image interval.
+
+\pageTitle{04\quad THE SCHEDULE}{Route the pieces and read the labels}
+In either colour the permutation rearranges at most 13 intervals by translation. For blue, complement the $a$ address bits to make the available set an initial interval. This conjugation preserves adjacency and maps translations to translations. Each piece belongs to just one colour by construction.
+
+\head{At most 37 initial reversals}
+Sort the pieces into destination order from the last position backwards. To install a piece, reverse the prefix ending with it so that it moves to the front. If necessary reverse that first piece to make it face backwards. Reverse the entire unfinished prefix. The selected piece now occupies the correct final interval facing forwards. Omit redundant steps. At most three reversals are needed per piece except for the last remaining piece, which needs at most one. This gives $3(13-1)+1=37$.
+
+A reversal of $[s]$ uses $a$ rounds of disjoint one-bit swaps \cite{four}. At stage $j=0,\ldots,a-1$ group positions below $s$ by their current residue modulo $2^j$. Within a group of even size exchange consecutive pairs by flipping bit $j$. Leave odd groups untouched. This works recursively because reversal changes parity exactly for even length and reverses each resulting parity class. The two colours operate simultaneously.
+
+\head{Finish the cycle}
+There are $B/4-2$ available rounds by Note 03, pp.~4--5. Condition (1) leaves room for the program with idle rounds appended. In the notation there take $s_1(p)=A(r_p)$ and $s_0(p)=\mu A(r_{p-1})$. Then $s_0(p+1)=\mu(s_1(p))$. Each lane-1 arm finishes at the same address as its lane-0 partner, and the two join layers connect successive blocks. The block lemma gives a one-bit cyclic order $\lambda$ of $[W]$ with $\lambda(i)<R$ exactly on long chains.
+
+As in Note 03, the cell at chain position $(i,k)$ receives
+\[
+ f=W\bigl(G(k)\oplus\lfloor C/2\rfloor\bigr)+\lambda(i).
+\]
+Each low word occurs with every high value below $C$. Only the $R$ smallest low words also occur with high value $C$. This gives $[mn]$ exactly. The chain inequalities on page 3 and adjacency of both Gray orders give maximum cost at most two.
+
+\head{Space and query cost}
+Store endpoints of a constant number of intervals and the reversal lengths. A complete reversal is one subtraction on its active interval. At most one reversal is partial and needs at most $a$ bit stages. The searches for a chain and a row take logarithmically many boundary evaluations. These counts refer to operations on integers with bit length of order $\log(mn)$.
+
+\pageTitle{05\quad DECIMAL GRIDS}{How often does the test work?}
+For the $10^k\times10^{k+1}$ grid, let $S$ consist of those positive integers $k\ge13$ for which (1) holds with $B=2^k$ in at least one orientation. Neither side is a power of two. Every $k\in S$ therefore has $D_*=2$.
+
+\begin{center}
+\colorbox{pale}{\parbox{.925\linewidth}{\vspace{3pt}\centering
+{\sffamily\bfseries\color{deep}Natural density of the sufficient test}\par
+$\displaystyle\lim_{X\to\infty}\frac{|\{k\in S:k\le X\}|}{X}
+ = \log_2(5/3)=0.73696559\ldots$\par\vspace{3pt}}}
+\end{center}
+\head{The two intervals}
+In either orientation $B$ divides the height and $a<3k+4$. The routing budget holds since $37(3k+4)+2\le 2^{k-2}$ for $k\ge13$, by induction. Write $\alpha=\log_2(5/4)$, $c=\log_2(4/3)$ and $x_k=\{k\alpha\}$, where braces denote the fractional part. The two possible width ratios $m/W$ are $2^{x_k}$ and $2^{\{x_k+\alpha\}}$, since $\log_2 10=3+\alpha$.
+
+The first inequality of (1) is exactly $m/W\le1+\lfloor B/3\rfloor/B$. Its logarithmic cutoff tends to $c$ from below. With cutoff $c$, the first orientation covers $[0,c]$. The second adds $[1-\alpha,1)$ because $0<\alpha<c<1-\alpha$. Its other interval $[0,c-\alpha]$ is already covered.
+\begin{center}
+\begin{tikzpicture}[x=13cm,y=1cm,font=\small\sffamily]
+\fill[tealblue] (0,0) rectangle (.4150375,.55);
+\fill[soft!30] (.4150375,0) rectangle (.6780719,.55);
+\fill[deep] (.6780719,0) rectangle (1,.55);
+\node[white] at (.2075,.275){Width $10^k$};
+\node[ink] at (.5465,.275){Undecided};
+\node[white] at (.839,.275){Width $10^{k+1}$};
+\foreach \x/\v in {0/0,.4150375/c,.6780719/{1-\alpha},1/1}{\node[below] at (\x,0){$\v$};}
+\end{tikzpicture}
+\end{center}
+The number $\alpha$ is irrational by unique prime factorisation. Equidistribution of irrational rotations \cite{weyl} gives limiting frequency equal to interval length. For any small $\eta>0$, the actual test is eventually sandwiched between the fixed cutoffs $c-\eta$ and $c$. Sending $\eta$ to zero gives $c+\alpha=\log_2(5/3)$.
+
+\head{The original example}
+For $k=50$, width $10^{50}$ gives $W=2^{166}$, $B=2^{50}$ and $a=116$. Both inequalities hold. The test counts one success per exponent, even when both orientations pass. The limit describes exponents, not edges, and gives a lower bound on the lower density of all exponents admitting two changes.
+
+\pageTitle{06\quad VERIFICATION}{Reproduce the checks}
+Place \texttt{rectangle\_family.py}, \texttt{direct\_grid.py} and \texttt{check\_family.py} in the repository's \texttt{research} directory. From the repository root run Python 3.10 or later.
+\begin{quote}\small\ttfamily
+python3 research/rectangle\_family.py 2719 1536 info\\
+python3 research/rectangle\_family.py 2719 1536 encode 17 5\\
+python3 research/rectangle\_family.py 2719 1536 decode 2095637\\
+python3 research/check\_family.py
+\end{quote}
+The middle commands are inverses. This example has $t=3$ and $K=1$, outside the specialised condition $t\le K$ of Note 04. The command chooses the largest admissible block it finds, including cases where the actual schedule fits even though the worst-case bound does not. An unsupported orientation gives no impossibility result.
+
+\head{Exhaustive checks}
+For each row below the test used the indicated $B$, evaluated every cell, recovered its coordinates, checked that every rank appeared exactly once and counted every edge.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$m$ & $n$ & $B$ & $(t,K)$ & One bit & Two bits\\
+\midrule
+681 & 768 & 256 & $(1,1)$ & 524,728 & 519,839\\
+680 & 768 & 256 & $(0,0)$ & 524,920 & 518,112\\
+1,362 & 1,536 & 512 & $(0,0)$ & 2,100,426 & 2,080,740\\
+1,363 & 1,536 & 512 & $(1,1)$ & 2,100,062 & 2,084,175\\
+2,719 & 1,536 & 512 & $(3,1)$ & 4,207,025 & 4,141,488\\
+\bottomrule
+\end{tabular}
+\end{center}
+All five grids together contain 18,801,515 edges. The tests also cover 360 products with a power-of-two side, 14,565 routing schedules for $2\le Q\le128$ over powers of two and all $t,K$ with $\gcd(t,Q)\mid K$, and 57 complete cycles for $Q\le8$. For larger decimal grids the checks sample queries. They do not enumerate the layouts.
+
+\head{Integer test of the density calculation}
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Exponents & Passing & Tested\\
+\midrule
+13 to 50 & 28 & 38\\
+13 to 100 & 65 & 88\\
+13 to 1,000 & 728 & 988\\
+13 to 10,000 & 7,360 & 9,988\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program checks both possible widths with integer shifts and ceiling division. The finite count illustrates the limit. The proof is on page 6.
+
+\pageTitle{07\quad CONTEXT}{What prior work establishes}
+\head{The host graph}
+The vertices $[N]$ with edges joining numbers differing in one bit form an incomplete hypercube in the initial-segment convention \cite{prefix}. Its graph distance equals Hamming distance. To go from $x$ to $y$, clear the excess one bits of $x$ before setting the missing bits of $y$. Each intermediate vertex is at most $x$ or at most $y$. The resulting shortest path stays inside $[N]$. Thus the present problem can also be stated as dilation with equal numbers of guest and host vertices.
+
+Chan \cite{chan} obtains dilation at most two for every two-dimensional grid in a smallest full cube. That problem permits a choice of unused vertices. The two pictures on page 1 show why this distinction affects the optimum. Chang and Chen \cite{chang}, immediately before Corollary 2, report the power-of-two-side spanning case for incomplete hypercubes. We use this context for the sufficiency direction on page 2.
+
+\head{Remaining comparison}
+Fang's thesis abstract \cite{thesis} reports improved expansion for meshes. Fang, Hsiao and Tang \cite{fang} directly address incomplete hypercubes. We could verify the latter citation and locate an abstract, but could not check the detailed mesh theorem. To establish priority one would need to compare the precise host definition, its size relative to the grid, the dilation guarantee and the cost of evaluating both directions. No claim of priority is made here.
+
+{\small
+\renewcommand{\refname}{\large\sffamily\color{deep}References and dependencies}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{chin} M.\,Y. Chan and F.\,Y.\,L. Chin. \href{https://doi.org/10.1109/12.5991}{On embedding rectangular grids in hypercubes}. IEEE Transactions on Computers 37 (1988), 1285--1288.
+\bibitem{chang} H.-Y. Chang and R.-J. Chen. \href{https://ir.lib.nycu.edu.tw/bitstream/11536/30035/1/000167680200002.pdf}{Graph embedding aspect of IEH graphs}. Journal of Information Science and Engineering 17 (2001), 23--33.
+\bibitem{three} A Googol of Glyphs, Note 03. \href{https://github.com/Cybersytener8/A-Googol-of-Glyphs/blob/912cee089ab4e8277f8fcf95034969c95f5a2186/research/two-changes.pdf}{Two changes suffice}, revision 2, pp.~2--6.
+\bibitem{four} A Googol of Glyphs, Note 04. \href{https://github.com/Cybersytener8/A-Googol-of-Glyphs/blob/912cee089ab4e8277f8fcf95034969c95f5a2186/research/direct-grid.pdf}{Direct access to ten googols}, pp.~3--4.
+\bibitem{weyl} MIT 18.103. \href{https://math.mit.edu/~jerison/103/handouts/fseries3.pdf}{Fourier series notes}, Application 2, Weyl equidistribution theorem.
+\bibitem{prefix} R. Sundara Rajan, I. Rajasingh and T. M. Rajalaxmi. \href{https://icit.zuj.edu.jo/icit13/Papers\%20list/Camera_ready/Parallel\%20and\%20Distributed\%20Systems/763_final.pdf}{Exact wirelength of embedding the hypercubes into cycle-of-ladders}. ICIT (2013), Definition 3.3.
+\bibitem{chan} M.\,Y. Chan. \href{https://doi.org/10.1137/0220052}{Embedding of grids into optimal hypercubes}. SIAM Journal on Computing 20 (1991).
+\bibitem{thesis} J.-F. Fang. \href{https://scholars.nthu.edu.tw/esploro/outputs/doctoral/A-Study-on-Extensible-Interconnection-Networks/9957794315606774}{A study on extensible interconnection networks}. National Tsing Hua University, doctoral thesis (1998), abstract.
+\bibitem{fang} J.-F. Fang, J.\,Y. Hsiao and C.\,Y. Tang. \href{https://doi.org/10.1080/00207160008804962}{Embedding cycles and meshes onto incomplete hypercubes}. International Journal of Computer Mathematics 75 (2000), 1--19.
+\end{thebibliography}}
+\vfill
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the generalisation, proof and tests. Author approval and independent review are pending. All rights reserved.\par}
+\end{document}

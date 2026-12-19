@@ -34,6 +34,18 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 
 Can we arrange **10¹⁰¹ glyphs** in a rectangle of 10⁵⁰ columns and 10⁵¹ rows so that a move to any side neighbour changes at most two hole sites? Each integer from 0 through 10¹⁰¹ − 1 must occur exactly once, encoded at 336 sites.
 
+**[One change or two?](research/rectangle-family.pdf)** starts with a 3 × 3 example. For any rectangle with at least two cells, a single change per edge is possible exactly when at least one side is a power of two. The note gives a sufficient test for two changes on a wider family. For rectangles of size 10ᵏ × 10ᵏ⁺¹ the test covers a set of exponents of natural density log₂(5/3), about 73.70%. It leaves the other exponents undecided. The [proof source](research/rectangle-family.tex) includes the comparison with prior work.
+
+Try the [family algorithm](research/rectangle_family.py) alongside [direct_grid.py](research/direct_grid.py) using Python 3.10 or later. The first two queries are inverses. The [test suite](research/check_family.py) also reproduces the count of 7,360 passing exponents from 13 through 10,000.
+
+```bash
+python3 research/rectangle_family.py 2719 1536 encode 17 5
+python3 research/rectangle_family.py 2719 1536 decode 2095637
+python3 research/check_family.py
+```
+
+### The original ten-googol question
+
 **[Two changes suffice](research/two-changes.pdf)** presents a proposed proof that the optimal maximum is **two**. It groups long and short chains into blocks and gives a cyclic Gray ordering that assigns the required numbers to each group. The proof also gives a layout in which fewer than one edge in a trillion costs two bits, and shows that every optimal layout must have at least 176 two-bit edges.
 
 ### Try the full two-change layout

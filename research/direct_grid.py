@@ -80,15 +80,20 @@ class BlockOrder:
                 x = flip_prefix(x, program[j], self.a, count, undo)
         return x ^ mask
 
+    def outgoing(self, p):
+        return self.A((p*self.t+self.K) % self.Q)
+
+    def block(self, u):
+        return (self.A(u, True)-self.K)*self.inv % self.Q
+
     def name(self, i):
         p, h = divmod(i, self.B)
-        r = (p*self.t+self.K) % self.Q
         lane = int(h >= self.B//2)
         if lane:
             h = self.B-1-h
-            u = self.A(r)
+            u = self.outgoing(p)
         else:
-            u = self.mate(self.A((r-self.t) % self.Q))
+            u = self.mate(self.outgoing((p-1) % self.Q))
         if h < 4:
             low = CAPS[u.bit_count() % 2, self.mate(u) != u, lane][h]
         else:
@@ -114,10 +119,10 @@ class BlockOrder:
                 u = self.route(u, layer-2+out, True)
         if lane:
             h = self.B-1-h
-            r = self.A(u, True)
+            p = self.block(u)
         else:
-            r = self.A(self.mate(u), True)+self.t
-        return ((r-self.K)*self.inv % self.Q)*self.B+h
+            p = (self.block(self.mate(u))+1) % self.Q
+        return p*self.B+h
 
 
 class Grid:
