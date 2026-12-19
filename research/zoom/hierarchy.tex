@@ -1,0 +1,201 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={The cost of preserving decimal tiles},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Working draft\enspace $\cdot$\enspace Hierarchy\enspace $\cdot$\enspace 19 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{24}{29}\selectfont The cost of preserving decimal tiles\par}
+{\Large\sffamily\color{deep}Worst steps and their frequency on a square of glyphs\par}
+{\sffamily Working draft for Mykyta Yakunin \enspace $\cdot$ \enspace A Googol of Glyphs\par}
+
+Let $n=10^d$ for an integer $d\ge1$. Assign the integers $0,\ldots,n^2-1$ once each to the $n\times n$ grid. Require each aligned $10\times10$ tile to contain a consecutive interval of ranks. These intervals necessarily have the form $[100p,100p+100)$ because they partition the entire rank set. The order within a tile may depend arbitrarily on $p$. No larger scale has to satisfy any constraint.
+
+An edge joins side neighbours and costs the Hamming distance of their encoded ranks. Let $M$ count edges of cost at least two out of $E=2n(n-1)$. We consider ordinary binary $r$ and reflected Gray $G(r)=r\oplus\lfloor r/2\rfloor$. A single fixed XOR mask changes no costs.
+
+\medskip
+\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{5pt}
+\centering\color{deep}\textbf{Theorem.} For either encoding, $M/E>1/200$.
+For ordinary binary and $d\ge4$,
+\[
+ \frac{M}{E}\ \ge\ \frac{226}{6400}\frac{n}{n-1}\ >\ 3.53125\%.
+\]
+At $d=50$ the optimal binary worst step is \textbf{exactly 327 of 333 bits},\\ even with consecutive intervals required at every decimal level.\par\vspace{6pt}}}
+
+\head{A bit-count obstruction on every tile}
+Suppose all 180 edges in one tile cost one. On each unit square every bit flips an even number of times. Equal consecutive flips would repeat a vertex label, so opposite edges flip identical bits. Propagation makes the horizontal flip depend only on the column gap, and the vertical flip only on the row gap. No bit can occur in both directions, since two such steps can meet in a square. Each bit therefore depends on at most one coordinate. Its count of ones is divisible by ten.
+
+Consider bit 2, with bit 0 least significant. On groups of four consecutive ranks starting at multiples of four, binary bit 2 follows the repeating pattern $0,1$. Gray bit 2 follows $0,1,1,0$. In either case any 25 successive groups contain 12 or 13 groups of ones. Thus a tile contains 48 or 52 ones, a contradiction. The $n^2/100$ disjoint tiles each contribute at least one edge, giving $M/E\ge n/(200(n-1))$.
+
+\head{If consecutive ranks form a Hamiltonian path}
+The checkerboard colour equals rank parity up to a fixed swap. Gray word parity equals rank parity by cancellation. All Gray edge costs are then odd, so every tile has an edge of cost at least three and mean cost on the whole grid exceeds $1.01$. In binary, with $b=\lceil\log_2(n^2)\rceil$, the consecutive ranks $2^{b-1}-1,2^{b-1}$ force the exact maximum $b$.
+
+\pageTitle{01\quad ORDINARY BINARY}{Counting the unavoidable large steps}
+\head{A cut inside a tile}
+For $0<a<100$ let $C(a)$ be the minimum number of internal grid edges joining a set of $a$ cells to its complement in a $10\times10$ tile. Then
+\[
+ C(a)=\min\big\{10+\mathbf1_{10\nmid a},\ \lceil2\sqrt{\min(a,100-a)}\rceil\big\}.
+\]
+To see this, compress each row to the left. Each mixed row now contributes one horizontal crossing and each row pair of lengths $u,v$ contributes $|u-v|$ vertical crossings, both lower bounds for the original pattern. Sorting lengths reduces total variation to the range. Hence for nondecreasing lengths the cut is the number of mixed rows plus the range.
+
+If both 0 and 10 occur, the range is ten and a nonmultiple of ten needs a mixed row. If neither occurs, all ten rows are mixed and a nonmultiple needs positive range. Otherwise, by exchanging sides and reflecting if necessary, take a shape with empty rows and no full rows. Its $h$ occupied rows and largest length $w$ give cut $h+w\ge2\sqrt{hw}\ge2\sqrt{\min(a,100-a)}$. This proves the lower bound. Enumerating all $\binom{20}{10}=184756$ sorted profiles verifies attainment for all sizes. Only the lower bound is needed here.
+
+\head{A period of 32 tiles in rank order}
+For $d\ge4$, $3200$ divides $n^2$. Within each aligned span of 3200 ranks, the 24 interior multiples of 128 split 24 different tiles. Their residues modulo 100 run once through $4,8,\ldots,96$ since $128/4$ is coprime to 25. The two sides of each split differ in their high fields above the low seven bits. Their low fields also differ since distinct ranks in one tile differ by less than 128. Thus every crossing costs at least two.
+
+\[
+ \sum_{j=1}^{24} C(4j)=218,\qquad
+ M\ge(218+8)n^2/3200 .
+\]
+The remaining eight tiles use the page 1 bound. No edge has been counted twice. Division by $E$ proves the stated fraction. Each counted edge also adds at least one to the total cost over the baseline $E$.
+
+\head{Why 327 bits can change in a single step}
+At $d=50$, $H=2^{332}$ lies inside the rank set and $H\bmod100=96$. One tile therefore contains $H-96,\ldots,H+3$. Across its split write $x=H-1-u$ and $y=H+v$, with $0\le u<96$ and $0\le v<4$. The 333-bit word for $x$ complements $H+u$. Thus
+\[
+ d_H(x,y)=333-\operatorname{popcount}(u\oplus v)\ge327.
+\]
+Indeed $u\oplus v<96$ since changing the bottom two bits preserves this range, and seven ones would require 127. There are at least $C(4)=4$ such crossings. This lower bound already follows from the smallest tiles. Page 3 proves attainment with the full hierarchy.
+
+\pageTitle{02\quad CONSTRUCTION}{Attaining 327 with a full hierarchy}
+Here $d=50$. We require each aligned square of side $10^j$, $1\le j\le50$, to receive a rank interval. We can freely permute its 100 children, each assigned an equal consecutive subinterval. The choices may differ between squares. We make no requirement that successive ranks touch.
+
+\head{Isolate the only difficult tiles}
+Let $B=2^{327}$. An ordinary 100-rank tile lies in a single aligned block of $B$ ranks. Its ranks share their top six bits, so any internal step costs at most 327. There are $\lfloor(10^{100}-1)/B\rfloor=36$ positive block boundaries. Exactly one, $25B$, coincides with a tile boundary since $\gcd(B,100)=4$. The other 35 each split a distinct tile.
+
+Each $100\times100$ parent has a 10,000-rank interval and therefore contains at most one split tile. Within each such parent put that tile at child position $(4,4)$, counting from zero. All higher child orders can be arbitrary. The split tiles are now separated by at least ten tile positions in some coordinate. In particular any ordinary tile touches at most one split tile, even at a corner.
+
+\head{Fix the split tiles}
+For a split at $H=jB$, let $a=H\bmod100$. Use the pattern on page 5 for $a$, adding $H-a$ to every entry. All 35 instances pass three checks. Each pattern is a permutation of $[0,100)$, its 36 perimeter cells have distinct residues modulo 64, and all 180 internal edges cost at most 327. The finite verification is part of the proof.
+
+\head{Match the six low bits across all tile interfaces}
+Give each perimeter cell a colour equal to its rank modulo 64. We want matching colours across interfaces and distinct colours within each perimeter. Keep the split tiles fixed. At a lattice junction the corners of up to four incident tiles share a single colour. Copy all forced colours from split tiles, including at these junctions. In any ordinary tile at most ten positions are forced, with distinct colours, because they come from one side or one corner of one split tile.
+
+Colour the remaining junctions in any order. Each incident tile forbids at most ten forced colours plus three other corner colours. At most $4(10+3)=52<64$ colours are excluded. Next process the eight noncorner positions of each unfilled side together, matching across an interface. Each incident tile has at most $36-8=28$ colours already used. Even two such tiles leave at least $64-56=8$ common choices. Outer sides have only one constraint.
+
+Every interval of 100 integers contains all 64 residues. Assign one rank of each required colour to its perimeter cell, then fill the interior with the unused ranks in any order. Every interface now agrees in six bits, so its cost is at most $333-6=327$. Together with page 2 this proves the exact optimum. \hfill$\square$
+
+\pageTitle{03\quad COMPARISON}{What the hierarchy costs at one googol}
+The unrestricted layout of \href{https://github.com/Cybersytener8/A-Googol-of-Glyphs/blob/8066e8aa8632a58e6f9f897118f3a139d4974331/research/decimal-grids.pdf}{Note 07, pp.~3--5} also applies to a square after a change of parameters. Set $X=Y=5^{50}$, $A=2^{49}$ and $B=2^{50}$. Then $2AX=BY=n=10^{50}$. The longer reversal takes $T=2\lceil\log_2(5^{100})\rceil-1=465$ rounds, less than $A$. Both cuts remain multiples of $Y$. The proof gives maximum two, optimal by the square argument on page 1 of Note 07 since neither side is a power of two.
+
+In each strip only $T$ internal time steps per line can cost two. Both joins of full reversals cost one. In the other direction only the boundaries between blocks of length $B$ can cost two. Thus the fraction for this particular construction satisfies
+\[
+ \frac{M_{\rm strip}}{E}\le
+ \frac{n^2T/A+n(Y-1)}{2n(n-1)}<4.14\times10^{-13}.
+\]
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Constraint and encoding & Worst step & Fraction costing at least two\\
+\midrule
+Unrestricted, binary strip layout & 2 & $<4.14\times10^{-13}$\\
+Tile intervals, binary & $\ge327$ & $>3.53125\%$\\
+Tile intervals, Gray & $\ge2$ & $>0.5\%$\\
+Tile intervals, Hamiltonian Gray & $\ge3$ & $>0.5\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The binary fraction is therefore more than $8.5\times10^{10}$ times the strip fraction. The bound concerns consecutive rank intervals. It does not rule out other ways of aggregating a zoom region. For Gray labels, XOR with $\lfloor n^2/2\rfloor$ restores the exact label set $[0,n^2)$, by the prefix property in Note 07. The tile interval condition still refers to ranks before Gray encoding.
+
+\head{A separate numerical check at depth three}
+Using the winning path in the supplied WP-09 results, the companion script rebuilds the rotated and reflected subtiles from their entry and exit corners. It verifies the entire path on $1000\times1000$ and counts all 1,998,000 edges.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Same traversal & Total cost & Mean & Worst & Cost-one edges\\
+\midrule
+Binary & 6,419,740 & 3.213083 & 20 & 500,000\\
+Gray & 3,282,728 & 1.643007 & 17 & 1,532,382\\
+\bottomrule
+\end{tabular}
+\end{center}
+Run \texttt{python3 check\_hierarchy.py outputs.zip} with the supplied archive. Without the archive the script checks the bounds and all certificates. The table concerns one traversal at depth three. It implies no optimality claim or extrapolation to depth 50.
+\vfill
+{\footnotesize\sffamily\color{note}Traversal data from WP-09, \texttt{wp09\_hilbert10\_bounds/results.json}, supplied by the project owner. ChatGPT developed these bounds and the independent implementation. Author approval, external review and priority checks are pending. All rights reserved.\par}
+\pageTitle{04\quad FINITE CERTIFICATE}{The 24 split patterns}
+For each $a$, concatenate its two lines and read pairs of decimal digits as offsets, ten cells per row. For each $j=1,\ldots,36$ except 25, use $H=j\,2^{327}$ and $a=H\bmod100$. Check the three conditions on page 3 on the resulting array. In particular, compute every distance on the actual ranks $H-a+\mathrm{offset}$. The script function \texttt{certificates()} performs these checks using integer arithmetic.
+\begingroup\fontsize{7.0}{8.7}\selectfont
+\begin{verbatim}
+ 4  0302000187040506070821611396233738394009104142434445464748111249505152535455561415575859606263646516
+    1766676869707172731819747576777879808120228283848586888990242591929394959798992627282930313233343536
+ 8  0605000201040307790887564194836758152309103637383940424344111245464748495051521314535455575960616216
+    1763646566686970711819727374757677788020218182848586888990222491929395969798992526272829303132333435
+12  0011050210060403010809075759876358944724216037383940414243121344454648495051521415535455566162646516
+    1766676869707172731819747576777879808120228283848586888990232591929395969798992627282930313233343536
+16  0910111213150100020807060504140318644736605340542284434445161746484950515255561920575859616263656621
+    2367686970717273742425757677787980818226278385868788899091282992939495969798993031323334353738394142
+20  0001030608091113141902041712181505071610269488358925755562462045474849505152532122545657585960616323
+    2464656667686970712728727374767778798029308182838485868790313291929395969798993334363738394041424344
+24  0103040506101213171819112021071416020023090822153160688892754578544748495051522425535556575859616226
+    2763646566676970712829727374767779808130328283848586878990333491939495969798993536373839404142434446
+28  0001020406071012131415171820232425260511082703092119162240593387676981867290512829525354555657586030
+    3161626364656668703234717374757677787935368082838485888991373892939495969798993941424344454647484950
+32  0104050608111315161718192324252628293020223100142703210209121007906985887958576483345253545556596032
+    3361626365666768703536717273747576777837388081828486878991394092939495969798994142434445464748495051
+36  0001020405060809101112031719202223242715162829303435142631323318072113258483556756774273926458596036
+    3761626365666869703839717274757678798040418182858687888990434491939495969798994546474849505152535457
+40  0001020304070810111213181920222324252614152728293032343638160521373931173335060948947571889186839095
+    4059606162636465664142676869707273747643447778798081828485454687899293969798994749505152535455565758
+44  0102040506101112131516212223242527293017183132333435373940192041424326030908383614280700767945838195
+    7184857462636465664446676869707273757747487880828687888990495091929394969798995152535455565758596061
+48  0001030406080911121315071422252627282916173032333435373839202140414244454647180510243143362319025071
+    7890639996558366644849656768697072737451527576777980818485535489919293949597985657585960616282868788
+52  0001101213151618192022020304050830313223243334363738404142252643444546474849502728511714392906350921
+    0711737063987464876057657176777879808152538283848586888990545591929394959697995658596162666768697275
+56  0105061516171819202122000203070910122923243133343536383941252642434445464749502728515253545504113240
+    3714083013489859917863956968657077798056578182838485868788586089909293949697996162646667717273747576
+60  0308111718192022242527000102040506070928291213163536373839303140414244454648493233505152535657585934
+    5410231526144347552171727485756094679965618182838486878889626390919293959697986466686970737677787980
+64  0306111718192021222324000102050708091025261214151628383940273041424345464749503132515253545556585933
+    3460626344044835573736611329816782938477928875708385868789646590919495969798996668697172737476787980
+68  0001020308202122232425040507091114151626281718192732373839293041424344454647483133495253545556585935
+    3660616263646567500610403457121351669296918588879384987270686974868990949597997173757677787980818283
+72  0102030508101421232627091112131517192028292224253940414243313244454647484950513334525456575859616235
+    3663646566676869703738711618300604550753600072747898858793848897909192949596997375767779808182838689
+76  0001020304050608091011071214181920222313152425272829363738212639404243444547493031505152535456585932
+    3360626364656667683435697072747548731671175755416146799798888690778195859496997678808283848789919293
+80  0001020406070910111314081617182122252815193032333435404142202343444546474849512426535556575859606127
+    3162636465666768693637707374757677787939720503527138295450129295938387888490918280818586899496979899
+84  0001020304050607080911142324262729303112133233343539414344151645464748495152531719545556575860616220
+    2163646566676869702228717273757677798037388182833610255940781842507486849285899588909498879193969799
+88  0001020304050607080911242526273031333412133536373839404142141543444546474850511617525455565760616218
+    1963646566676970712122727374757678798023298182838485868728591032205349776858939096979299949598888991
+92  0001020405060708091213282930313233343514154041424344454748161749505152535455561819575859606162636420
+    2265666768697071732324757677787980818225268384858687888990273891113772033674104639219392979998969594
+96  0304050607080910111213323337383940414214154344454647484950161751525354555657581819596061626364656620
+    2167686970717273742223757677787980818224258384858687888990262791929394953435010028293031360298999796
+\end{verbatim}
+\endgroup
+The 24 cases cover offsets $4,8,\ldots,96$. Repeated offsets use the same pattern but are verified separately at each boundary.
+\end{document}

@@ -1,0 +1,188 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={Six-bit steps through depth five},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Working draft\enspace $\cdot$\enspace Gray hierarchy\enspace $\cdot$\enspace 19 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{22}{27}\selectfont Six-bit steps through depth five\par}
+{\Large\sffamily\color{deep}A terminal construction for hierarchical Gray labels\par}
+{\sffamily A Googol of Glyphs\enspace $\cdot$\enspace Working draft for Mykyta Yakunin\par}
+
+Assign the ranks $0,\ldots,100^d-1$ bijectively to a square grid of side $n=10^d$. Each aligned square of side $10^j$, for every $0\le j\le d$, must receive a consecutive interval of ranks. Aligned means that both lower coordinates are multiples of the side. An edge joins cells sharing a side. Its cost is the Hamming distance between their binary reflected Gray words $G(r)=r\oplus\lfloor r/2\rfloor$. Let $D_G(d)$ be the minimum possible maximum cost. Consecutive ranks need not touch.
+
+\medskip
+\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{6pt}
+\centering\large\color{deep}\textbf{Computer-assisted result.}
+\[
+                     D_G(d)\le6\qquad (1\le d\le5).
+\]
+\small For arbitrary depth, six suffices inside every aligned $10\times10$ tile while the overall maximum stays at most eight.\par\vspace{6pt}}}
+
+\head{What improved}
+On the million-cell grid the previous layout had 4,630 edges of cost seven and 1,780 of cost eight. Of these latter edges 235 were internal to the smallest nontrivial tiles and 1,545 crossed their boundaries. Changing the last subdivision deals with internal edges. Reducing the cost across boundaries also requires controlling the coarser layout.
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Depth & Side & Edges covered & Layout maximum\\
+\midrule
+1 & 10 & 180 & 4\\
+2 & 100 & 19,800 & 6\\
+3 & 1,000 & 1,998,000 & 6\\
+4 & 10,000 & 199,980,000 & 6\\
+5 & 100,000 & 19,999,800,000 & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three rows were enumerated completely. The last two use a certificate for all interfaces, the terminal lemma below and explicit edges attaining six. These are maxima of specific layouts. We make no assertion that they are minimal.
+
+\head{Scope and dependencies}
+Pages 2--5 give the finite argument. The arbitrary-depth corollary on page 6 uses the companion draft \emph{Eight bits at every decimal scale}, included in the review archive. The finite argument does not require its forbidden-partner bound.
+
+\pageTitle{01\quad REDUCTION}{A certificate at the tile scale}
+Stop with squares of side ten, each carrying 100 ranks. Whenever an edge first separates into two siblings of area $w$, assign the interface the period
+\[
+     P(w)=\max\{1,2^{\lfloor\log_2(0.67w)\rfloor}\}.
+\]
+The edge inherits that period at all finer levels. Our last subdivision will make the two endpoint ranks congruent modulo it. Periods are constant along each grid line at the same scale. At tile level an internal line of index $i$ has period $P(100^{1+v_{10}(i)})$, where $v_{10}$ counts trailing decimal zeros.
+
+\head{What a finite witness contains}
+Each tile has an identifier $q$ and interval $[100q,100q+100)$ of integer ranks. Check that every aligned $10\times10$ group of identifiers is exactly $100b,\ldots,100b+99$ in some order. Replace the group with $b$ and repeat until the singleton 0. This verifies bijectivity and the complete interval hierarchy above the last subdivision.
+
+At each step test every side-adjacent sibling pair with intervals $[a,a+w)$ and $[b,b+w)$. Require that \emph{all} congruent rank pairs in those intervals have cost at most six. This stronger condition does not depend on which pairs the terminal construction actually uses.
+
+\head{How to test the intervals}
+Write $a<b$ and $p=P(w)$. For each positive integer $k$ with
+\[
+                    b-a-w<kp<b-a+w,
+\]
+test $x$ against $x+kp$ on the nonempty intersection of $[a,a+w)$ and $[b-kp,b+w-kp)$. Between successive multiples of $p$ both quotients are constant and remainders agree, so the XOR and Gray distance are constant. Testing the first integer in each piece suffices.
+
+The checker can skip a pair if $b-a+w\le43p$. Indeed, for quotients $u,v$ each run of ones in $u\oplus v$ contributes two Gray changes since $p$ is even for $w\ge100$. Four runs require $|u-v|\ge 1+2+8+32=43$. To see this, take the leading unequal bit. Even maximal cancellation by lower unequal bits leaves one plus the weights of all lower zero bits of the XOR. Three separating zeros have positions at least $1,3,5$.
+
+\head{The remaining condition}
+The tile intervals must also admit simultaneous choices at the corners and sides. Pages 3--4 give sufficient conditions checked by \texttt{verify.cpp}. There is no geometric assumption on the order in which the witness was found.
+
+\pageTitle{02\quad LAST SUBDIVISION}{Choose the corners first}
+Call an internal tile side new if its tiles are siblings, and old otherwise. New sides have period 64. Old sides have period at least 4096. Each tile meets at most two old sides, and those meet at a corner. The overlap of starts $a,b$ across period $P$ is
+\[
+ M=100-\min_{k\in\mathbb Z}|a-b-kP|.
+\]
+After the nearest translation there are $M$ pairs of consecutive ranks in matching order, one in each tile per position. A new overlap is at least 68. The checker requires old overlaps of at least 25, with sides of overlap below 34 forming a matching. Old relative translations are unique. All starts and periods are multiples of four, so all overlaps are multiples of four.
+
+\head{Windows at junctions}
+A window of length $L$ is a list of $L$ consecutive ranks in each incident tile, with corresponding ranks congruent across all incident sides. Call a junction urgent if one internal line is old and the transverse index ends in 1 or 9. We need $L=4$ there and $L=14$ elsewhere.
+\begin{itemize}
+\item With two old lines the verifier checks that the four translations close around the junction and that the four translated starts span at most 86. The common intersection then has length at least 14.
+\item With one old and one new line, align the two pairs across the old line. If their representative overlaps start at $s,t$ and have lengths $A,B$, the difference of possible window starts fills $[s-t-B+L,s-t+A-L]$. The verifier checks this contains a multiple of 64. The other transverse edge agrees automatically since 64 divides the old period.
+\item With two new lines each pair overlap is at least 68, so the difference interval has length at least $136-28>64$. Exterior junctions have at most one pair.
+\end{itemize}
+
+\head{Avoiding repetitions}
+Process urgent junctions on old vertical lines, then those on old horizontal lines. Each round touches each tile at most once. At most two incident tiles of a second-round junction have been touched in the first, since only one of its columns abuts a vertical parent boundary. Thus four choices suffice. Now process other junctions by the four parity pairs of their indices. At most $4\cdot3=12$ choices are blocked by previous corners. Choose a free position in each window. This allocates all four corners of every tile.
+
+\pageTitle{03\quad LOCAL LEMMA}{Keep all internal edges at six or below}
+Call ranks incompatible if their Gray distance exceeds six. In an interval of length $m$ starting at a multiple of four the following maximum degrees are sufficient.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+$m$ & 40 & 76 & 100\\
+\midrule
+Maximum incompatible partners & 0 & 1 & 7\\
+\bottomrule
+\end{tabular}
+\end{center}
+The script \texttt{terminal.py} checks all start residues divisible by four modulo 128. For ranks less than 100 apart, translating both by a multiple of 64 preserves Gray distance. Below bit 5 the differences stay fixed and at bit 5 both words receive the same toggle. The upper Gray fields are Gray words of the quotients by 64, whose difference is 0, 1 or 2. Their distances are respectively 0, 1 and 2, since consecutive Gray flips are distinct. This proves periodicity and shows that compatibility along a matched side is identical in both tiles.
+
+\head{Place eight positions between the corners}
+First allocate short old sides, then all remaining old sides. At most eight candidates are blocked on a short side by corners. On the others at most $2(4+8)=24$ are blocked. For $M\le40$ any eight unused pairs work, because the two corners also lie in that unique old overlap. For $44\le M\le76$ at least 20 remain and at most one partner per corner is forbidden. For $M\ge80$ at least 56 remain and at most seven partners per corner are forbidden.
+
+Before allocating new sides, reserve both endpoints of each new side with $M\le76$. At most three old sides meet its two tiles in total. Thus at most $8+3\cdot8+3\cdot2=38$ choices are occupied by corners, old sides and earlier reservations. Each endpoint loses at most 14 more to its two corner neighbours. Since $M\ge68$, distinct endpoints exist. For $M\ge80$ no reservation is needed. At final allocation every new side has at least $M-56$ choices including its reservations, since each tile has at most $4+3\cdot8$ positions used elsewhere.
+
+Choose distinct admissible endpoints, then the six intervening pairs in order. The last must also fit the far endpoint. With $M\le76$ at least $12-7=5$ remain at the last choice and at most two are forbidden. With $M\ge80$ the corresponding counts are $24-7=17$ and 14. Earlier choices have more slack.
+
+\pageTitle{04\quad CERTIFICATION}{Finish the interiors and verify the files}
+For an exterior side at least 72 ranks are available in its one tile. The same greedy argument works with degree seven. Fill the 64 interior positions with the remaining ranks in any order. For an interior position on an incompatible edge, swap with another interior position. Exclude itself and adjacent positions, ranks incompatible with its neighbours, and positions next to an incompatible partner of its present rank. At most
+\[
+                           5+4\cdot7+4\cdot7=61<64
+\]
+positions are excluded. A legal swap removes all incident conflicts at both positions and creates none. This finishes the terminal construction. Combined with the sibling tests, every grid edge now costs at most six. \hfill$\square$
+
+\head{Finite verification}
+Depth one uses row order. At depth two the top-level row order gives $b-a+w\le1100<43\cdot64$. All interfaces are new. For depths three through five \texttt{verify.cpp} checks the supplied arrays, independent of the search heuristic. At depth five it checks the following numbers of sibling interfaces.
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Child side & Interfaces & Edges represented\\
+\midrule
+10 & 180,000,000 & 1,800,000,000\\
+100 & 1,800,000 & 180,000,000\\
+1,000 & 18,000 & 18,000,000\\
+10,000 & 180 & 1,800,000\\
+\midrule
+Internal to terminal tiles & --- & 18,000,000,000\\
+Total & --- & 19,999,800,000\\
+\bottomrule
+\end{tabular}
+\end{center}
+At depth five the terminal checks include 17,982,000 mixed junctions and 998,001 junctions of two old lines. Of the old sides, 12,164 have overlap below 34. The program checks the matching constraint explicitly.
+
+\head{Examples attaining six}
+With zero-based coordinates the depth-four edge $(0,4),(1,4)$ carries ranks 22 and 60. At depth five the edge $(8,7),(9,7)$ carries 91 and 9. Both Gray distances equal six. The file \texttt{checks.py} verifies these values using the certified layouts.
+
+\pageTitle{05\quad LIMITS}{What holds at one googol}
+\textbf{Corollary.} For any $d\ge2$ there is an interval-preserving layout with maximum cost eight or less, no cost-seven edges, and a fraction of cost-eight edges bounded by
+\[
+                    \frac{n/10-10}{n-1}<\frac1{10},\qquad n=10^d .
+\]
+In particular, more than 90 percent of all side-neighbour steps have cost at most six. This is a worst-case counting bound for this construction. It does not estimate the true frequency of eight-bit steps.
+
+\head{Proof}
+Keep the coarser subdivisions of the companion eight-bit construction and replace only the last subdivision. The overlap, matching and window conditions on page 3 hold by its induction. All inherited congruences survive. Internal tile edges now cost at most six. Every edge crossing a tile boundary has equal remainders modulo an even period. Its cost is even and bounded by eight by the companion's sibling condition.
+
+In the root the children are in row order. For their area $w$, the largest quotient difference is less than $11w/P(w)<33$, since $P(w)>0.335w$. Hence even steps across the nine largest boundaries in each direction cost at most six.
+
+There are $n/10-1$ internal tile lines per direction. Discard the nine root lines. Each of the remaining lines contributes $n$ edges, and the full grid has $2n(n-1)$ edges. Division gives the bound. \hfill$\square$
+
+\head{What is still unknown}
+For $d=50$ the grid has $10^{100}$ cells. The finite certificate does not scale to this grid directly. It remains open here whether the six-bit bound holds at every depth. The lower bound of two from the companion draft still leaves room for improvement even at finite depths.
+
+\head{Reproduction}
+Use \texttt{certified.Board} for depths one through five. The finite version uses precomputed tables. It changes cell addresses relative to the earlier eight-bit layout. At depth five a dedicated C++ subdivision supplies the last table. Direct calls to the Python search routine need not return that table. Verification instructions and the separate general-depth construction are in the archive.
+\vfill
+
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the argument and program. Independent review and a priority check are pending. All rights reserved.\par}
+\end{document}

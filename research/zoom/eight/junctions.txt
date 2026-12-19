@@ -1,0 +1,6 @@
+shuffled scenarios 53
+four old sides 4293
+inherited pairs 95400
+mixed junctions 85860
+second stage tiles 7632
+short 131

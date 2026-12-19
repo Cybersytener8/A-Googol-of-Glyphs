@@ -2,7 +2,7 @@
 
 *Mykyta Yakunin · A Finite Procedural Artwork Beyond Its Display · December 2026*
 
-**[Read the illustrated paper (v5, PDF)](googol-of-glyphs-v5.pdf)** · [Open the observatory](https://cybersytener8.github.io/A-Googol-of-Glyphs/) · [LaTeX source](googol-of-glyphs-v5.tex)
+**[Read the illustrated paper (v5, PDF)](googol-of-glyphs-v5.pdf)** · [Open the observatory](https://cybersytener8.github.io/A-Googol-of-Glyphs/) · [LaTeX source](googol-of-glyphs-v5.tex) · [Latest grid research](research/zoom/)
 
 Imagine punching holes in a paper cutout and handing it to someone who can turn it over. Could they tell which cutout you gave them, even if there were a googol of them?
 
@@ -29,6 +29,20 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 ![A map of average ink coverage, a group of 100 cutouts and a single enlarged figure](figure1.png)
 
 *Three views of the same construction from the earlier edition. The map stretches a difference of about 0.0304 percentage points over the colour scale.*
+
+## Research notes · Keeping the zoom levels
+
+Can we rearrange the square so that neighbours differ in only a few holes **and** every aligned decimal zoom square still contains a consecutive interval of ranks? The rank determines the zoom interval. Its encoded word determines the holes. The observatory still shows the original artwork.
+
+| Square and encoding | Worst step | Evidence |
+| --- | --- | --- |
+| One googol, ordinary binary ranks | Exactly **327** in the best layout | [Matching lower bound and construction](research/zoom/hierarchy.pdf) |
+| Any depth, reflected Gray encoding | **At most 8** | [Direct proof](research/zoom/eight/gray-eight-direct.pdf) |
+| Depths 1–5, reflected Gray encoding | **At most 6** | [Finite proof](research/zoom/six/gray-six.pdf) and [certificates](research/zoom/six/) |
+
+At depth 50 the refined Gray layout keeps more than 90% of steps within six changes. Every other step costs eight. Whether **all** steps can stay within six at that depth remains open here. The two-change result below allows ranks to move freely across zoom squares.
+
+[Research guide, earlier versions and reproducibility instructions](research/zoom/)
 
 ## Research notes · The ten-googol grid
 

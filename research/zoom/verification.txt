@@ -1,0 +1,7 @@
+depth, bits, split, cut, minimum cross distance: 3 20 88 7 14
+depth, bits, split, cut, minimum cross distance: 4 27 64 11 21
+depth, bits, split, cut, minimum cross distance: 50 333 96 4 327
+Cut sum 218, binary defects per 32 tiles >= 226
+Verified 35 exceptional tiles, 24 patterns, 6300 internal edges, maximum 327
+binary 6419740 3.213083083083083 [(1, 500000), (2, 535000), (3, 246856), (4, 230744), (5, 180608), (6, 118052), (7, 70470), (8, 47490), (9, 29761), (10, 17448), (11, 9955), (12, 5843), (13, 3063), (14, 1514), (15, 714), (16, 293), (17, 142), (18, 37), (19, 9), (20, 1)]
+gray 3282728 1.643007007007007 [(1, 1532382), (3, 346884), (5, 75152), (7, 32421), (9, 8392), (11, 2319), (13, 406), (15, 38), (17, 6)]

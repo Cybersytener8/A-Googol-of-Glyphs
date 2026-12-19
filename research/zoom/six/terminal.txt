@@ -1,0 +1,4 @@
+40 0
+76 1
+100 7
+common translations by 64 checked

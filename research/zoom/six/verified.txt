@@ -1,0 +1,18 @@
+depth 3
+terminal short 0 mixed 1620 double-old 81
+side 10 certified sibling interfaces 18000
+side 100 certified sibling interfaces 180
+edges covered 1998000
+depth 4
+terminal short 143 mixed 178200 double-old 9801
+side 10 certified sibling interfaces 1800000
+side 100 certified sibling interfaces 18000
+side 1000 certified sibling interfaces 180
+edges covered 199980000
+depth 5
+terminal short 12164 mixed 17982000 double-old 998001
+side 10 certified sibling interfaces 180000000
+side 100 certified sibling interfaces 1800000
+side 1000 certified sibling interfaces 18000
+side 10000 certified sibling interfaces 180
+edges covered 19999800000

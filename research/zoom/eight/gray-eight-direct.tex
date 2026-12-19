@@ -1,0 +1,250 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={Eight bits at every decimal scale},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Working draft\enspace $\cdot$\enspace Gray hierarchy\enspace $\cdot$\enspace 19 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{22}{27}\selectfont Eight bits at every decimal scale\par}
+{\Large\sffamily\color{deep}A direct proof for hierarchical Gray labels\par}
+{\sffamily A Googol of Glyphs\enspace $\cdot$\enspace Working draft for Mykyta Yakunin\par}
+
+On the $10^d\times10^d$ grid, use every rank in $[0,100^d)$ exactly once. Each aligned square of side $10^j$ must receive consecutive ranks, for every $0\le j\le d$. Equivalently, each parent assigns its 100 consecutive equal subintervals to its $10\times10$ children in any order. Different parents may choose different orders.
+
+Encode rank $r$ by the binary reflected Gray word $G(r)=r\oplus\lfloor r/2\rfloor$. A step between cells sharing a side costs the Hamming distance between their words. Write $D_G(d)$ for the smallest possible maximum cost subject to the interval condition.
+
+\medskip
+\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{5pt}
+\centering\large\color{deep}\textbf{Proposed theorem.} For every positive integer $d$,
+\[
+                 2\ \le\ D_G(d)\ \le\ 8.
+\]
+\small Both directions of lookup take $O(d)$ word operations with a fixed window.\par\vspace{5pt}}}
+
+\head{Why this matters at one googol}
+At $d=50$ each word has 333 sites. At most eight of them change on any step, even across the largest tile boundaries. Every zoom square still corresponds to a single interval of ranks. Consecutive ranks can be far apart in the plane.
+
+If the set of output words must be exactly $[0,N)$ for $N=100^d$, use $G(r)\oplus\lfloor N/2\rfloor$. The highest bit at which $r$ differs from $N$ is unchanged by the two shifted terms there and above. Thus the transform maps $[0,N)$ into itself, and is bijective by triangular inversion. The fixed XOR mask preserves Hamming distances. Intervals refer throughout to the ranks \emph{before} encoding.
+
+\head{How the construction works}
+Each square distributes its ranks among 100 children. A congruence across each boundary protects low bits. Some pairs of child intervals can still give a ten-bit step. We prove that each interval has at most five such partners, then place the intervals so that none of these pairs touch. The proof uses no computer enumeration.
+
+\head{Why the answer is at least two}
+If every edge in a $10\times10$ tile changes one bit, each unit square flips the same bit on opposite edges. Indeed each bit flips an even number of times and two consecutive equal flips would repeat a label. Propagating across squares shows that a bit can change along at most one axis. Its number of ones in the tile must be divisible by ten.
+
+But the tile has ranks $100p,\ldots,100p+99$. Gray bit 2, with bit 0 least significant, repeats $0,1,1,0$ in groups of four ranks. Among 25 consecutive groups there are 12 or 13 one-groups. Neither 48 nor 52 is divisible by ten. This proves the lower bound.
+
+
+
+\pageTitle{01\quad REDUCTION}{How to rule out a ten-bit step}
+Write $[a,a+h)$ for the integers from $a$ through $a+h-1$. In a square of $W=100h$ ranks the 100 slots are consecutive rank intervals of length $h$, indexed from zero. A step first separates at the unique level where its endpoints are in different children of one square. We give their interface the period
+\[
+ p=P(h)=\max\{1,2^{\lfloor\log_2(67h/100)\rfloor}\}.
+\]
+Descendants retain that period along the interface. It depends only on the grid line, since first separation depends only on the perpendicular coordinate.
+
+\head{Two requirements}
+First, the final ranks across each interface must agree modulo its period. Second, two slots are \emph{forbidden partners} if they contain any pair of ranks congruent modulo $p$ at Gray distance greater than eight. We must never put forbidden partners in side-adjacent positions in the same parent. Together these local conditions imply the theorem by first separation.
+
+\head{The arithmetic behind the rule}
+Write $z=u\oplus v$ for distinct nonnegative integers. If $z$ has $k$ runs of ones, then
+\[
+ |u-v|\ \ge\ 1+\sum_{i=1}^{k-1}2^{2i-1}=\frac{2\cdot4^{k-1}+1}{3}.
+\]
+Indeed, the highest unequal bit $m$ contributes $2^m$ to the difference in the direction of the larger number. Even if every lower unequal bit contributes against it, the difference is at least one plus the sum of the weights of all zero bits below $m$ in $z$. There must be $k-1$ separating zeros. From the bottom, their positions are at least $1,3,\ldots,2k-3$. Equality occurs for $u=2^{2k-2}$ and $v=\sum_{i=0}^{k-2}4^i$.
+
+
+For $h\ge100$ write the ranks as $pu+t,pv+t$ with $0\le t<p$. Their XOR is $pz$. Since $p$ is even, each run creates two changes after the Gray transform, one at each end. Thus the distance is the population count of $z\oplus 2z$. With $s=h/p$,
+\[
+ |u-v|<100s<20000/67<299.
+\]
+Six runs need a difference of at least 683. Five need at least 171. Hence every witness for a forbidden pair costs exactly ten and must have $|u-v|\in[171,298]$. For $h=1$ the original ranks differ by at most 99 and a run at bit zero contributes only one change. There are no forbidden partners in this case.
+
+\head{Safe distances between slots}
+Let $G=\min(100,\lfloor171/s\rfloor)$. Slot indices differing by less than $G$ are always compatible, since their rank difference is less than $Gh\le171p$. In particular $G\ge57$ and a slot can have forbidden partners on only one side. The next page shows that even there, the number of such partners is small.
+
+\pageTitle{02\quad DYADIC INTERVALS}{Five forbidden partners, and no more}
+\textbf{Lemma.} Every slot has at most $\Delta=5$ forbidden partners. The bound is attained.
+
+It suffices to count later partners, since all partners are on one side. If needed, reflect the parent interval by $r\mapsto 2^b-1-r$ with $2^b$ beyond its end. This preserves XOR, congruence and slot lengths. We allow an arbitrary parent start. Take $h\ge100$.
+
+\head{A single map contains all witnesses}
+For $u<v$ giving ten changes, $z=u\oplus v$ has five runs of ones. If any separating zero were at position 8 or higher, the difference would be at least $1+2+8+32+256=299$. Thus the four separating zeros lie at $1,3,5,7$, the only possible positions with a one on each side. All bits above position 7 through the leading one must also be ones. In particular, the low byte of $z$ is $85$.
+
+Consequently $v-u$ agrees with $(u\oplus85)-u$ modulo 256. The latter difference has absolute value at most 85. As $171\le v-u\le298$, the only possible adjustment is to add 256. Since the two ranks have the same remainder modulo $p$, a source rank $r$ can witness a conflict to its right only with
+\[
+             T(r)=(r\oplus(85p))+256p.
+\]
+This is a necessary condition. We may overcount by using every image under $T$.
+
+\head{Two pieces suffice}
+Let $B$ be the least power of two at least $h$. Then $h\le B<2h$ and $B\le4p$ because $h<3p$. Both $B$ and $B/2$ divide $256p$. The map $T$ takes each aligned dyadic block of either length onto an aligned block of the same length. XOR fixes the new high bits on the block and permutes its low bits, and the translation preserves alignment.
+
+The source slot of length $h$ meets at most two aligned $B$-blocks. If it meets two, its shorter piece has length at most $h/2$ and touches the cut, so it fits in an aligned half-block. The other piece fits in a full block. Their images therefore lie in intervals of lengths $B/2<h$ and $B<2h$. These meet at most two and three slots of length $h$, respectively. A source lying in one block needs only the second count. This proves the bound. \hfill$\square$
+
+\head{Sharpness}
+For $h=10^{10}$, $p=2^{32}$ and parent start $900h$, slot 19 has all five partners $92,\ldots,96$. The appendix gives explicit witnesses. This sharpness concerns the lemma alone.
+\pageTitle{03\quad ALIGNMENT}{Keeping equal remainders across a side}
+At a subdivision of squares with $W=100h$ ranks, call a side \emph{new} if its squares are siblings and \emph{old} otherwise. New sides have period $P(W)$, old ones at least $P(100W)>33W$. Each square meets at most two old sides and those meet at a corner. The root uses row order, with sibling index differences at most ten.
+
+Aligned windows are subintervals of equal length whose starts agree modulo the corresponding period across every incident side. The maximum pair length, or overlap, for rank starts $a,b$ and period $P$ is
+\[
+ W-\min_{j\in\mathbb Z}|a-b-jP|.
+\]
+For old sides of positive overlap the relative shift is unique. New overlaps are at least $0.665W$.
+
+\head{Common copies}
+Within aligned windows of length $L$ each participant's slot boundaries have one phase modulo $h$. The largest cyclic gap between the phases has length at least $h/k$ for $k$ participants, using $h$ for one distinct phase. Its copies, spaced by $h$, each fit in one slot per participant. At least $\lfloor L/h\rfloor-1$ complete copies fit. Distinct copies use distinct slots in each square. Each previously used slot blocks at most one copy.
+
+\head{Corner order}
+Use grid line indices starting at zero. A junction is urgent when one line is old and the transverse index ends in 1 or 9. First process urgent junctions on old vertical lines, then on old horizontal lines. Within each round a square participates at most once. A second-round junction has at most two participating squares touched in the first round, since only one of its two columns abuts a vertical parent boundary. A common window of length $4h$ gives at least three copies, enough to choose one.
+
+Then process remaining junctions in four rounds by coordinate parities. Windows of length $14h$ give at least 13 copies against at most $4\cdot3=12$ earlier corner slots. Assign the chosen copies to the corner positions. They inherit common windows of length at least $h/4$.
+
+\head{Side order}
+Use the largest gap in the full pair overlap for the eight noncorner positions on each internal side. Each chosen pair inherits an overlap of at least $h/2$. Pages 6--7 show how to select and order the copies. At $h=1$ every chosen gap has positive integer length, giving the desired final congruences. New cell interfaces have period one.
+
+\pageTitle{04\quad INDUCTION}{Why the windows survive}
+For children of $h\ge100$ ranks, verify the preceding window requirements and the old-side properties used below. The first subdivision has only new internal sides.
+
+\head{An inherited junction}
+The corner children inherit the required windows since $h/4\ge0.14h$. On a common line their starts span $h$ minus the largest cyclic gap, since that gap is the intersection of the aligned full slots. Call an old side short if its overlap is below one third of the current square length.
+
+Two inherited sides incident to the same corner child cannot both have overlap below $h/3$. Otherwise two neighbouring starts would each lie more than $2h/3$ from its start, on the same side since the span is less than $h$. Between that start and the nearer neighbour there is at most one further start. Some internal gap would exceed $h/3$. But the span exceeds $2h/3$, so the omitted largest cyclic gap is less than $h/3$, a contradiction. Noncorner pairs have at least $h/2$ overlap. Thus short sides form a matching and all old overlaps are at least $h/4$.
+
+\head{Junctions on one inherited line}
+Two consecutive pairs of children lie across this line with common inherited period $P$. The transverse period $p=P(h)$ divides $P$. Let $A,B$ be the pair overlaps. To obtain window length $L$ we can advance both starts in each pair by any integer from zero to $A-L$ or $B-L$, respectively. Their difference therefore covers all residues modulo $p$ if
+\[
+ A,B\ge L,\qquad A+B-2L\ge p-1.
+\]
+Matching one transverse residue matches the other too, by divisibility.
+
+
+If one pair is a corner pair, the transverse index ends in 1 or 9, so the junction is urgent. We have $A+B\ge0.75h$ and $L=0.04h$. This leaves $0.67h\ge p$. Otherwise $A+B\ge h$, so even $L=0.14h$ leaves $0.72h\ge p$. The formulas for $L$ here use the child scale.
+
+\head{All other junctions}
+Inside a parent, both periods equal $p$. Even after fixing nearest translations in one direction, the two overlaps are at least $0.665h$ each, so the same test applies. Exterior junctions have at most one pair. This completes the induction for alignment, conditional only on the slot allocations below.
+
+\pageTitle{05\quad ALLOCATION}{Protecting the boundary positions}
+Index the complete pair copies on a side by $0,\ldots,M-1$ in order. Their slot numbers in each square increase by one. If the absolute shift is $b$, then $M=100-k$ where $k$ is a nearest integer to $b/h$. Indeed the longer of the two phase gaps pairs slots with this index offset. At a tie either choice works. In particular new sides have $M\ge66$.
+
+For the eight positions we need compatibility along both sides of the boundary, including with the already assigned corner at each end. Each end disallows at most $2\Delta$ copies by page 3. Copies in the same half of the index range are mutually compatible since their indices differ by at most 49. For a set of at least $2\Delta+2$ free copies in one half we can choose distinct compatible endpoints, then any six others.
+
+\head{Old sides first}
+Short old sides form a matching. Each has at least 24 copies, with at most eight blocked by corners. Other old sides have at least 32 copies, with at most $2(4+8)=24$ blocked since only one other old side can meet either square. For $M\le56$ all positions including the corners are compatible along each square. Indeed all the slots used meet the same overlap by uniqueness of the old shift. An overlap of length $100h-b$ flush with one end meets at most $M+1$ slots. For $M\ge57$ at least 33 free copies remain, with at least 17 in one half. This covers both cases.
+
+\head{New sides}
+At final allocation at most $2(4+3\cdot8)=56$ copies are blocked by other positions. Count a side's own reservations as available to it. The following thresholds preserve the earlier layout. The same degree bound now covers both rows.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Case & $\Delta$ & Min. $G$ & Small $M$ & Medium $M$ & Large $M$\\
+\midrule
+$s\le2.60$ & 5 & 65 & $66$--$75$ & $76$--$82$ & $\ge83$\\
+$s>2.60$ & 5 & 57 & $66$--$73$ & $74$--$78$ & $\ge79$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Large sides have at least 27 or 23 free copies respectively, hence enough in one half. On other sides we first reserve central copies, whose indices are within $G-1$ of every index. These are compatible with every other copy on their side. Their count is $\min(M,2G-M)$.
+\pageTitle{06\quad COMPLETION}{Reserving central copies}
+Make one reservation pass over all new sides before final allocation. At the two incident squares together there are at most three old sides, since the squares are siblings and cannot both touch opposite outer sides of a ten-wide parent. Thus eight corners and at most 24 old positions block at most 32 candidates. At most three other new sides per square can have reservations. More precisely, if $b\le3$ old sides are present the total blocked is at most $8+8b+2(6-b)\le38$, or 35 if each reservation is single.
+
+Put $t=P(W)/W$. For $h\ge100$, $P(W)/P(h)\le128$, so $s\le1.28/t$. If any side is small in the second row of the table, $M\le73$ implies $50t\ge26.5$ by nearest rounding, so $t\ge0.53$ and $G\ge70$. At $h=1$ all slots are compatible.
+
+\head{Small sides}
+Reserve both endpoints centrally. There are at least 55 central copies in the first row and at least 66 in the second. At most $38+1+10=49$ are unavailable even when choosing the second endpoint. At final allocation choose six more from a single half, since at least $M-56-2\ge11$ remain for $M\ge69$. If $M\le68$, then $t\ge0.63$, giving $G\ge M$ and any six suffice.
+
+\head{Medium sides}
+Reserve one central copy. In the first row there are at least 48. In the second row there are at least 36. If any small side occurs at that scale in the second row, $G\ge70$ raises this last count to at least 62. Otherwise only single reservations occur. In every case a copy is free.
+
+After setting the reservation aside, each end admits at least $M-56-1-2\Delta\ge7$ free copies. If the ends can use opposite halves, choose them there, add five other free copies from those halves and put the reserved copy between the two groups. Otherwise both sets of admissible ends lie in one half, with at least seven choices there. Use seven copies from that half including distinct admissible ends and insert the reserved copy internally.
+
+\head{Exterior}
+For an exterior side choose from unused slots of that square alone. At most 28 have been used, so one half contains at least 36. Choose compatible ends and six intervening slots there. This finishes the boundary.
+
+\pageTitle{07\quad RESULT}{Finishing the square and finding a cell}
+\head{Repairing the interior}
+Assign the remaining slots bijectively to the 64 interior positions. If an interior position is incident to a forbidden edge, swap it with another interior position. Exclude itself and its neighbours (at most five positions), slots forbidden by its neighbours (at most $4\Delta$), and positions next to a partner forbidden by its present slot (at most $4\Delta$). Since $5+8\Delta=45<64$, an allowed swap exists. It removes every incident conflict at both positions without creating a new one. A single pass suffices. This proves both local requirements on page 2, hence the uniform upper bound. \hfill$\square$
+
+\head{Local computation}
+Use deterministic choices as in \texttt{layout.py}. At junctions align first across the larger period, with the nearest feasible relative shift for the second pair. Two urgent rounds and four parity rounds handle corners. Short old sides take one round and other old sides two by orientation. New sides use four rounds by orientation and line parity for reservations, then four for allocation. No two events in one round share a square.
+
+Measure dependence in the maximum coordinate norm. The six corner rounds extend it by at most six squares. Old sides connect squares across lines indexed by multiples of ten. In either coordinate their connected components use at most two consecutive positions, so all three old-side rounds together add at most one. The initial overlap tests use only the two incident starts. Of the eight new-side rounds, four move horizontally and four vertically. They add at most four per coordinate. Exterior filling and interior repair are local.
+
+Thus the dependency radius is at most $6+1+4=11$. Keep a window of radius 13 centred on the current square, clipped to the board. The next such window needs parents at distance at most $\lceil13/10\rceil=2$, so its inputs fit since $2+11=13$. Child lines at multiples of ten inherit their periods. Others use $P(h)$.
+
+To descend, read the next pair of coordinate digits or find the slot containing the requested rank in the local permutation. Discard the previous window after each step. Invert the fixed XOR mask and undo Gray encoding by successive XOR right shifts of lengths $1,2,4,\ldots$. This costs $O(d)$ operations and $O(1)$ words of $O(d)$ bits each, counting arithmetic including division on such words as unit cost.
+
+\head{Scope}
+The bound of eight is an upper bound on the optimum. The construction places no constraint on the spatial distance between consecutive ranks. Both optimality and the effect of adding that constraint remain open here.
+
+\pageTitle{A\quad VERIFICATION}{Witnesses and implementation checks}
+For the example on page 3, write the ranks as $pu+t$ and $pv+t$. For each row below, the source has rank in $[919h,920h)$ and the target in $[(900+j)h,(901+j)h)$. Each $u\oplus v$ has five runs. Thus every row gives a ten-bit change between two allowed ranks of the stated slots, even though a valid layout keeps those slots apart.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Partner $j$ & $u$ & $v$ & Remainder $t$ & Gray distance\\
+\midrule
+92 & 2141 & 2312 & 0 & 10\\
+93 & 2140 & 2313 & 0 & 10\\
+94 & 2142 & 2315 & 0 & 10\\
+95 & 2139 & 2318 & 3,064,953,856 & 10\\
+96 & 2139 & 2318 & 4,265,807,872 & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+\head{Checks on the implementation}
+The scripts require Python 3.10 or later with assertions enabled. The analytical proof on pages 1--8 is independent of these tests.
+
+\texttt{direct.py} checks the five partners against all 99 alternatives by quotient intervals. It also checks the image formula on 686,592 quotient pairs and the arithmetic of the boundary reservations.
+
+\texttt{junctions.py} uses 53 shuffled local inputs. It checks 95,400 inherited pairs, 85,860 mixed junctions and 4,293 junctions of four inherited sides. The shuffles stress the local allocation rules. They need not be valid global layouts.
+
+\texttt{check.py} tests every edge for the three small grids shown below. At depths 6 and 50 it checks the first three subdivisions, then samples full-depth queries. \texttt{replay.py} compares 35 addresses with window radii 13 and 22 and checks the inverse map.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Depth & Edges & Mean distance & Maximum\\
+\midrule
+1 & 180 & 2.255556 & 4\\
+2 & 19,800 & 2.231162 & 7\\
+3 & 1,998,000 & 2.201020 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+At depth 50 the full grid has $10^{100}$ cells. The finite checks are regression tests and do not enumerate it.
+\vfill
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the argument and program. Independent review and a priority check are pending. All rights reserved.\par}
+\end{document}

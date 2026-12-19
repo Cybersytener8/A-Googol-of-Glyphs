@@ -1,0 +1,9 @@
+all edges 1 [(1, 90), (2, 22), (4, 68)] mean 2.2555555555555555
+all edges 2 [(1, 7305), (2, 6089), (3, 2939), (4, 1987), (5, 1006), (6, 419), (7, 55)] mean 2.231161616161616
+all edges 3 [(1, 743922), (2, 671136), (3, 212614), (4, 239831), (5, 76895), (6, 47192), (7, 4630), (8, 1780)] mean 2.2010195195195195
+verified levels 3 at d 6
+verified levels 3 at d 50
+d=6 earlier distance 10 revised ranks 557003120602 557003272154 distance 4
+d 6 sample costs [1, 2, 4, 2, 2, 2]
+d 13 sample costs [1, 2, 2, 2, 2, 2]
+d 50 sample costs [4, 2, 2, 2, 2, 4]
