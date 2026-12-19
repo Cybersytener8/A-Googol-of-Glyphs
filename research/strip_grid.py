@@ -1,8 +1,8 @@
-"""Note 06: reversible exact-prefix layout by two simultaneous reversals.
+"""Notes 06 and 07: reversible exact-prefix layouts for every decimal exponent.
 
 Example: python3 research/strip_grid.py 14 step 0 16382
 The first argument is k. Width = 10**k, height = 10**(k+1).
-Small cases use direct_grid.py. Python 3.10+, standard library only.
+Exponents 1, 3 and 4 use direct_grid.py. Python 3.10+, standard library only.
 """
 import argparse
 
@@ -80,13 +80,22 @@ class StripGrid:
     The dimensions before optional transposition are 2*A*X and B*Y.
     A and B are powers of two. Adjacent strips have opposite time directions.
     """
-    def __init__(self, X, Y, A, B, transpose=False):
+    def __init__(self, X, Y, A, B, transpose=False, stop_bits=None):
         if min(X, Y, A, B) < 1 or A & (A-1) or B & (B-1):
             raise ValueError("positive dimensions and power-of-two A,B required")
         self.X, self.Y, self.A, self.B = X, Y, A, B
         self.R = X*Y
         self.paths = Reversal(self.R), Reversal(self.R-Y)
-        self.rounds = max(p.rounds for p in self.paths)
+        self.stops = tuple(p.rounds for p in self.paths)
+        if stop_bits is not None:
+            # At the finish seam, the unchanged high indices must be
+            # equal or adjacent. Both low orientations must agree.
+            if (stop_bits < 1 or Y > 1 << stop_bits
+                    or any(not path.v < stop_bits <= path.b for path in self.paths)
+                    or ((self.R ^ (self.R-Y)) >> stop_bits) & 1):
+                raise ValueError("invalid early stop")
+            self.stops = tuple(p.first+2*(stop_bits-p.v)-1 for p in self.paths)
+        self.rounds = max(self.stops)
         if self.rounds >= A:
             raise ValueError(f"{A} positions cannot fit {self.rounds} transitions")
         self.transpose = transpose
@@ -96,7 +105,7 @@ class StripGrid:
     def decimal(cls, k):
         if k < 1:
             raise ValueError("k must be positive")
-        return cls(5**(k+1), 5**k, 1 << k, 1 << k, True)
+        return cls(5**(k+1), 5**k, 1 << k, 1 << k, True, 12 if k == 5 else None)
 
     def encode(self, x, y):
         if not (0 <= x < self.width and 0 <= y < self.height):
@@ -109,7 +118,7 @@ class StripGrid:
         row, offset = divmod(y, self.B)
         if row & 1:
             offset = self.B-1-offset
-        code = self.paths[side].encode(pair*self.Y+row, time) ^ (self.R >> 1)
+        code = self.paths[side].encode(pair*self.Y+row, min(time, self.stops[side])) ^ (self.R >> 1)
         return ((2*code+side)*self.A+gray(time))*self.B + gray(offset)
 
     def decode(self, label):
@@ -119,7 +128,7 @@ class StripGrid:
         rest, time_word = divmod(rest, self.A)
         code, side = divmod(rest, 2)
         time, offset = ungray(time_word), ungray(within)
-        index = self.paths[side].decode(code ^ (self.R >> 1), time)
+        index = self.paths[side].decode(code ^ (self.R >> 1), min(time, self.stops[side]))
         pair, row = divmod(index, self.Y)
         if row & 1:
             offset = self.B-1-offset
@@ -146,7 +155,7 @@ def small_grid(k):
         m, n, W, B, shift = 625, 100000, 512, 32, 352
         counts = [7]*15 + [8]
     else:
-        raise ValueError("available exponents are 1, 3, 4 and every k >= 6")
+        raise ValueError("chain certificates are available for 1, 3 and 4")
     spikes = sorted(p*B + 4*r+3 for p, count in enumerate(counts)
                     for r in range(count))
     C, R = divmod(m*n, W)
@@ -191,13 +200,58 @@ def small_grid(k):
     return Transposed() if k == 3 else SmallGrid()
 
 
+class RotatingGrid:
+    """The 100 x 1000 grid. Words in the last block have a separate rule."""
+    width, height = 100, 1000
+    mask = (97 >> 1)*32 + (21 >> 1)
+
+    @staticmethod
+    def tail(s, t):
+        # Test membership in each aligned prefix using the current index.
+        for j in range(3):
+            if s < (4 << j) and gray(t) & (1 << j):
+                s ^= (2 << j)-1  # flips exactly Gray bit j
+        return s
+
+    def encode(self, x, y):
+        if not (0 <= x < self.width and 0 <= y < self.height):
+            raise ValueError("outside rectangle")
+        q, z = divmod(x, 4)
+        p, t = divmod(y, 8)
+        a, s = divmod(25*p+q, 32)
+        low = (s-t) % 32 if a < 97 else self.tail(s, t)
+        h = (32*gray(a) + gray(low)) ^ self.mask
+        return (8*h + gray(t))*4 + gray(z if q%2 == 0 else 3-z)
+
+    def decode(self, label):
+        if not 0 <= label < self.width*self.height:
+            raise ValueError("rank outside prefix")
+        rest, w = divmod(label, 4)
+        high, time = divmod(rest, 8)
+        top, low = divmod(high ^ self.mask, 32)
+        a, s, t = ungray(top), ungray(low), ungray(time)
+        if a < 97:
+            s = (s+t) % 32
+        else:
+            for j in (2, 1, 0):
+                if s < (4 << j) and time & (1 << j):
+                    s ^= (2 << j)-1
+        p, q = divmod(32*a+s, 25)
+        z = ungray(w)
+        return 4*q+(z if q%2 == 0 else 3-z), 8*p+t
+
+
 def decimal_grid(k):
-    return small_grid(k) if k < 6 else StripGrid.decimal(k)
+    if k < 1:
+        raise ValueError("k must be positive")
+    if k == 2:
+        return RotatingGrid()
+    return small_grid(k) if k < 5 else StripGrid.decimal(k)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('k', type=int, help='decimal exponent, k = 1, 3, 4 or >= 6')
+    parser.add_argument('k', type=int, help='positive decimal exponent')
     commands = parser.add_subparsers(dest='cmd', required=True)
     for cmd in ('step', 'encode'):
         sub = commands.add_parser(cmd)
@@ -211,7 +265,9 @@ if __name__ == "__main__":
         if args.cmd == 'info':
             print('width, height:', grid.width, grid.height)
             if isinstance(grid, StripGrid):
-                print('available rounds:', grid.A-1, 'used:', [p.rounds for p in grid.paths])
+                print('available rounds:', grid.A-1, 'used:', list(grid.stops))
+            elif isinstance(grid, RotatingGrid):
+                print('rotation: 97 full blocks of 32 and a tail of 21')
             else:
                 print('chain certificate:', grid.W, 'chains')
         elif args.cmd == 'encode':

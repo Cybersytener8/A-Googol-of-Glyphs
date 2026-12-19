@@ -34,17 +34,39 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 
 Can we arrange **10¹⁰¹ glyphs** in a rectangle of 10⁵⁰ columns and 10⁵¹ rows so that a move to any side neighbour changes at most two hole sites? Each integer from 0 through 10¹⁰¹ − 1 must occur exactly once, encoded at 336 sites.
 
-**[Two changes on decimal grids](research/strip-grid.pdf)** gives a proposed proof that the optimal worst step is **exactly two** on every 10ᵏ × 10ᵏ⁺¹ grid for **k ≥ 6**, including the ten-googol case at k = 50. Two adjacent strips run their Gray lists in opposite time directions. At their shared boundary the lists agree and only the strip bit changes. Three separate constructions cover k = 1, 3 and 4. The cases **k = 2 and 5 remain undecided here**.
+**[Two bits suffice for every decimal grid](research/decimal-grids.pdf)** gives a working proof for **every positive integer k**. On the 10ᵏ × 10ᵏ⁺¹ rectangle, the smallest possible worst step changes **exactly two sites**. The result includes ten googols at k = 50. The new layouts rearrange the ranks. The observatory keeps the original artwork’s ordering.
 
-The [proof source](research/strip-grid.tex), [query program](research/strip_grid.py) and [checks](research/check_strips.py) accompany Note 06. Run these commands from the repository root with Python 3.10 or later. The small cases also use [direct_grid.py](research/direct_grid.py).
+The [eight-page paper](research/decimal-grids.pdf) brings the cases together. Seven cyclic shifts handle k = 2. For k = 5 the two lists can stop after 12 low bits agree, leaving room for one high bit to change at the join. These were the two cases left open in [Note 06](research/strip-grid.pdf). Independent review and a detailed comparison with prior mesh results are pending.
+
+| Grid | Edges changing one site | Edges changing two sites |
+| --- | ---: | ---: |
+| 100 × 1,000 | 101,348 | 97,552 |
+| 100,000 × 1,000,000 | 165,857,873,199 | 34,141,026,801 |
+
+These counts describe the particular layouts in Note 07. The theorem optimizes the maximum edge cost. [LaTeX source](research/decimal-grids.tex)
+
+### Try a step and reproduce the checks
+
+Use [strip_grid.py](research/strip_grid.py) with Python 3.10 or later. For k = 1, 3 and 4 keep [direct_grid.py](research/direct_grid.py) in the same directory. Run the following from the repository root.
 
 ```bash
-python3 research/strip_grid.py 14 step 0 16382
+python3 research/strip_grid.py 2 step 16 992
+python3 research/strip_grid.py 5 info
 python3 research/strip_grid.py 50 info
+python3 research/check_decimal.py
 python3 research/check_strips.py
 ```
 
-The first query shows a two-site step to row 16381 and a one-site step to row 16383. The checks cover every edge of 243 small strip grids and sample larger layouts. The proof awaits independent review. The research layouts permute the ranks separately from the original artwork shown in the observatory.
+At (16, 992) the rank is 99,648. Moving left changes sites 9 and 10. Moving down changes sites 2 and 5. The [new checks](research/check_decimal.py) visit every cell at k = 2 and count the edges at k = 5 by periodicity. The [earlier checks](research/check_strips.py) verify the reversals, small chain constructions and sample queries through k = 250.
+
+For a second count at k = 5, [audit_five.cpp](research/audit_five.cpp) visits all 3,125,000,000 blocks of 32 cells using the individual bit updates. It needs a C++20 compiler and about 200 MiB of memory.
+
+```bash
+g++ -O3 -std=c++20 research/audit_five.cpp -o audit_five
+./audit_five
+```
+
+The [Note 06 source](research/strip-grid.tex) includes the earlier full-reversal construction and a bound on how rarely two sites change at k = 50.
 
 ### The earlier test for general rectangles
 
