@@ -1,0 +1,246 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={Why additive Gray layouts skip seven},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Working draft\enspace $\cdot$\enspace Gray hierarchy\enspace $\cdot$\enspace 20 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont Why additive Gray layouts skip seven\par}
+{\Large\sffamily\color{deep}Exact worst steps through eight decimal levels\par}
+{\sffamily A Googol of Glyphs\enspace $\cdot$\enspace Working draft for Mykyta Yakunin\par}
+
+A square catalogue can be addressed by adding a row number and a column number. This makes lookup easy. How many bits must change in the worst step to a neighbouring cell if the entire catalogue can be renumbered from any starting point?
+
+\head{The problem}
+Write $[m]=\{0,\ldots,m-1\}$. For an integer $d\ge1$ set $n=10^d$. A layout is a bijection $r:[n]^2\to[n^2]$. At every scale $j=0,\ldots,d$, a square of side $10^j$ with lower coordinates multiples of $10^j$ must receive consecutive ranks. Assume
+\[
+ r(x,y)=A(x)+B(y).
+\]
+The contributions can be taken to be integers with both minima zero by subtracting their respective minima. Their sum is unchanged since the minimum rank is zero.
+
+Use reflected Gray words $G(s)=s\mathbin{\mathrm{xor}}\lfloor s/2\rfloor$ with leading zeros as needed. Add the same integer $t\ge0$ to every rank before encoding, without wraparound. For horizontal and vertical unit edges $uv$, define
+\[
+ C_{\rm add}(d)=\min_{r}\ \max_{t\ge0,\,uv}\ d_H\big(G(t+r(u)),G(t+r(v))\big).
+\]
+Here $d_H$ counts differing bits. One layout must work at every offset.
+
+\medskip
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{5pt}
+\textbf{Theorem (computer-assisted).} The exact minima through depth eight are
+\begin{center}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Depth $d$ &1&2&3&4&5&6&7&8\\
+\midrule
+$C_{\rm add}(d)$ &3&4&4&5&6&6&\textbf{6}&\textbf{8}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For every $d\ge8$ the minimum is at least eight. Consequently no positive depth has additive optimum seven.\par\vspace{4pt}}}
+
+\head{What this says about the artwork}
+On a $10^7\times10^7$ grid, six changes suffice across all $199\,999\,980\,000\,000$ edges. This upper bound also holds when the additivity requirement is dropped or the offset is fixed at zero. A common XOR mask applied after encoding leaves distances unchanged.
+
+The lower bounds require both additivity and a guarantee for every offset. For example, a general $10\times10$ layout attains two uniformly, whereas additive layouts need three. The general six-bit question at depth 50 remains open in this project.
+
+\pageTitle{01\quad DISTANCE}{A gap determines the worst step}
+Consider an edge with ranks $a$ and $a+g$, where $g>0$. The offset can change how far a carry propagates. A signed binary expansion lets us maximise over all offsets exactly.
+
+\head{The gap formula}
+Write $g=P-N$ with disjoint positive and negative bit masks whose union has no consecutive set bits. To obtain them, read the current integer from the low end. For an even value record zero. For an odd value record $+1$ if it is $1$ modulo four and $-1$ otherwise. Subtract that digit and divide by two. Stop at zero. After a nonzero digit the next value is even. The procedure terminates, including at one.
+
+If $w$ is the number of nonzero digits, the formula from \href{\repo/blob/main/research/zoom/shift/gray-shift.pdf}{\emph{One layout for every starting rank}} is
+\[
+ F(g):=\max_{t\ge0}d_H\big(G(a+t),G(a+g+t)\big)=2w-(g\bmod 2).
+\]
+\textbf{Upper bound.} Adding $2^i$ increments the quotient above the low $i$ bits by one. The binary XOR of the old and new values is a run of ones starting at bit $i$. Gray encoding is linear under XOR and turns this run into a bit at its upper end and, if $i>0$, a bit at $i-1$. The same cost holds for subtraction when the result is nonnegative. Add the positive terms first and then subtract the negative ones. The triangle inequality gives the bound.
+
+\textbf{Attainment.} Choose a power of two $M>\max(a,P,N)$ and put $t=M+N-a$. The translated ranks are $M+N$ and $M+P$. Their XOR has precisely the isolated nonzero positions of the signed expansion. After the Gray transform each contributes two bits except for position zero, which contributes one. There is no cancellation. \hfill$\square$
+
+Different edges can attain their maxima at different offsets. The maximum over all pairs $(t,uv)$ still equals the largest of the edgewise maxima. In an additive layout a horizontal gap depends on $x$ alone, and a vertical gap on $y$ alone. Thus only $2(n-1)$ axis steps need checking.
+
+\head{A step one can check by hand}
+In the depth-seven certificate, $(49,0)$ and $(50,0)$ have ranks $100\,000\,429$ and $100\,005\,101$. The gap is
+\[
+ 4672=2^{12}+2^9+2^6 .
+\]
+The Gray words already differ at six sites at offset zero. Their XOR is $7520$. The formula proves that no offset makes this step worse.
+
+\head{Passing between depths}
+Restrict to any aligned smaller square and subtract its minimum rank. This preserves additivity, the hierarchy and all internal gaps. By the formula, the uniform bound is unchanged on those edges. Hence $C_{\rm add}$ is nondecreasing. An upper bound passes to smaller depths and a lower bound passes to larger ones.
+
+\pageTitle{02\quad STRUCTURE}{Why two trees describe every additive layout}
+At first sight each square could choose its own permutation of 100 children. Additivity forces a shared set of digits at each scale. The order of those digits can still vary from one coordinate block to the next.
+
+\head{The same sets occur in every block}
+Let $I,J$ be aligned coordinate intervals of length $10^j$. Normalise the $A$-values on $I$ by subtracting their minimum, and do the same for $B$ on $J$. Encode these sets by polynomials
+\[
+ P_I(z)=\sum_{x\in I}z^{A(x)-\min_I A},\qquad
+ Q_J(z)=\sum_{y\in J}z^{B(y)-\min_J B}.
+\]
+Because each rank in the square occurs once, with no gaps,
+\[
+ P_I(z)Q_J(z)=1+z+\cdots+z^{100^j-1}.
+\]
+Fix $J$ and cancel $Q_J$ in the integer polynomial ring. All $P_I$ at this scale are equal. Fixing $I$ gives the same conclusion for the other axis. Each axis separately has distinct values by injectivity of the rank map.
+
+\head{Reading a base-100 digit}
+At height $j\ge1$ the 100 child squares partition the parent interval into consecutive pieces of length $h=100^{j-1}$. Their starts, relative to the parent minimum, are exactly $0,h,\ldots,99h$. Pair each first-axis child with the second-axis child containing the minimum of $B$ on the parent block. It follows that the first-axis child minima differ from the parent axis minimum by multiples of $h$. Interchanging axes gives the other ten multiples.
+
+Divide these differences by $h$ to get two sets $X_j,Y_j$ of ten distinct digits each, both containing zero. The 100 ordinary sums
+\[
+ \{u+v:u\in X_j,\ v\in Y_j\}
+\]
+cover $[100]$ once each. Every normalised child contribution lies in $[h]$, since the other axis can contribute zero. Taking integer quotients by $h$ of the normalised parent contributions therefore recovers the digit sets. By cancellation above, they depend only on height.
+
+\head{Converse}
+For each axis choose a rooted tree of height $d$ with ten children at each internal node. At height $j$ put the ten digits of that axis in any order on its children. Follow the decimal coordinate from its most significant digit to its least significant one, using each digit as a child index. The labels on that path give the axis contribution in base 100.
+
+Adding the two contributions never produces a carry. Each rank digit selects exactly one pair of children. Recursion gives a bijection, and fixing the first $d-j$ spatial digits of both coordinates fixes a rank prefix with all $100^j$ suffixes available. This proves the converse and completes the description of the class. \hfill$\square$
+
+\pageTitle{03\quad UPPER BOUNDS}{Five explicit pairs of trees}
+The full constructions are in the \href{\repo/tree/main/research/zoom/additive}{companion directory}. Each file stores a pair of trees with repeated subtrees shared. The files are the witnesses. Verification requires no optimisation routine or search history.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+File & Rules & Axis steps & Largest $F$\\
+\midrule
+\texttt{d1.txt}&2&18&3\\
+\texttt{d3.txt}&46&1\,998&4\\
+\texttt{d4.txt}&101&19\,998&5\\
+\texttt{d7.txt}&446&19\,999\,998&6\\
+\texttt{d8.txt}&1\,218&199\,999\,998&8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\head{The smallest witness}
+Read the following rows in spatial order. The rank of $(x,y)$ is entry $x$ of the first row plus entry $y$ of the second, with indexing from zero.
+\[
+\begin{array}{c|rrrrrrrrrr}
+ A &0&1&2&3&4&11&10&12&13&14\\
+ B &0&5&20&25&40&45&60&65&80&85
+\end{array}
+\]
+The sums cover $[100]$. The first row uses gaps $1,2,7$ and the second uses $5,15$. The maximum is three since $7=8-1$, $5=4+1$ and $15=16-1$.
+
+\head{Checking a larger file by induction}
+The header lists depth, first root, second root and rule count. Rules are numbered from zero. Each lists ten pairs $(u_i,c_i)$ in spatial order. Index $-1$ denotes the singleton path $(0)$. Every other child refers to an earlier rule. A height-$j$ rule concatenates the child paths after adding $u_i100^{j-1}$ to child $i$.
+
+Record the sequence of digit sets, first value, last value and a histogram of absolute gaps for each rule. Check that all children share the same sequence of sets and append the new digit set. Add the child histograms and one occurrence for each of the nine joins. With $L_i,R_i$ the unshifted first and last child values, the join gap is
+\[
+ \left|(u_{i+1}-u_i)100^{j-1}+L_{i+1}-R_i\right|.
+\]
+Check the paired root sequences by the 100-sums test on page 3. Applying $F$ to the two root histograms gives the table. The program \texttt{verify.py} implements this induction.
+
+As a cross-check, \texttt{expand.cpp} streams both paths in full. At depth seven the frequencies for $F=1,\ldots,6$ are
+\[
+ (5\,135\,989,\ 1\,330\,233,\ 4\,565\,564,\ 3\,462\,809,\ 2\,757\,494,\ 2\,747\,909).
+\]
+Multiply by $10^7$ for grid counts. These count edgewise maxima over offsets. They need not describe the histogram at any one offset.
+
+\pageTitle{04\quad LOWER BOUNDS}{Ruling out all orders of the children}
+Fix a proposed cost cap $c$ and depth $d$. The program \texttt{exclude.cpp} eliminates all possible digit schedules using necessary conditions. At both stages it may keep unrealizable candidates. Only an empty list proves impossibility.
+
+\head{Which digits can occur?}
+Start both sets at $\{0\}$. Reject repeated sums and sums outside $[100]$. Let $s$ be the least missing sum. No new digit below $s$ can be added because its sum with zero is already covered. A representation of $s$ needs a new digit, so it must be $s+0$ or $0+s$. Branch on both choices subject to ten digits per side. This gives 14 ordered pairs, indexed from zero in lexicographic order of the sorted first set. The first set determines its partner by polynomial cancellation.
+
+Build schedules from low to high, choosing one pair per height. At the first height only, require $X_1<Y_1$ lexicographically. Transposing the whole square justifies this symmetry reduction.
+
+\head{Which joins are possible?}
+Start both axes with $R_0=\{g:0<g<100^d,\ F(g)\le c\}$. Enumerate signed expansions by skipping a bit or choosing either sign and skipping the next bit. Charge one for position zero and two for any higher position. A leading power $p$ has lower terms of absolute sum at most $p/3$ by non-adjacency. Thus $p<2\cdot100^d$ suffices.
+
+Write $D_j$ for the digit set of the chosen axis at height $j$. Remove the low digit by forming
+\[
+ R_j=\big\{k\in\mathbb Z_{>0}:100k+\delta\in R_{j-1}
+                   \text{ for some }\delta\in D_j-D_j\big\}.
+\]
+Orient a gap from lower to higher rank. Whenever the remaining prefixes differ they stay in that order, so their difference is positive. The removed digits give exactly a difference of the indicated form. Therefore any join between two child slots $a,b$ of a height-$j$ node (slots of size $100^{j-1}$) requires $|b-a|\in R_{j-1}$.
+
+The graph on $D_j$ with those allowed differences must have a Hamiltonian path, since the ten children occur in some linear order. Drop a schedule if either axis fails. The table gives the number of surviving prefixes after each height, before the endpoint test.
+
+\begin{center}
+\small
+\begin{tabular}{rr|rrrrrrrr}
+\toprule
+$c$&$d$&1&2&3&4&5&6&7&8\\
+\midrule
+2&1&0\\
+3&2&1&0\\
+4&4&7&80&18&4\\
+5&5&7&84&33&9&0\\
+6&8&7&98&1\,133&4\,763&9\,940&996&82&0\\
+7&8&7&98&1\,225&7\,221&22\,140&3\,673&500&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pageTitle{05\quad ENDPOINTS}{The last seven schedules fail}
+A child must connect to its predecessor and successor using the two ends of a single traversal. Testing the joins independently loses that constraint. Remembering one more digit at each end suffices here.
+
+\head{A necessary endpoint relation}
+For each axis, let $E_j$ contain the pairs of first and last top digits allowed by the following test for a height-$j$ traversal. At height one use the endpoint pairs of all Hamiltonian paths in the preceding graph. At height $j\ge2$ each child must use a pair in $E_{j-1}$. When leaving child $a$ at digit $u$ and entering child $b$ at digit $v$, require
+\[
+ \big|100(b-a)+v-u\big|\in R_{j-2}.
+\]
+Indeed removing the lowest $j-2$ digits of that join leaves exactly these two leading digits on each side. They have different top digits. By induction every real traversal survives.
+
+For each starting child $f$, maintain states $(S,a,u)$ with visited children $S$, last child $a$ and exit digit $u$. Initialise $(\{f\},f,u)$ for every possible child exit. Append an unvisited $b$ whenever its pair $(v,w)\in E_{j-1}$ passes the join test, producing $(S\cup\{b\},b,w)$. For complete states insert $(f,a)$ into $E_j$. An empty relation rules out the schedule.
+
+\begin{center}
+\begin{tabular}{rlrr}
+\toprule
+Cap & Pair indices, low to high & First empty $X$ & First empty $Y$\\
+\midrule
+4 & $3,1,10,7$ &4&---\\
+4 & $3,4,10,0$ &---&4\\
+4 & $5,9,3,13$ &4&---\\
+4 & $5,12,3,6$ &---&4\\
+\midrule
+7 & $1,4,8,12,8,8,4,13$ &6&---\\
+7 & $2,4,8,11,8,8,7,13$ &8&6\\
+7 & $2,5,8,8,6,5,13,3$ &6&8\\
+\bottomrule
+\end{tabular}
+\end{center}
+A dash means that the axis survived this necessary test. Every row fails on at least one axis. The excluded caps give lower bounds $3,4,5,6,8$ at depths $1,2,4,5,8$, respectively. Monotonicity and the five witnesses on page 4 give all entries on page 1. \hfill$\square$
+
+\head{Reproduction and scope}
+The \href{\repo/tree/main/research/zoom/additive}{source directory} contains the inputs, programs, expected output and a two-way address reader. Only the lower bounds use exhaustive exclusion. The upper bound at depth seven can be checked with Python alone. The additive optimum beyond depth eight is undetermined here.
+
+\medskip
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the argument and programs. Independent review and priority assessment are pending. All rights reserved.\par}
+\end{document}

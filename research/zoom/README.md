@@ -1,6 +1,6 @@
 # How many holes must change when you move one cell?
 
-**Working notes · 19 December 2026 · Mykyta Yakunin**
+**Working notes · 20 December 2026 · Mykyta Yakunin**
 
 Start with a square of side 10ᵈ. Put the integers from 0 to 100ᵈ − 1 in its cells, once each. Every aligned decimal square of side 10ʲ must get an unbroken interval of ranks. For instance, every 10 × 10 tile gets exactly 100 consecutive ranks. A step goes up, down, left or right. Its cost counts the hole sites that change.
 
@@ -10,8 +10,9 @@ The hierarchy applies to ranks **before** encoding. For Gray words use the refle
 
 1. [The binary optimum](hierarchy.pdf) · [TeX](hierarchy.tex). At depth 50, ordinary binary ranks force a step of at least 327 changes. A matching construction attains 327. Without the interval requirement, two changes suffice on this same square. The unrestricted construction builds on [Note 07](../decimal-grids.pdf).
 2. [Eight bits at every decimal scale](eight/gray-eight-direct.pdf) · [TeX](eight/gray-eight-direct.tex) · [Русское введение](eight/gray-eight-ru.md). A Gray layout works at every depth. The proof is analytic and the code supports both address lookup and inversion.
-3. [Six-bit steps through depth five](six/gray-six.pdf) · [TeX](six/gray-six.tex) · [Data and verification](six/). The finite layouts have maxima 4, 6, 6, 6 and 6. At depth five the certificate covers 19,999,800,000 edges of a 100,000 × 100,000 grid. Optimality of these maxima remains unknown.
+3. [Six-bit steps through depth five](six/gray-six.pdf) · [TeX](six/gray-six.tex) · [Data and verification](six/). The finite layouts have maxima 4, 6, 6, 6 and 6. At depth five the certificate covers 19,999,800,000 edges of a 100,000 × 100,000 grid. Later layouts improve the bounds at depths one through four.
 4. [Six-bit steps on a trillion cells](depth6/gray-depth-six.pdf) · [TeX](depth6/gray-depth-six.tex) · [Reproduction and queries](depth6/). At depth six a computer-assisted certificate extends the same upper bound to a 1,000,000 × 1,000,000 square. The proof covers all 1,999,998,000,000 side-neighbour pairs.
+5. [Why additive Gray layouts skip seven](additive/gray-additive.pdf) · [TeX](additive/gray-additive.tex) · [Certificates, checks and queries](additive/). At depth seven a 26,915-byte file specifies a layout of 100 trillion cells. Six changes suffice for every starting rank. If the rank must be a sum of separate row and column contributions and one layout must work for all offsets, the exact minima are **3, 4, 4, 5, 6, 6, 6, 8** at depths 1–8. At every greater depth the same restrictions force at least eight.
 
 ## What if the starting rank changes?
 
@@ -48,6 +49,6 @@ These snapshots preserve the development history. Use the direct proof and the f
 
 ## Коротко по-русски
 
-Если при увеличении любой десятичный квадрат должен сохранять сплошной диапазон номеров, то на квадрате из гугола клеток при обычной двоичной записи лучший возможный худший шаг меняет 327 битов. В коде Грея на любой глубине более 96,55% шагов меняют до шести битов включительно. Остальные меняют восемь. Для глубин от 1 до 6 есть отдельные раскладки с максимумом до шести битов, включая квадрат из триллиона клеток. Для всех 50 уровней вопрос о шести битах на каждом шаге остаётся открытым. [Отдельная конструкция](shift/) сохраняет предел восемь при любом общем неотрицательном сдвиге нумерации.
+Если при увеличении любой десятичный квадрат должен сохранять сплошной диапазон номеров, то на квадрате из гугола клеток при обычной двоичной записи лучший возможный худший шаг меняет 327 битов. В коде Грея на любой глубине более 96,55% шагов меняют до шести битов включительно. Остальные меняют восемь. На глубинах от 1 до 7 [хватает шести битов](additive/) при любом общем неотрицательном сдвиге нумерации. На глубине 8 при том же требовании для номеров вида A(x) + B(y) точный минимум равен восьми. Для всех 50 уровней вопрос о шести битах на каждом шаге остаётся открытым. [Отдельная конструкция](shift/) сохраняет предел восемь при любом общем неотрицательном сдвиге нумерации.
 
 These working notes supplement the [original artwork](../../README.md). Independent review and a priority assessment are pending. All rights reserved.
