@@ -34,7 +34,21 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 
 Can we arrange **10¹⁰¹ glyphs** in a rectangle of 10⁵⁰ columns and 10⁵¹ rows so that a move to any side neighbour changes at most two hole sites? Each integer from 0 through 10¹⁰¹ − 1 must occur exactly once, encoded at 336 sites.
 
-**[One change or two?](research/rectangle-family.pdf)** starts with a 3 × 3 example. For any rectangle with at least two cells, a single change per edge is possible exactly when at least one side is a power of two. The note gives a sufficient test for two changes on a wider family. For rectangles of size 10ᵏ × 10ᵏ⁺¹ the test covers a set of exponents of natural density log₂(5/3), about 73.70%. It leaves the other exponents undecided. The [proof source](research/rectangle-family.tex) includes the comparison with prior work.
+**[Two changes on decimal grids](research/strip-grid.pdf)** gives a proposed proof that the optimal worst step is **exactly two** on every 10ᵏ × 10ᵏ⁺¹ grid for **k ≥ 6**, including the ten-googol case at k = 50. Two adjacent strips run their Gray lists in opposite time directions. At their shared boundary the lists agree and only the strip bit changes. Three separate constructions cover k = 1, 3 and 4. The cases **k = 2 and 5 remain undecided here**.
+
+The [proof source](research/strip-grid.tex), [query program](research/strip_grid.py) and [checks](research/check_strips.py) accompany Note 06. Run these commands from the repository root with Python 3.10 or later. The small cases also use [direct_grid.py](research/direct_grid.py).
+
+```bash
+python3 research/strip_grid.py 14 step 0 16382
+python3 research/strip_grid.py 50 info
+python3 research/check_strips.py
+```
+
+The first query shows a two-site step to row 16381 and a one-site step to row 16383. The checks cover every edge of 243 small strip grids and sample larger layouts. The proof awaits independent review. The research layouts permute the ranks separately from the original artwork shown in the observatory.
+
+### The earlier test for general rectangles
+
+**[One change or two?](research/rectangle-family.pdf)** starts with a 3 × 3 example. For any rectangle with at least two cells, a single change per edge is possible exactly when at least one side is a power of two. The note gives a sufficient test for two changes on a wider family. For rectangles of size 10ᵏ × 10ᵏ⁺¹ that earlier test covers a set of exponents of natural density log₂(5/3), about 73.70%. The [proof source](research/rectangle-family.tex) includes the comparison with prior work.
 
 Try the [family algorithm](research/rectangle_family.py) alongside [direct_grid.py](research/direct_grid.py) using Python 3.10 or later. The first two queries are inverses. The [test suite](research/check_family.py) also reproduces the count of 7,360 passing exponents from 13 through 10,000.
 

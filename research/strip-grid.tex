@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={Two changes on decimal grids},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Research note\enspace $\cdot$\enspace 06\enspace $\cdot$\enspace 19 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+\newcommand{\prevnote}{\href{https://github.com/Cybersytener8/A-Googol-of-Glyphs/blob/4ad8f7bf3847d944a3f235422da5df5ce441816b/research/rectangle-family.pdf}{Note 05}}
+\newcommand{\older}{\href{https://github.com/Cybersytener8/A-Googol-of-Glyphs/blob/912cee089ab4e8277f8fcf95034969c95f5a2186/research/two-changes.pdf}{Note 03}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\pdfbookmark[1]{Two changes on decimal grids}{start}
+{\sffamily\bfseries\fontsize{26}{30}\selectfont Two changes on decimal grids\par}
+{\Large\sffamily\color{deep}An exact-prefix layout by simultaneous reversals\par}
+{\sffamily Mykyta Yakunin's \emph{A Googol of Glyphs} project\enspace $\cdot$\enspace Working note 06\par}
+
+A glyph of rank $a$ opens site $j$ exactly when bit $j$ of $a$ is one, counting from zero. How many holes must change when we move one cell in a rectangle of glyphs? We may rearrange the glyphs, but we must use precisely the ranks from zero through the number of cells minus one. A single bad edge counts.
+
+\medskip
+\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{5pt}
+\centering\large\color{deep}\textbf{Theorem.} On the $10^k\times 10^{k+1}$ grid, the smallest possible\\
+maximum number of changed sites on a side step is \textbf{two} for
+\[
+ k=1,3,4\qquad\text{and every integer }k\ge 6.
+\]
+\small The two remaining positive exponents, 2 and 5, are undecided here.\par\vspace{5pt}}}
+
+\head{What changed}
+The sufficient test in \prevnote{} covers a set of exponents of natural density $\log_2(5/3)\simeq 73.70\%$. A different layout now works for every exponent from six onward. For example, at $k=14$ the two candidate widths exceed their respective lower powers of two by about $42\%$ and $78\%$. Both fail the previous spacing test. Here the longer axis provides 16,383 steps for a procedure requiring only 135.
+
+\head{A step you can check}
+At $k=14$ the cells $(0,16382)$ and $(0,16381)$ differ at sites 15 and 30. The step in the other direction, to $(0,16383)$, changes only site 14. These coordinates use the shorter side first. Run \texttt{python3 research/strip\_grid.py 14 step 0 16382} to reproduce both steps.
+
+\head{Why two is optimal}
+Write $[s]=\{0,\ldots,s-1\}$. For a bijection from $[m]\times[n]$ onto $[N]$, $N=mn>1$, use $b=\lceil\log_2 N\rceil$ bits. An edge costs the Hamming distance of its labels.
+
+Suppose every edge costs one. In any unit square each bit flips an even number of times. Two consecutive flips of the same bit would repeat a label. Thus opposite edges flip the same bit. Propagating along rows and columns, a horizontal step depends only on its column, and a vertical step only on its row. The two sets of flipped bits are disjoint, since steps on different axes can meet in a square.
+
+As in \prevnote{}, each bit occurs because $[N]$ contains zero and every individual bit value $2^j$ for $0\le j<b$. The bits of the axis that lacks the highest bit attain all possible patterns, since $[2^{b-1}]\subset [N]$. These patterns depend only on that coordinate and distinguish all its levels by injectivity. Its length must be a power of two. Neither decimal side qualifies.
+
+\smallskip
+{\small\sffamily\color{note}Pages 2--4 prove the strip construction. Page 5 gives three finite certificates. Page 6 describes the checks, scope and prior work. Independent review is pending.\par}
+
+\pageTitle{01\quad THE LAYOUT}{Make two reversals meet at a seam}
+Let $X,Y$ be positive integers, $A,B$ powers of two (possibly one), and $R=XY$. Use internal dimensions $m=2AX$, $n=BY$. Write $G(i)=i\oplus\fl{i/2}$ for reflected Gray code, where $\oplus$ denotes exclusive OR. Consecutive inputs change one bit, since the trailing run of ones and the next zero change together. On a power-of-two interval the last and first words also differ in one bit if its length exceeds one.
+
+\textbf{Reversal lemma} (proved on pp.~3--4). For $0\le D\le R$, there are lists $F_{D,t}(i)$, $i\in[R]$, starting at $G(i)$ and ending at $G(D-1-i)$ for $i<D$. Entries $i\ge D$ stay at $G(i)$. Each list permutes the original words. Each entry changes by at most one bit per round. Consecutive entries on the \emph{same} side of the cut at $D$ differ in at most two bits. After $T(D)$ rounds the list stays fixed. We impose no distance bound across the cut itself.
+
+\head{Strip theorem}
+Set $D_0=R$, $D_1=R-Y$ and $T=\max_c T(D_c)$. Suppose $A>T$. Write
+\[
+ x=(2p+c)A+u,\qquad y=qB+z,
+ \qquad p\in[X],\ c\in[2],\ u\in[A],\ q\in[Y],\ z\in[B].
+\]
+Use $i=pY+q$, $t=A-1-u$ if $c=0$ and $t=u$ otherwise. Use $w=z$ for even $q$ and $w=B-1-z$ for odd $q$. Our label is
+\[
+ h=F_{D_c,t}(i)\oplus\fl{R/2},\qquad
+ \boxed{\quad L(x,y)=\big((2h+c)A+G(t)\big)B+G(w).\quad}
+\]
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \a/\side/\pair/\l/\r in {0/0/p/{A-1}/0,3.55/1/p/0/{A-1},7.1/0/{p+1}/{A-1}/0,10.65/1/{p+1}/0/{A-1}}{
+\ifnum\side=0 \fill[pale] (\a,0) rectangle ++(3.5,1.22);\else\fill[soft!27] (\a,0) rectangle ++(3.5,1.22);\fi
+\node[deep,font=\small] at (\a+1.75,.92) {$(\pair,\side)$};
+\node[font=\small] at (\a+.55,.34){$\l$};
+\node[font=\small] at (\a+2.95,.34){$\r$};
+\ifnum\side=0 \draw[<-,thick,tealblue] (\a+1.1,.34)--++(1.3,0);\else\draw[->,thick,tealblue] (\a+1.1,.34)--++(1.3,0);\fi}
+\foreach \a/\s in {3.525/start,7.075/finish,10.625/start}{
+\draw[rust,thick] (\a,-.12)--(\a,1.28);
+\node[rust,font=\small\sffamily] at (\a,-.35){\s};}
+\end{tikzpicture}
+\end{center}
+\figtext{1}{Arrows indicate increasing time. Both sides of each seam show the same time. At a finish seam the two reversed lists compensate for a shift of $Y$ entries.}
+
+\head{Every rank occurs once}
+For fixed $c,t,w$, the index $i$ runs through $[R]$ exactly once. The map $a\mapsto G(a)\oplus\fl{R/2}$ preserves $[R]$. At the highest bit where $a$ and $R$ differ, the two shifted terms cancel, as they do above that bit. Thus $a<R$ implies the image is below $R$, and Gray coding is invertible. The high field fills $[R]$ and the three low fields fill all $2AB$ bit patterns. This gives exactly $[mn]$.
+
+\pageTitle{02\quad LOCAL STEPS}{Where the two bits are spent}
+\head{Along a strip and across its ends}
+Inside a strip an $x$ step changes one bit of $G(t)$ and at most one of $h$. At a start seam the adjacent strips share $p$ and $t=0$, so both use $G(i)$ before masking. At a finish seam the left strip has $c=1$, $p<X-1$, hence $i<R-Y$. The right has $c=0$ and index $i+Y$. Both use the same terminal word because
+\[
+ (R-Y)-1-i=R-1-(i+Y).
+\]
+Only $c$ changes at either seam. There is no finish seam beyond the final pair.
+
+\head{Across rows}
+Within a block of $B$ rows, a $y$ step changes one bit of $G(w)$. Across blocks, reflection keeps $w$ fixed and $i$ increases by one. Each cut $D_c$ is a multiple of $Y$, so both indices in the same pair $p$ are on the same side of the cut. The lemma gives cost at most two. This proves the strip theorem conditional on the lemma.
+
+\head{Reversing a prefix}
+For $D=0,1$ take $T(D)=0$. Otherwise put $b=\lceil\log_2 D\rceil$ and $v=\nu_2(D)$, the exponent of two in $D$. For each $i<D$ put $j=D-1-i$. Write $a_r$ for bit $r$ of $a$, starting with bit zero. When $v>0$, first toggle bit $v-1$ of every active word. This permutes each aligned block of $2^v$ Gray words and preserves internal distances on the active prefix. If $v=b$, the $b$ bits of $j$ complement those of $i$, so this single toggle finishes the reversal.
+
+For $v<b$, define complete states $L_r$ for $v+1\le r\le b$. Keep bits at positions $r$ and above from $G(i)$. The lower $r$ bits, read as an integer, are
+\[
+ G(j\bmod 2^r)\ \oplus\ D_r\,2^{r-1}.
+\]
+First set bit $v$ to $j_v\oplus D_{v+1}$. This gives $L_{v+1}$ because $j_v=i_v$ and the lower $v$ binary bits of $j$ complement those of $i$. For $v=0$ there are no lower bits. For each $r=v+1,\ldots,b-1$ perform the following two rounds.
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item Set bit $r$ to $j_r\oplus D_{r+1}$, producing an intermediate state $M_r$.
+\item Set bit $r-1$ to $j_{r-1}\oplus j_r$, producing $L_{r+1}$.
+\end{enumerate}
+Each update touches only one bit. Since $D_b=0$ in this case, $L_b=G(j)$. Including the initial toggle when needed, the count for $D\ge 2$ is
+\[
+ T(D)=\begin{cases}1&v=b,\\
+ {\bf1}_{v>0}+2(b-v)-1&v<b.\end{cases}
+ \qquad T(D)\le 2b-1 .
+\]
+
+\pageTitle{03\quad THE REVERSAL LEMMA}{Why no rank disappears}
+\head{Complete states}
+Split $[D]$ into aligned blocks of length $2^r$ and possibly one shorter final block. In $L_r$ the high field is $G(\fl{i/2^r})$. Within a full block the residues of $j$ run through all $r$-bit integers, so the low field runs through every word.
+
+In the final block of length $d=D\bmod 2^r$, write $s=i\bmod 2^r$. Then $j=d-1-s$ and $i_r=D_r$. Thus the low field is exactly the original Gray list for that block in reverse order. These observations prove that $L_r$ permutes the original prefix. For consecutive $i$, the high field changes by at most one bit and the low field by one, including a cyclic wrap of the residues.
+
+\head{Intermediate states}
+Relative to $L_{r+1}$, state $M_r$ toggles bit $r-1$ exactly when $j_r\ne D_r$. In a full block of length $2^{r+1}$ the control bit $j_r$ can be recovered from bit $r$ by removing $D_{r+1}$. Toggling the lower bit under this condition is an involution. In a shorter final block, $j$ ranges from the block length minus one down to zero. If $D_r=0$, nothing changes. If $D_r=1$, precisely the complete half $0\le j<2^r$ is affected. Toggling bit $r-1$ permutes that half.
+
+Now split $M_r$ into the high field $G(\fl{i/2^{r+1}})$, bit $j_r\oplus D_{r+1}$, and the low $r$ bits of $L_r$. The low field changes by one bit. For $i\to i+1$, the high field changes only if $2^{r+1}\mid i+1$, and the middle bit only if $2^r\mid j$ as $j$ decreases. Both would imply $2^r\mid D=i+1+j$, impossible for $r>v$. Hence even at an intermediate state the cost is at most two. This completes the proof.
+
+\begin{center}
+\begin{tabular}{@{}l*{6}{c}@{}}
+\toprule
+$D=6$ & $i=0$ & 1 & 2 & 3 & 4 & 5\\
+\midrule
+Start & 000 & 001 & 011 & 010 & 110 & 111\\
+Toggle bit 0 & 001 & 000 & 010 & 011 & 111 & 110\\
+$L_2$ & 011 & 010 & 000 & 001 & 111 & 110\\
+$\color{rust}M_2$ & 111 & 110 & 000 & 001 & 011 & 010\\
+$L_3$ & 111 & 110 & 010 & 011 & 001 & 000\\
+\bottomrule
+\end{tabular}
+\end{center}
+\figtext{2}{Read downward for a single entry and across for adjacent entries. In the highlighted stage, the step from 110 to 000 costs two. Each vertical step costs at most one.}
+
+\pageTitle{04\quad DECIMAL GRIDS}{Which sizes fit?}
+\head{All exponents from six onward}
+Choose $X=5^{k+1}$, $Y=5^k$, $A=B=2^k$. Transposing the internal rectangle gives the advertised $10^k$ columns and $10^{k+1}$ rows. Here $R=5^{2k+1}$ is odd, so for $b=\lceil\log_2 R\rceil$ the longer reversal takes exactly $2b-1$ rounds. The shorter one takes at most as many. At $k=6$ we have $b=31$ and $A=64\ge 2b$. Each increment of $k$ multiplies $R$ by $25<32$, adding at most five to $b$ while doubling $A$. Thus $A\ge 2b$ persists by induction.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Exponent $k$ & 1 & 2 & 3 & 4 & 5 & 6 & 14 & 50\\
+\midrule
+Rounds required & 13 & 23 & 33 & 41 & 51 & 61 & 135 & 469\\
+Rounds available & 1 & 3 & 7 & 15 & 31 & 63 & 16,383 & $2^{50}-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\head{Three smaller cases by chains}
+Use the row construction of \older{}, pp.~2--3. Its local step proof needs only a periodic binary sequence $\delta$ with ones spaced at least four apart. In each row $j$, chain $i\in[W]$ takes $1+\delta_{i+j}$ cells in increasing chain order. Give the cells consecutive positions within that chain starting from zero across rows. In a two-cell interval put the smaller position on the left if $\delta_j>\delta_i$ or $\delta_{j-1}>\delta_{i-1}$, and on the right otherwise. Then adjacent $(i,a),(i',a')$ obey $|i-i'|\le1$ and $|i-i'|+|a-a'|\le2$.
+
+\begin{center}
+\begin{tabular}{@{}rrrrrrrl@{}}
+\toprule
+$k$ & Width $u$ & Height $n$ & $W$ & Block $B$ & $C$ & $R'$ & Long blocks\\
+\midrule
+1 & 5 & 100 & 4 & 4 & 125 & 0 & none\\
+3 & 625 & 1,000 & 512 & 8 & 1,220 & 360 & 1 through 45\\
+4 & 625 & 100,000 & 512 & 32 & 122,070 & 160 & 11 through 15\\
+\bottomrule
+\end{tabular}
+\end{center}
+Divide a period of $W$ into zero-based blocks of $B$ entries. Use offsets $3,7,\ldots,4a_p-1$ for $a_p$ ones in block $p$. For $k=1$ put $a_0=1$. For $k=3$ put one in blocks $0,3,\ldots,42$ and two elsewhere. For $k=4$ put seven in each block except block 15, which gets eight. Each period has $u-W$ ones. Write $un=CW+R'$.
+
+The length of chain $i$ is $n+\sum_{j=0}^{n-1}\delta_{i+j}$. For $k=3$, the window omits the preceding three blocks from two periods. For $k=4$, it adds five blocks from the current block to 195 periods. Only the final offset varies, so the count is constant within each starting block. This yields the listed long blocks of length $C+1$, all others having length $C$.
+
+\pageTitle{05\quad VERIFICATION}{From a proof to a query}
+\head{Finishing the small cases}
+Let $s$ be the first long chain index, or zero if none. The chain name
+$P(i)=G((i-s)\bmod W)\oplus\fl{R'/2}$ maps the contiguous long run exactly onto $[R']$ by the prefix argument on page 2. Consecutive names differ in one bit, including at the wrap. Assign position $a$ the rank
+\[
+ W\big(G(a)\oplus\fl{C/2}\big)+P(i).
+\]
+The high field fills $[C]$ on every chain, and position $C$ maps to $C$ on the long chains. This gives exactly $[un]$. The row inequalities on page 5 bound each step by two via the Gray path. Finally expand each column into $2,16,16$ columns respectively, appending a Gray field for the offset in alternating forward and reverse order. Neighbouring expanded columns at a boundary share the offset word. Transpose for $k=3$. This completes the theorem.
+
+\head{Direct queries for the strip construction}
+Extract $h,c,G(t),G(w)$ by splitting the low fields. Remove the mask from $h$ to get a word $f$. If $G^{-1}(f)\ge D_c$, take $i=G^{-1}(f)$. Otherwise undo any initial-only toggle or terminal reversal directly. In state $L_r$ or $M_{r-1}$ the high bits of $G^{-1}(f)$ recover the block. Remove the orientation mask on the low $r$ bits and undo the controlled toggle if pending. Inverse Gray decoding gives $j\bmod 2^r$, hence $i\bmod 2^r=(D_c-1-j)\bmod 2^r$. The coordinates follow by division and reflection. No table of ranks is needed.
+
+\head{Ten googols}
+For $k=50$ the ranks use 336 sites. Only $T$ internal steps per strip per row can cost two along $x$. Along $y$ only block boundaries can cost two. Thus the fraction of two-site edges is at most
+\[
+ \frac{mnT/A+m(Y-1)}{2mn-m-n}<2.09\times10^{-13}.
+\]
+This bound applies to this particular layout. The optimum proved here concerns the worst step.
+
+\head{Checks and limits}
+Run \texttt{python3 research/check\_strips.py} from the repository root. It compares direct queries with individual bit updates for $D=0,\ldots,256$, checks every edge of 243 strip grids (711,279 edges) and the $10\times100$ grid, and verifies every chain name and row type in the three certificates. Larger grids are sampled, including the seams and every active time at selected exponents through 250.
+
+{\small \prevnote{}, p.~8, discusses Chan (1991) on full cubes and \href{https://doi.org/10.1080/00207160008804962}{Fang, Hsiao and Tang (2000)} on incomplete hypercubes. The precise comparison with the latter mesh theorem remains unresolved. No claim of priority is made.\par}
+\vfill
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the construction, proof and tests. Author approval and independent review are pending. All rights reserved.\par}
+\end{document}
