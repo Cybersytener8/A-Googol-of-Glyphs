@@ -1,0 +1,175 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={Seven additive levels can force eight changes},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Working draft\enspace $\cdot$\enspace Gray hierarchy\enspace $\cdot$\enspace 20 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{22}{26}\selectfont Seven additive levels can force\\ eight Gray changes\par}
+{\sffamily\color{tealblue}A scale-dependent obstruction in decimal zoom layouts\par}
+\medskip
+
+Take a square with a trillion rows and a trillion columns. Group its cells into blocks of side 100,000. Give each block a number by adding a column value to a row value. How smooth can the resulting pattern be if we may rearrange the cells inside every block?
+
+\head{The rules}
+Write $[s]=\{0,\ldots,s-1\}$. A layout is a bijection from $[10^d]^2$ to $[100^d]$. Every aligned decimal subsquare of side $10^j$ gets an interval of ranks. Here aligned means both lower coordinates are multiples of $10^j$. By partitioning the grid at that scale the intervals must start at multiples of $100^j$.
+
+For $B=100^k$, put $X=\lfloor x/10^k\rfloor$, $Y=\lfloor y/10^k\rfloor$. Require
+\[
+             \lfloor r(x,y)/B\rfloor=A(X)+C(Y).
+\]
+The $k$ levels inside each block have only the interval constraint. Encode rank $r$ by $G(t+r)$, where $G(u)=u\mathbin{\mathrm{xor}}\lfloor u/2\rfloor$. The same integer $t\ge0$ applies everywhere, without wraparound. Let $C_k(d)$ be the minimum over layouts of the maximum Hamming distance over side neighbours and offsets.
+
+\head{Theorem \enspace (computer-assisted)}
+For $k\ge5$, suppose that for some integer $m\ge0$,
+\[
+ b=100^k/2^m \in [B_0(1-\epsilon), B_0(1+\epsilon)],
+ \qquad B_0=10^{10},\qquad\epsilon=10^{-16}.
+\]
+Then $\mathbf{C_k(k+7)=8}$. In every admissible layout there is one offset at which at least $10^{k+7}/16$ edges cost eight or more.
+
+In particular $C_5(12)=8$, with at least 62,500,000,000 such edges at one offset. The earlier values $C_k(k+7)=6$ for $k=0,1,2$ therefore do not persist for all $k$. The unrestricted depth-twelve problem and the fixed-offset problem remain separate.
+
+Infinitely many $k$ qualify. The number $\alpha=\log_2 100$ is irrational by prime factorisation. Two of $0,\alpha,\ldots,H\alpha$ have fractional parts in the same one of $H$ equal bins. Their positive index difference $j$ satisfies $|j\alpha-m|<1/H$ for some $m$. Irrationality forces infinitely many distinct $j$ as $H$ grows. Take $k=5+j$ and use continuity of $2^x$ at zero.
+
+\vfill
+{\small\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the argument and software. Independent review and priority assessment are pending. All rights reserved.\par}
+
+\pageTitle{01\quad LOWER BOUND}{Which block gaps could cost at most seven?}
+\head{Worst cost of a single gap}
+For a positive rank difference $g$ form a signed binary expansion. At an odd step choose the low digit $+1$ for residue 1 modulo 4 and $-1$ for residue 3. At an even step choose zero. Subtract that digit and halve. Nonzero digits are isolated. Denote their count by $w(g)$. Write $g=U-V$ with $U,V$ the positive and negative masks.
+
+For any fixed lower rank $a$, the maximum over offsets is
+\[
+ F(g)=\max_{t\ge0}d_H(G(t+a),G(t+a+g))=2w(g)-(g\bmod 2).
+\]
+Indeed, add the positive powers first and then subtract the negative ones. Each operation flips one contiguous binary run from the chosen position upwards. Its Gray cost is two except at the units position where it is one. This gives the upper bound by the triangle inequality. For equality take $t=M+V-a$ with $M$ a power of two larger than $a,U,V$. The binary XOR of the two endpoints is $U+V$. Its ones are isolated, giving exactly the stated cost by the Gray formula.
+
+\head{A necessary condition, rounded outwards}
+For neighbouring blocks with absolute number difference $q>0$, any touching pair of cells has $|g-Bq|\le B-1$. If $F(g)\le7$, deleting a possible signed units digit leaves a sum $s$ of at most three signed powers with $|s-Bq|\le B$.
+
+Divide by $2^m$. Retain only powers with exponents from 28 to 80 inclusive. The leading power in $g$ is less than $2g$, since the tail has magnitude less than a third of that power. Hence its rescaled value is below $2\cdot10^{14}b<2^{81}$. The discarded low powers have total magnitude below $2^{28}$. If no term survives then $q=1$.
+
+For each sum $S$ of $j=1,2,3$ retained powers with distinct nonadjacent exponents, leading sign positive and other signs arbitrary, use $e=0$ for $j=3$ and $e=2^{28}$ otherwise. Include all integers $1\le q<10^{14}$ satisfying
+\[
+ (q-1)B_0(1-\epsilon)\le S+e,\qquad
+ (q+1)B_0(1+\epsilon)\ge S-e.
+\]
+Together with 1 these give the set $R_0$ of 108,135 candidates in \texttt{pool.py}. The use of opposite endpoints enlarges the set safely. A gap outside $R_0$ forces $F(g)\ge8$ for every pair across the corresponding boundary.
+
+\pageTitle{02\quad EXCLUSION}{Testing every additive choice}
+\head{The seven digit pairs}
+Work on the $10^7$ by $10^7$ grid of blocks. At height $j$, normalise each axis interval of length $10^j$ by subtracting its minimum contribution. The two sets of axis values have unique pairwise sums filling $[100^j]$. Thus their generating polynomials multiply to $1+z+\cdots+z^{100^j-1}$. Fixing the other axis and cancelling its polynomial shows each normalised set depends only on height. Axis differences are integers because block numbers are integers.
+
+The minimum of each child interval differs from the parent minimum by a multiple of $100^{j-1}$, by fixing one child of the transverse axis. After division those differences give ten digits per axis whose sums fill $[100]$ uniquely. The digit sets are common at that height since the normalised parent set recovers its digits by integer division. Child orders may vary freely.
+
+Starting both sets at zero, branch by placing the smallest missing sum on either axis. A representation using two positive smaller numbers would already be present, since all smaller digits must appear as sums with zero. Reject collisions and overflow. This gives 14 ordered pairs. Transposing once at the lowest level leaves seven initial choices.
+
+\head{Two necessary tests}
+For each axis separately let $D_j$ be its digits from bottom to top. Strip a lower digit by
+\[
+ R_j=\{u>0:100u+\delta\in R_{j-1}\ \text{for some }\delta\in D_j-D_j\},
+ \qquad u\text{ integral}.
+\]
+A positive difference remains positive before stripping. Thus the order of $D_j$ must be a Hamiltonian path with absolute steps in $R_{j-1}$. The surviving prefix counts are
+\[
+        7,\quad98,\quad1286,\quad8464,\quad28915,\quad3919,\quad10.
+\]
+For each remaining schedule let $E_1$ contain all endpoint digit pairs of these bottom paths. To compute $E_j$ for $j>1$, track the visited subset, first and current digits and the current child's exit digit $u$. Start with any child and any possible exit in $E_{j-1}$. Append an unused digit $b'$ after $a'$ with entry $v$ and exit $w$ if
+\[
+ (v,w)\in E_{j-1},\qquad |100(b'-a')+v-u|\in R_{j-2}.
+\]
+Keep just the first and last digits of complete paths. Forgetting lower digits only relaxes the test. For every schedule at least one axis has an empty relation by height six. The outputs in \texttt{excluded.txt} record the first failure on each axis, using zero for no failure. Thus every layout has a block step outside $R_0$.
+
+\pageTitle{03\quad MULTIPLICITY}{One offset works on many edges}
+\head{From one adverse step to a complete grid line}
+The difference $A(X+1)-A(X)$ is independent of $Y$, and the same holds with the axes interchanged. Hence the excluded block step recurs along an entire grid line. Put $n=10^{k+7}$. Each of the $n$ cell edges across this line has $F(g)\ge8$. The extremising offsets on page 2 could differ from edge to edge. To make a simultaneous statement we bound the fraction of useful offsets.
+
+\head{A small number of prescribed bits}
+Let $L$ be the bit length of $n^2$ and choose $t$ uniformly in $[2^L]$. For an edge with lower rank $a$, the low $L$ bits of $a+t$ are uniform. Put $r=4$ for an even gap and $r=5$ for an odd gap. The formula for $F$ implies $w(g)\ge r$.
+
+Consider the $r-1$ lowest occupied positions of the signed expansion. Each lies below position $L$ (numbering from zero), since the leading power is below $2n^2$ and the occupied positions are nonadjacent. Prescribe the corresponding bits of $a+t$ to be zero for positive digits and one for negative digits. The probability is $2^{-(r-1)}\ge1/16$.
+
+On this event each prescribed operation flips its bit without carry or borrow. The sum of all higher signed terms is an odd multiple of the power at the $r$th position. Adding it necessarily flips that bit, leaving all lower positions unchanged. Therefore the binary XOR has at least $r$ distinct runs of ones. The units bit of the XOR equals $g\bmod 2$. Each run contributes two Gray transitions except that a run starting at zero contributes one. The cost is at least
+\[
+                   2r-(g\bmod 2)\ \ge\ 8.
+\]
+By linearity of expectation some common offset in $[2^L]$ gives at least $n/16$ such edges. No independence between edges is required.
+
+\head{Separate check at the first scale}
+For $k=5$, \texttt{independent.py} directly enumerates sums of up to three distinct signed powers with exponents 1 through 80, permitting adjacent powers. It uses integer division with no scale window, a bitset enumeration of digit pairs and a separate path search. It finds 108,079 candidates and the same ten failed schedules. This second implementation shares the mathematical reduction.
+
+\pageTitle{04\quad UPPER BOUND}{Prescribing the gap across each boundary}
+\head{A finite certificate for the outer seven levels}
+The file \texttt{trees.txt} gives two ordered axis trees with shared subtrees. A rule lists ten (digit, child) pairs, with $-1$ denoting a leaf. For each rule record its digit sets by height, first and last values and a histogram of absolute adjacent differences. Check that the children have identical lower digit sets. Combine their histograms and add the nine joins between consecutive children, translating each child of height $j$ by its digit times $100^j$. At the two roots check that the opposing digit sets sum uniquely to $[100]$ at every height. This proves bijectivity and the interval property by induction.
+
+The 827 rules account for 19,999,998 axis steps with just 155 distinct magnitudes. For a signed step $q$, form $T(q)$ starting at zero. Up to four times choose the signed power of two nearest to $B_0q-T(q)$. Add it to $T(q)$. Stop on zero residual and break ties towards smaller magnitude. Thus $T(-q)=-T(q)$.
+
+The exact checks in \texttt{verify.py} give
+\[
+ \max_q|B_0q-T(q)|=1\,697\,221\,632,\qquad
+ |bq-T(q)|<0.18b .
+\]
+The second assertion is checked at both endpoints of the window and extends by linearity of the two one-sided inequalities. We prescribe the actual signed seam gap $2^mT(q)$, whose Gray cost is at most eight by the four signed operations.
+
+\head{Auxiliary intervals}
+The true rank interval of a block starts at $B(A(X)+C(Y))$. Give it a virtual start with consecutive differences
+\[
+               Bq-2^m T(q)
+\]
+along each axis. These starts exist by summing the two independent sequences of differences. Each virtual interval has length $B$ and may overlap others. Within a block translate virtual ranks to true ranks by the fixed difference of the starts.
+
+Require touching virtual ranks across every block boundary to agree modulo $P=2^{1+\operatorname{bitlength}(B)}>2B$. Their absolute difference is below $1.18B$, hence they coincide. Translating back produces exactly the prescribed gap. Differences inside any one block are unchanged. It remains to meet all boundary requirements while filling the interiors.
+
+\pageTitle{05\quad COMPLETION}{Why the inner levels fit}
+We invoke the window induction in
+\href{\repo/blob/main/research/zoom/eight/gray-eight-direct.pdf}{\emph{Eight bits at every decimal scale}, pp.\ 4--5}
+and the side and interior filling argument in
+\href{\repo/blob/main/research/zoom/shift/gray-shift.pdf}{\emph{One layout for every starting rank}, pp.\ 3--7}.
+Here are the initial conditions and the change at the first subdivision.
+
+\head{First subdivision of the virtual blocks}
+Put $h=B/100$. Around a junction the virtual starts span at most $0.36B$ by two steps, leaving a common window of at least $0.64B$. Take the largest cyclic gap of the slot phases modulo $h$. Copies spaced by $h$ each lie in one slot per block and use distinct slots. The gap has length at least $h/4$. A window of $14h$ gives at least 13 complete copies against at most 12 previously used corner slots. The two urgent rounds of the cited construction can use $4h$ since at most two earlier slots intervene. Four parity rounds complete the corners.
+
+A pair overlap has length at least $0.82B$. For start difference of magnitude $v$, the larger phase gap gives $100-\operatorname{round}(v/h)\ge82$ copies of length at least $h/2$. Other positions block at most $2(4+3\cdot8)=56$ copies. At least 26 remain. Each end must avoid at most 12 incompatible slots per incident block. Choose two distinct admissible ends and apply the large-pool ordering rule on page 5 of the shift note. Exterior sides and the interior matching use the same proof there.
+
+\head{Subsequent subdivisions}
+For children of size $h$, give sibling interfaces the period $p=\max(1,2^{\lfloor\log_2(0.67h)\rfloor})$. For $h\ge100$ forbid slot gaps $j$ with $|jh-up|<h$ for
+$u\in\{171,173,179,181,203,205,211,213\}$. These are the only multipliers below 299 of signed weight above four. For $h=1$ every sibling gap is at most 99. The shift note verifies the filling bounds in 272 cases.
+
+The first inherited corners and sides have the required largest-gap windows. Short sides form a matching by the cited window induction. The outer $P$ is dyadic, divisible by each subsequent period and greater than $33h$ at the first child scale. Thus all later subdivisions obey the ordinary induction. At unit size the congruences hold, and all internal gaps have cost at most eight. This completes the proof.
+
+{\small\color{note}\href{\repo/tree/main/research/zoom/phase}{Source, verifier outputs and random-access reader}. The reader can translate all local virtual starts by one constant since the rules use only differences.\par}
+\end{document}

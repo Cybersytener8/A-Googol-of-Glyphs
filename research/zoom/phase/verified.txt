@@ -1,0 +1,5 @@
+Rules 827 axis steps 19999998 distinct magnitudes 155
+Maximum reference error 1697221632 at 380101
+Both ends of the interval passed for every step.
+Seam lines excluded by the gap test 1577976
+First excluded step on root 480 from 9 gap 91 target 910533066752

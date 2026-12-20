@@ -1,0 +1,6 @@
+Leaf types 65 54 pairs 3510
+Smallest permutation count 2642304200041562112000000
+Minimum and maximum whole bits per tile 81 187
+Total whole bits using local capacities 119747853585004
+Total whole bytes using local capacities 14511165752559
+102 fixed and 102 variable Gray round trips passed

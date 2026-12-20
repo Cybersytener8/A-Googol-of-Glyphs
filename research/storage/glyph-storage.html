@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Запись отверстиями · A Googol of Glyphs</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#143335;--muted:#46605d;--border:#ccd8ce;--dark:#075951;--accent:#b04217}
+body{margin:0;background:#f5f4ed;font:16px/1.48 system-ui,sans-serif;color:var(--ink)}
+main{max-width:1100px;padding:22px;margin:auto}
+header,.row,.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+header{letter-spacing:1.1px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:15px;justify-content:space-between}
+h1{font-size:clamp(31px,5vw,50px);line-height:1.08;letter-spacing:-.04em;margin:24px 0 8px}
+p{margin:6px 0 14px}h2{font-size:19px;letter-spacing:-.02em;margin:0 0 11px}
+small,.hint{color:var(--muted);font-size:13px}
+section{background:#fff;border:1px solid #d7ded4;border-radius:15px;padding:19px;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.stack{display:grid;gap:14px;min-width:0}
+textarea{font:16px/1.45 ui-monospace,monospace;width:100%;height:98px;resize:vertical;color:inherit;border:1px solid #aabbaf;border-radius:9px;padding:12px;background:#f9fbf8}
+button,.btn{padding:9px 13px;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer;border:1px solid #a9bcb2;border-radius:8px;background:#fff;color:var(--dark)}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover,.btn:hover{background:#edf4ed}
+button.main{color:#fff;background:var(--dark);border-color:var(--dark)}
+button.main:hover{background:#093e3b}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.btn:focus-within,button:focus-visible,textarea:focus-visible{outline:3px solid #e8a761;outline-offset:2px}
+#fig{background:#faf9f3;display:grid;place-items:center;border-radius:10px;margin:12px 0;border:1px solid #eeeee5}
+#fig svg{width:100%;height:auto;max-height:440px;display:block}
+#fig circle{cursor:pointer}
+#fig circle:hover{fill:#ef9f67;stroke:#9c3c16;stroke-width:2}
+#fig circle:focus-visible{stroke:#ffa044;stroke-width:2;outline:none}
+.pager{justify-content:space-between}
+#status{background:#e3f2e9;padding:12px;border-radius:9px;margin:12px 0;font-weight:600}
+#status.bad{color:#842e19;background:#ffede3}#status.fix{color:#80400e;background:#fff0d3}
+#raw{display:block;overflow-wrap:anywhere;font:13px/1.5 monospace;margin:6px 0}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:210px;overflow:auto;min-height:55px;background:#f3f6f2;padding:10px;border-radius:8px;font:15px/1.45 ui-monospace,monospace}
+#alert{color:#972908;font-weight:600;overflow-wrap:anywhere}
+.tools{margin:9px 0}
+#source{display:block;overflow-wrap:anywhere}
+details{padding:15px 0;border-bottom:1px solid var(--border)}
+summary{cursor:pointer;color:var(--dark);font-weight:650}
+footer{margin:20px 0;font-size:13px;color:var(--muted)}
+a{color:var(--dark)}
+@media(max-width:760px){.grid{display:flex;flex-direction:column}.stack{display:contents}section{width:100%;padding:14px}#write{order:1}#art{order:2}#read{order:3}main{padding:14px}header{font-size:10px}#fig svg{max-height:510px}}
+</style></head><body><main>
+<header><strong>A GOOGOL OF GLYPHS</strong><span>ОПЫТ 01 &nbsp; / &nbsp; 333 ПОЗИЦИИ</span></header>
+<h1>Запись отверстиями</h1>
+<p>Запиши сообщение в фигуру. Открой или закрой одно отверстие, затем проверь, как программа восстанавливает данные.</p>
+<div class="grid"><div class="stack">
+<section id="write"><h2>01 &nbsp; Записать</h2>
+<textarea id="text" aria-label="Текст сообщения" spellcheck="false">Привет из Тронхейма!</textarea>
+<span class="hint" id="estimate"></span>
+<div class="tools"><button id="send" class="main">Записать текст</button><label class="btn">Записать файл<input type="file" id="file"></label></div>
+<span class="hint" id="source"></span><div role="alert" id="alert"></div>
+<p class="hint">На одну фигуру помещается 40 байт. Лимит демонстрации — 4 000 байт. Всё обрабатывается на устройстве.</p>
+</section>
+<section id="read"><h2>03 &nbsp; Прочитать</h2>
+<div class="row"><label class="btn">Прочитать SVG<input type="file" accept=".svg,image/svg+xml" id="load"></label>
+<button id="saveData" class="main">Скачать данные</button></div>
+<div id="status" role="status"></div><div id="result"></div>
+<p class="hint">Декодер читает отверстия всех фигур по порядку. При двух ошибках в одной фигуре он останавливается. Три и более ошибки могут дать неверный результат.</p>
+<button id="repair">Исправить в рисунке</button>
+</section></div>
+<section id="art"><h2>02 &nbsp; Проверить рисунок</h2>
+<div class="row pager"><button id="prev" aria-label="Предыдущая фигура">←</button><strong id="pos"></strong><button id="next" aria-label="Следующая фигура">→</button></div>
+<div id="fig"></div>
+<div class="row"><button id="one">Изменить 1 место</button><button id="two">Изменить 2</button><button id="reset">Вернуть исходник</button></div>
+<p class="hint">Белое отверстие — 1, тёмная точка — 0. Нажми на позицию для переключения. Оранжевый контур отмечает правки. Кнопки ошибок начинают с загруженной версии.</p>
+<div class="row"><button class="main" id="saveSvg">Скачать все фигуры в SVG</button></div>
+<p class="hint">Сохраняется текущий рисунок со всеми внесёнными ошибками. В файле остаются только контуры и отверстия. Формат рассчитан на чтение этого SVG без пересохранения.</p>
+<details><summary>Число, записанное отверстиями</summary><code id="raw"></code><small id="range"></small></details>
+</section></div>
+<details><summary>Как 333 позиции превращаются в 40 байт?</summary>
+<p>У 40 байт есть 320 бит. Ещё два бита позволяют обозначить конец данных и продолжение в следующей фигуре. Девять проверочных позиций указывают на место одиночной ошибки. Ещё один бит проверяет общую чётность. Последняя позиция всегда закрыта, чтобы номер оставался в пределах гугола.</p>
+<p>Сохрани SVG, закрой страницу, открой её снова и нажми «Прочитать SVG». Для файла восстановятся исходные байты. Имя, расширение и тип файла в рисунке не записываются. При необходимости верни расширение вручную.</p></details>
+<details><summary>Что защищает этот код?</summary>
+<p>Он исправляет одну изменённую позицию в каждой фигуре и обнаруживает две. Порядок фигур важен. Удаление, перестановка и подмена целых фигур могут остаться незамеченными. Шифрования нет. Для чтения бумажных копий и фотографий понадобится отдельный распознаватель.</p></details>
+<footer>Mykyta Yakunin · 2026 · Все права защищены. Эксперимент с исходным контуром A Googol of Glyphs.</footer>
+</main>
+<script id="codec">
+'use strict';
+const LIMIT=4000, WORDS=100, MAX=10n**100n;
+const slots=Array.from({length:331},(_,i)=>i+1).filter(n=>(n&(n-1))!==0);
+function mark(n,p){return Number((n>>BigInt(p))&1n)}
+function parity(n){let p=0;while(n){n&=n-1n;p^=1}return p}
+function syndrome(n){let s=0;for(let i=1;i<=331;i++)if(mark(n,i-1))s^=i;return s}
+function encodeChunk(bytes,more){
+ if(bytes.length>40||more&&bytes.length!==40)throw Error('Размер блока');
+ let m=1n;
+ for(const b of bytes)m=(m<<8n)|BigInt(b);
+ if(more)m|=1n<<321n;
+ let n=0n;
+ for(let j=0;j<322;j++)if(mark(m,j))n|=1n<<BigInt(slots[j]-1);
+ const s=syndrome(n);
+ for(let j=1;j<=256;j*=2)if(s&j)n|=1n<<BigInt(j-1);
+ if(parity(n))n|=1n<<331n;
+ return n
+}
+function encodeBytes(bytes){
+ if(bytes.length>LIMIT)throw Error('Больше 4 000 байт. Выбери меньший файл или сократи текст.');
+ const out=[];
+ for(let i=0;i<bytes.length||i===0;i+=40)out.push(encodeChunk(bytes.subarray(i,i+40),i+40<bytes.length));
+ return out
+}
+function decodeChunk(n){
+ if(n<0n||n>=1n<<333n)throw Error('Неверный размер');
+ const s=syndrome(n),flag=mark(n,332),p=parity(n);
+ if((!p&&(s||flag))||(p&&flag&&s)||s>331)throw Error('Обнаружены две ошибки или повреждение кода');
+ let flip=-1;
+ if(p){flip=flag?332:s?s-1:331;n^=1n<<BigInt(flip)}
+ let m=0n;
+ for(let j=320;j>=0;j--)m=(m<<1n)|BigInt(mark(n,slots[j]-1));
+ const more=!!mark(n,slots[321]-1);
+ const data=[];
+ while(m>1n){data.push(Number(m&255n));m>>=8n}
+ if(m!==1n||data.length>40||more&&data.length!==40)throw Error('Нарушена метка длины');
+ return {data:data.reverse(),more,n,flip}
+}
+function decodeBytes(words){
+ if(!words.length||words.length>WORDS)throw Error('Неверное число фигур');
+ let bytes=[],fixed=[],changes=[];
+ for(let i=0;i<words.length;i++){
+  let part;
+  try{part=decodeChunk(words[i])}catch(e){throw Error('Фигура '+(i+1)+'. '+e.message)}
+  if(part.more!==(i<words.length-1)||i>0&&!part.data.length)throw Error('Нарушена последовательность фигур');
+  bytes.push(...part.data);fixed.push(part.n);
+  if(part.flip>=0)changes.push([i,part.flip])
+ }
+ return {bytes:new Uint8Array(bytes),fixed,changes}
+}
+const half=[[500,100],[550,109],[585,137],[605,176],[607,220],[590,253],[573,270],[573,640],[626,610],[683,620],[723,654],[741,702],[734,752],[707,789],[659,812],[609,805],[559,784],[500,762]];
+const outline='M'+half.concat(half.slice(1,-1).reverse().map(([x,y])=>[1000-x,y])).map(p=>p.join(' ')).join('L')+'Z';
+function posXY(i){return [453+12*(i%9),275+10*Math.floor(i/9)]}
+const disks=Array.from({length:333},(_,i)=>{const [x,y]=posXY(i);return 'M'+(x-4)+' '+y+'a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z'});
+function pathOf(n){return outline+disks.filter((d,i)=>mark(n,i)).join('')}
+function exportSVG(words){
+ const cols=Math.min(6,Math.ceil(Math.sqrt(words.length))),rows=Math.ceil(words.length/cols);
+ const paths=words.map((n,i)=>'<path transform="translate('+(560*(i%cols))+' '+(780*Math.floor(i/cols))+')" d="'+pathOf(n)+'"/>').join('\n');
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="220 66 '+(560*cols)+' '+(780*rows)+'" fill="#143335" fill-rule="evenodd">\n'+paths+'\n</svg>'
+}
+function importSVG(raw){
+ if(raw.length>2000000)throw Error('Слишком большой SVG');
+ const s=raw.trim().replace(/\r\n/g,'\n');
+ const lines=s.split('\n');
+ if(lines.length<3||lines.length>WORDS+2)throw Error('Нужен SVG этой демонстрации');
+ const words=lines.slice(1,-1).map(line=>{
+  const at=line.indexOf(' d="'+outline);
+  if(at<0)throw Error('Не найден исходный контур');
+  let tail=line.slice(at+4+outline.length,-3),n=0n;
+  for(let i=0;i<333;i++)if(tail.startsWith(disks[i])){tail=tail.slice(disks[i].length);n|=1n<<BigInt(i)}
+  if(tail)throw Error('Изменена геометрия отверстий');
+  return n
+ });
+ if(exportSVG(words)!==s)throw Error('Поддерживается только исходный формат SVG');
+ return words
+}
+</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),utf=new TextEncoder();
+let words=[],original=[],index=0,decoded=null,kind='txt';
+function sizeHint(){
+ const n=utf.encode(el('text').value).length;
+ el('estimate').textContent='Текст в UTF-8 · '+n+' байт · фигур '+Math.max(1,Math.ceil(n/40));
+}
+function show(){
+ const w=words[index];
+ el('pos').textContent='Фигура '+(index+1)+' из '+words.length;
+ el('prev').disabled=index===0;el('next').disabled=index+1===words.length;
+ el('raw').textContent=String(w);
+ el('range').textContent=w<MAX?'Номер меньше гугола.':'После изменения номер вышел за пределы каталога.';
+ let art='<svg viewBox="235 86 530 745" aria-label="333 позиции отверстий"><path fill="#143335" fill-rule="evenodd" d="'+pathOf(w)+'"/>';
+ for(let i=0;i<333;i++){
+  const [x,y]=posXY(i),changed=mark(w^original[index],i);
+  art+='<circle data-site="'+i+'" cx="'+x+'" cy="'+y+'" r="4.4" stroke="'+(changed?'#ff8a3f':'none')+'" stroke-width="1.8" fill="'+(mark(w,i)?'transparent':'#315653')+'"><title>Позиция '+i+' · '+mark(w,i)+'</title></circle>'
+ }
+ el('fig').innerHTML=art+'</svg>';
+ el('status').className='';el('alert').textContent='';
+ try{
+  decoded=decodeBytes(words);
+  let changes=decoded.changes;
+  el('status').textContent=(changes.length?'Исправлено при чтении: '+changes.length+'. Первая правка в фигуре '+(changes[0][0]+1)+', позиция '+changes[0][1]+'.':'Ошибок не обнаружено.')+' Прочитано '+decoded.bytes.length+' байт.';
+  if(changes.length)el('status').className='fix';
+  let str;
+  try{str=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(decoded.bytes);if(/[\x00-\x08\x0B-\x1F]/.test(str))throw 0}
+  catch{str='Бинарные данные · первые байты\n'+Array.from(decoded.bytes.slice(0,64),v=>v.toString(16).padStart(2,'0')).join(' ')}
+  el('result').textContent=str||'Пустое сообщение';
+ }catch(e){decoded=null;el('status').className='bad';el('status').textContent=e.message;el('result').textContent='Выдача данных остановлена.'}
+ el('repair').disabled=!decoded||!decoded.changes.length;
+ el('saveData').disabled=!decoded;
+}
+function setWords(w,info,mode){
+ original=w.slice();words=w.slice();kind=mode;index=0;el('source').textContent=info;show()
+}
+function send(){
+ try{setWords(encodeBytes(utf.encode(el('text').value)),'Записан текст из поля выше.','txt')}
+ catch(e){el('alert').textContent=e.message}
+}
+function save(data,type,name){
+ const href=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');
+ a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),20000)
+}
+el('text').oninput=sizeHint;
+el('send').onclick=send;
+el('fig').onclick=e=>{let i=e.target.getAttribute('data-site');if(i!==null){words[index]^=1n<<BigInt(i);show()}};
+el('prev').onclick=()=>{if(index>0){index--;show()}};
+el('next').onclick=()=>{if(index+1<words.length){index++;show()}};
+el('one').onclick=()=>{words[index]=original[index]^(1n<<90n);show()};
+el('two').onclick=()=>{words[index]=original[index]^(1n<<90n)^(1n<<110n);show()};
+el('reset').onclick=()=>{words=original.slice();show()};
+el('repair').onclick=()=>{if(decoded){words=decoded.fixed.slice();show()}};
+el('saveSvg').onclick=()=>save(exportSVG(words),'image/svg+xml','glyphs.svg');
+el('saveData').onclick=()=>{if(decoded)save(decoded.bytes,'application/octet-stream','recovered.'+kind)};
+for(const id of ['file','load'])el(id).onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  if(id==='file'){
+   if(f.size>LIMIT)throw Error('Файл превышает 4 000 байт');
+   setWords(encodeBytes(new Uint8Array(await f.arrayBuffer())),'Записан файл «'+f.name+'».','bin')
+  }else{
+   if(f.size>2000000)throw Error('Слишком большой SVG');
+   setWords(importSVG(await f.text()),'Открыт рисунок «'+f.name+'».','bin')
+  }
+ }catch(err){el('alert').textContent=err.message+' Предыдущие данные сохранены.'}
+ finally{e.target.value=''}
+};
+sizeHint();send();
+</script></body></html>

@@ -1,0 +1,3 @@
+Small high-cost gaps 432 minimum hits per 1024 shifts 64
+Neighbour pairs 25 round trips 50
+Example offset 47573952694453306624 cost 8

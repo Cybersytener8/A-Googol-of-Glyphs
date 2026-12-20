@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={How much information fits in one glyph?},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Working draft\enspace $\cdot$\enspace Hole storage\enspace $\cdot$\enspace 20 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{22}{26}\selectfont How much information fits in one glyph?\par}
+{\Large\sffamily\color{deep}Exact binary payloads for the catalogue of size $10^{100}$\par}
+{\sffamily A Googol of Glyphs\enspace $\cdot$\enspace Working draft for Mykyta Yakunin\par}
+
+A glyph has 333 candidate hole sites in a fixed order. Opening site $i$ contributes $2^i$ to its integer label. Allowed labels run from zero to $10^{100}-1$. A drawing can carry a message by choosing one allowed pattern. A compact program describing the whole catalogue does not specify which message was chosen.
+
+\head{Capacity at a glance}
+For each minimum distance $d$, let $b_d$ be the largest integer $b$ for which \emph{every} binary string of length $b$ can be represented by a different allowed glyph. Distances count differing sites. We assume the orientation and all site locations are known.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Required guarantee & $d$ & Exact $b_d$ & Full bytes\\
+\midrule
+Distinct patterns & 1 & 332 & 41\\
+Detect one changed site & 2 & 331 & 41\\
+Correct one changed site & 3 & 323 & 40\\
+Correct one and detect two & 4 & \textbf{322} & \textbf{40}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{minipage}[c]{.39\linewidth}
+\centering
+\begin{tikzpicture}[x=.010cm,y=-.010cm]
+\fill[deep] (500,100)--(550,109)--(585,137)--(605,176)--(607,220)--(590,253)--(573,270)--(573,640)--(626,610)--(683,620)--(723,654)--(741,702)--(734,752)--(707,789)--(659,812)--(609,805)--(559,784)--(500,762)--(441,784)--(391,805)--(341,812)--(293,789)--(266,752)--(259,702)--(277,654)--(317,620)--(374,610)--(427,640)--(427,270)--(410,253)--(393,220)--(395,176)--(415,137)--(450,109)--cycle;
+\foreach \x/\y in {465/275,477/275,453/285,525/285,549/285,453/295,477/295,537/295,453/305,465/305,513/305,525/305,537/305,549/305,465/315,525/315,549/315,453/325,465/325,501/325,513/325,525/325,549/325,501/335,525/335,537/335,549/335,453/345,477/345,501/345,513/345,537/345,489/355,513/355,525/355,537/355,453/365,513/365,525/365,465/375,489/375,501/375,513/375,537/375,549/375,453/385,465/385,489/385,549/385,465/395,477/395,501/395,513/395,525/395,537/395,549/395,465/405,525/405,549/405,453/415,465/415,453/425,465/425,513/425,537/425,549/425,465/435,513/435,537/435,489/445,513/445,525/445,489/455,525/455,537/455,549/455,465/465,477/465,501/465,453/475,477/475,489/475,537/475,549/475,453/485,477/485,537/485,453/495,465/495,537/495,477/505,549/505,453/515,501/515,525/515,537/515,549/515,465/525,489/525,501/525,525/525,477/535,501/535,513/535,537/535,465/545,477/545,501/545,453/555,477/555,489/555,501/555,549/555,453/565,465/565,489/565,549/565,465/575,477/575,465/585,477/585,525/585,549/585,453/595,465/595,477/595,489/595,501/595,513/595,549/595,501/605,525/605,537/605,549/605}{\fill[white] (\x,\y) circle[radius=.040cm];}
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}[c]{.59\linewidth}
+\head{A message in 134 holes}
+The \href{\repo/blob/main/research/storage/example.svg}{example glyph} carries 37 bytes of UTF-8 text, a greeting from Trondheim. The decoder obtains the bytes from the hole coordinates alone. The circles in this figure reproduce the stored pattern.
+
+\smallskip
+The \href{\repo/tree/main/research/storage}{offline demonstration} uses the fourth row of the table. It spends 320 bits on up to 40 bytes. A leading marker preserves the byte count and a continuation flag joins multiple glyphs. An empty message has its own valid representation.
+
+\smallskip
+The guarantee covers one changed site \emph{per glyph}, or detection of two in the same glyph. Changes to the order of complete glyphs need separate protection.
+\end{minipage}
+
+\head{Storage versus generation}
+A choice among $10^{100}$ alternatives carries at most $100\log_2 10\approx332.193$ bits. A sequence of $m$ unconstrained choices therefore carries at most $332.193m$ bits. File size also depends on the representation. A vector drawing includes geometry and can take much more space than its payload.
+
+\pageTitle{01\quad PROOF}{Why the last two payload bits matter}
+Let $N=10^{100}$. A code of minimum distance $d$ is a set of allowed words whose distinct pairs differ in at least $d$ coordinates. For correction of one and detection of two, distance four is necessary. At distance three, a word two changes from one codeword can be just one change from the other, which forces a wrong correction. Distance four suffices by the triangle inequality.
+
+\head{Upper bounds, including nonlinear encodings}
+For distinct labels $2^{332}<N<2^{333}$ gives $b_1=332$. For distance two, partition the catalogue into $N/2$ consecutive even--odd pairs. Each pair differs in just the least significant bit. Thus $b_2\le331$.
+
+For distances three and four use the cutoff more carefully. The top three bits take only five possible values, because
+\[
+ 4\cdot 2^{330}<N<5\cdot 2^{330}.
+\]
+Split the code into those five classes and discard the fixed three bits within each. At distance three the radius-one balls in each 330-bit cube are disjoint. At distance four discard one more coordinate in each class. This remains injective and leaves distance at least three in 329 bits. If $M_d$ is the maximum number of codewords, then
+\[
+ M_3\le\frac{5\cdot 2^{330}}{331}<2^{324},\qquad
+ M_4\le\frac{5\cdot 2^{329}}{330}<2^{323}.
+\]
+For the last strict inequality the decisive comparison is $5\cdot64=320<330$. A count in the full 333-bit cube would miss this improvement. Thus $b_3\le323$ and $b_4\le322$.
+
+\head{Matching constructions}
+Keep the most significant bit zero. All remaining 332-bit patterns belong to the catalogue. For distance two, choose the even-parity subspace of these 332 bits, giving 331 information bits.
+
+For distance three, assign the distinct nonzero nine-bit column vectors $1,\ldots,332$ to the remaining positions. Require the XOR of the columns at open sites to be zero. The nine power-of-two columns form a basis, so the other 323 bits can be assigned freely. No one or two changed bits can have zero syndrome.
+
+For distance four, use columns $1,\ldots,331$ and add an overall even-parity bit in position 332. This excludes all odd distances, leaving minimum distance at least four and exactly $331-9=322$ independent payload bits. These are shortened Hamming constructions. \hfill$\square$
+
+\head{Scope}
+The theorem determines the largest whole number of independent bits. It does not determine the largest code size between successive powers of two for distances three and four. The figures label ordinary binary integers. No Gray transform is used here.
+
+\pageTitle{02\quad FORMAT}{Reading the holes back into bytes}
+\head{Payload}
+Split the bytes in order into chunks of at most 40 bytes. Use one empty chunk for empty input. Initialise $m=1$ for each chunk. For each byte $v$ in order replace $m$ by $256m+v$. This leading marker preserves all leading zero bytes. Set bit 321 if another chunk follows. A nonfinal chunk always has 40 bytes. The marker occupies bit 320 at full length.
+
+\head{Placement and correction}
+The positions in this paragraph are numbered from one. Place the 322 payload bits, least significant first, in positions 1 through 331 excluding powers of two. Fill those nine omitted positions to make the column XOR zero. Position 332 makes the total parity even and position 333 stays closed.
+
+Compute the syndrome $s$ as the XOR of the open positions among the first 331. Read the last bit $f$ and compute the parity of all 333 sites. The following decisions cover zero, one and two changes.
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Parity & $f$ & Syndrome & Action\\
+\midrule
+Even & 0 & 0 & Accept\\
+Odd & 0 & $1\le s\le331$ & Flip position $s$\\
+Odd & 0 & 0 & Flip position 332\\
+Odd & 1 & 0 & Flip position 333\\
+\bottomrule
+\end{tabular}
+\end{center}
+Reject all other combinations. Check the marker and continuation flags after correction. Three or more changes may be undetected or miscorrected. Even if a damaged pattern falls outside the catalogue, the decoder must inspect it before rejecting the rank.
+
+\head{Reproduction}
+The \href{\repo/tree/main/research/storage}{companion directory} contains a single-file HTML reader and writer, an SVG example and a Node.js check. On one full codeword the test flips each site and each unordered pair of sites. All 333 single changes are corrected and all 55\,278 double changes are rejected. Further tests exercise arbitrary bytes, UTF-8, leading zeros and sequences through 4\,000 bytes.
+
+The SVG reader accepts the exact exported drawing format. It does not scan photographs, identify orientation or authenticate a file. The geometry follows the \href{\repo/blob/main/googol-of-glyphs-v5.pdf}{artwork specification}, with sites numbered from zero in the drawing.
+
+\head{Background}
+R.\,W. Hamming, \href{https://doi.org/10.1002/j.1538-7305.1950.tb00463.x}{\emph{Error Detecting and Error Correcting Codes}}, Bell System Technical Journal \textbf{29} (1950), 147--160. The catalogue-specific calculation here combines the classical constructions and sphere packing with the five allowed three-bit prefixes.
+
+\medskip
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the argument and software. Independent review and priority assessment are pending. All rights reserved.\par}
+\end{document}

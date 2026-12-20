@@ -30,6 +30,13 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 
 *Three views of the same construction from the earlier edition. The map stretches a difference of about 0.0304 percentage points over the colour scale.*
 
+## Writing information with glyphs
+
+[Try the offline writer](research/storage/glyph-storage.html) · [Example SVG](research/storage/example.svg) · [Instructions and tests](research/storage/)
+
+- **Choose the holes.** A single glyph from the googol catalogue carries up to 40 bytes while correcting one changed site and detecting two. [Exact bit capacities](research/storage/hole-storage.pdf).
+- **Choose the order.** On the 100-trillion-cell grid, local permutations can carry over 14.51 TB in whole bytes while preserving all zoom intervals and the six-change guarantee. The selected order stores the data. The small reference file specifies the initial arrangement. [Construction and illustrated example](research/storage/tile-storage.pdf).
+
 ## Research notes · Keeping the zoom levels
 
 Can we rearrange the square so that neighbours differ in only a few holes **and** every aligned decimal zoom square still contains a consecutive interval of ranks? The rank determines the zoom interval. Its encoded word determines the holes. The observatory still shows the original artwork.
@@ -45,6 +52,8 @@ Can we rearrange the square so that neighbours differ in only a few holes **and*
 **What if the sum determines only the number of a 10 × 10 tile?** The [junction construction](research/zoom/junction/) gives six changes at depth eight. More than 79.68% of all steps cost at most two under every offset. With additive tile numbers and arbitrary orders inside each tile, the exact uniform optimum is six at depths 5–8 and at least eight from depth nine on.
 
 **What if only the 100 × 100 blocks use this rule?** The [two free levels construction](research/zoom/depth9/) reaches a billion rows by a billion columns. For additive block numbers the exact uniform optimum is six at depths 6–9 and at least eight from depth ten on. Whether a more general layout can achieve six at depth ten is open here.
+
+**Do seven additive levels always allow six changes?** With five free levels inside each block, the [depth-twelve counterexample](research/zoom/phase/) gives an exact optimum of eight over all common offsets. The same obstruction occurs at infinitely many scales.
 
 At depth 50 the [refined Gray layout](research/zoom/six/gray-six.pdf#page=7) keeps **more than 96.55%** of steps within six changes. The remaining steps cost eight. This guarantee holds at every depth. Whether **all** steps can stay within six at that depth remains open here. The two-change result below allows ranks to move freely across zoom squares.
 
