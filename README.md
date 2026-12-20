@@ -2,7 +2,11 @@
 
 *Mykyta Yakunin · A Finite Procedural Artwork Beyond Its Display · December 2026*
 
-**[Read the illustrated paper (v5, PDF)](googol-of-glyphs-v5.pdf)** · [Open the observatory](https://cybersytener8.github.io/A-Googol-of-Glyphs/) · [LaTeX source](googol-of-glyphs-v5.tex) · [Latest grid research](research/zoom/)
+**[Read the illustrated paper (v5, PDF)](googol-of-glyphs-v5.pdf)** · [Open the observatory](https://cybersytener8.github.io/A-Googol-of-Glyphs/) · [LaTeX source](googol-of-glyphs-v5.tex) · [Grid research](research/zoom/)
+
+**[Why additive Gray layouts skip seven](research/gray-grid/gray-grid.pdf)** · [Verification package](research/gray-grid/) · [Certificate checks](research/gray-grid/expected/)
+
+The new paper combines the exact additive optima through depth eight with a separate construction for encoding information in tile permutations. The code and certificates are public for review.
 
 Imagine punching holes in a paper cutout and handing it to someone who can turn it over. Could they tell which cutout you gave them, even if there were a googol of them?
 
@@ -35,7 +39,7 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 [Try the offline writer](research/storage/glyph-storage.html) · [Example SVG](research/storage/example.svg) · [Instructions and tests](research/storage/)
 
 - **Choose the holes.** A single glyph from the googol catalogue carries up to 40 bytes while correcting one changed site and detecting two. [Exact bit capacities](research/storage/hole-storage.pdf).
-- **Choose the order.** On the 100-trillion-cell grid, local permutations can carry over 14.51 TB in whole bytes while preserving all zoom intervals and the six-change guarantee. The selected order stores the data. The small reference file specifies the initial arrangement. [Construction and illustrated example](research/storage/tile-storage.pdf).
+- **Choose the order.** On the grid of 100 trillion cells, permuting tile interiors independently stores **20,150,006,538,755 bytes** with 19–25 whole bytes per tile. The arrangement carries the message. All aligned decimal intervals and the six-change guarantee survive. [Revised construction and codec](research/gray-grid/) · [Earlier 14.51 TB construction](research/storage/tile-storage.pdf).
 
 ## Research notes · Keeping the zoom levels
 

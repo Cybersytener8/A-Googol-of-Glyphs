@@ -12,7 +12,11 @@ For ordinary binary labels from 0 to 10¹⁰⁰ − 1, the maximum fixed payload
 
 Run `node test.cjs` to test the embedded JavaScript, SVG round trips, simulated controls and all 333 single and 55,278 double changes on a full test word.
 
-## Data in the order of 100 trillion glyphs
+## Revised permutation construction
+
+The [combined preprint and code](../gray-grid/) improve the guaranteed minimum from 81 to 152 bits per tile. The new reference permutations yield 20,150,006,538,755 bytes using complete bytes in each tile. Use the [new codec](../gray-grid/tiles.py) with its matching certificate. The original codec below uses a different grouping. The single-glyph format is unchanged.
+
+## Original permutation construction for 100 trillion glyphs
 
 [Construction and illustrated example](tile-storage.pdf) · [TeX](tile-storage.tex) · [Python codec](order.py) · [Verifier](check_order.py) · [Results](order-results.txt)
 

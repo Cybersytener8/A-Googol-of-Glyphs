@@ -1,0 +1,15 @@
+Ordered digit pairs 14
+Cap 2 path counts 0
+Cap 3 path counts 1 0
+Cap 4 path counts 7 80 18 4
+  schedule 3 1 10 7 -> first empty levels 4 0
+  schedule 3 4 10 0 -> first empty levels 0 4
+  schedule 5 9 3 13 -> first empty levels 4 0
+  schedule 5 12 3 6 -> first empty levels 0 4
+Cap 5 path counts 7 84 33 9 0
+Cap 6 path counts 7 98 1133 4763 9940 996 82 0
+Cap 7 path counts 7 98 1225 7221 22140 3673 500 3
+  schedule 1 4 8 12 8 8 4 13 -> first empty levels 6 0
+  schedule 2 4 8 11 8 8 7 13 -> first empty levels 8 6
+  schedule 2 5 8 8 6 5 13 3 -> first empty levels 6 8
+All exclusion checks passed.

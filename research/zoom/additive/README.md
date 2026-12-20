@@ -1,5 +1,7 @@
 # Why additive Gray layouts skip seven
 
+[Combined preprint and second lower-bound implementation](../../gray-grid/) · [Tile certificates and checks](../../gray-grid/check_tiles.py)
+
 [Six-page note](gray-additive.pdf) · [LaTeX](gray-additive.tex) · [Previous offset theorem](../shift/) · [Research guide](../)
 
 Consider a square of side 10ᵈ. Use each rank from 0 through 100ᵈ − 1 exactly once. Every aligned decimal square at every zoom level must still occupy a consecutive rank interval. Write the rank as A(x) + B(y). Choose one layout and measure the largest Hamming distance across horizontal and vertical neighbours after adding any common integer t ≥ 0 to the ranks and then applying the reflected Gray code. Words can grow. There is no wraparound.

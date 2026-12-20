@@ -17,7 +17,7 @@ The hierarchy applies to ranks **before** encoding. For Gray words use the refle
 7. [Six Gray changes on a quintillion cells](depth9/gray-depth-nine.pdf) · [TeX](depth9/gray-depth-nine.tex) · [Certificates, checks and queries](depth9/). With additive numbering of 100 × 100 blocks and two levels free inside, the exact uniform optimum is six at depths 6–9 and at least eight from depth ten on. The depth-nine construction keeps over 67.59% of all steps within two changes for every offset.
 8. [Seven additive levels can force eight Gray changes](phase/gray-phase.pdf) · [TeX](phase/gray-phase.tex) · [Checks and queries](phase/). The exact uniform optimum at depth 12 with additive numbers on blocks of side 100,000 is eight. One offset forces at least 62.5 billion edges to cost at least eight. A scale window gives infinitely many examples.
 
-[Data in the order of 100 trillion glyphs](../storage/tile-storage.pdf) uses the depth-seven layout in item 5. Permuting interiors of tiles can carry over 14.51 TB in whole bytes while preserving six changes and all zoom intervals.
+[The revised permutation construction](../gray-grid/) uses the depth-seven layout in item 5. It stores at least 152 bits per tile, or 20,150,006,538,755 bytes using whole bytes independently. The [earlier 14.51 TB construction](../storage/tile-storage.pdf) remains available.
 
 ## What if the starting rank changes?
 

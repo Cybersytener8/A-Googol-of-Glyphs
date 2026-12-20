@@ -1,0 +1,8 @@
+Forbidden gaps [43, 45, 51, 53, 75, 77, 83, 85, 86, 87, 89, 90, 91, 93, 99]
+Types 3510 internal edge tests 631800
+Minimum product 5833833979003928234370452652923289600000000000 on line 2565 group sizes [20, 12, 12, 10, 6, 2, 2]
+Min and max bits 152 203
+Total whole bits 164836402861933
+Total whole bytes 20150006538755
+Bytes per tile, multiplicity [(19, 255351242468), (20, 431734520955), (21, 233321649187), (22, 67912157756), (23, 10832081155), (24, 526169336), (25, 322179143)]
+All local domains verified. 14040 integer and 204 Gray round trips passed.

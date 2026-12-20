@@ -1,0 +1,8 @@
+depth 1: 100 round trips passed
+depth 2: 10000 round trips passed
+depth 3: 2002 round trips passed
+depth 4: 2002 round trips passed
+depth 5: 2002 round trips passed
+depth 6: 2002 round trips passed
+depth 7: 2002 round trips passed
+depth 8: 2002 round trips passed

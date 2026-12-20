@@ -1,0 +1,10 @@
+d=1 rules=2 max=3 grid_edges=180
+  axis steps by edgewise maximum [(1, 7), (2, 1), (3, 10)]
+d=3 rules=46 max=4 grid_edges=1998000
+  axis steps by edgewise maximum [(1, 418), (2, 250), (3, 606), (4, 724)]
+d=4 rules=101 max=5 grid_edges=199980000
+  axis steps by edgewise maximum [(1, 3656), (2, 5711), (3, 3240), (4, 6052), (5, 1339)]
+d=7 rules=446 max=6 grid_edges=199999980000000
+  axis steps by edgewise maximum [(1, 5135989), (2, 1330233), (3, 4565564), (4, 3462809), (5, 2757494), (6, 2747909)]
+d=8 rules=1218 max=8 grid_edges=19999999800000000
+  axis steps by edgewise maximum [(1, 50211194), (2, 16691376), (3, 67218295), (4, 20507527), (5, 20921762), (6, 16002993), (7, 3485358), (8, 4961493)]

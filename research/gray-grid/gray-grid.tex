@@ -1,0 +1,724 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={Why additive Gray layouts skip seven},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}DISCRETE MATHEMATICS\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Preprint draft 1.0\enspace $\cdot$\enspace Gray hierarchy\enspace $\cdot$\enspace 20 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont Why additive Gray layouts skip seven\par}
+{\Large\sffamily\color{deep}Sharp bounds on decimal grids and a storage application\par}
+{\sffamily A Googol of Glyphs\enspace $\cdot$\enspace Prepared for Mykyta Yakunin\par}
+
+\textbf{Abstract.} We minimise the worst Hamming distance between neighbours of a hierarchically numbered decimal grid after a common shift and binary reflected Gray encoding. For additive ranks we determine the first eight optima by finite certificates and exhaustive exclusion. We then relax additivity inside each smallest tile to store data in its ordering.
+
+\head{The problem}
+Write $[m]=\{0,\ldots,m-1\}$. For an integer $d\ge1$ set $n=10^d$. A layout is a bijection $r:[n]^2\to[n^2]$. At every scale $j=0,\ldots,d$, a square of side $10^j$ with lower coordinates multiples of $10^j$ must receive consecutive ranks. Assume
+\[
+ r(x,y)=A(x)+B(y).
+\]
+The contributions can be taken to be integers with both minima zero by subtracting their respective minima. Their sum is unchanged since the minimum rank is zero.
+
+Use reflected Gray words $G(s)=s\mathbin{\mathrm{xor}}\lfloor s/2\rfloor$ with leading zeros as needed. Add the same integer $t\ge0$ to every rank before encoding, without wraparound. For horizontal and vertical unit edges $uv$, define
+\[
+ C_{\rm add}(d)=\min_{r}\ \max_{t\ge0,\,uv}\ d_H\big(G(t+r(u)),G(t+r(v))\big).
+\]
+Here $d_H$ counts differing bits. One layout must work at every offset.
+
+\medskip
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{5pt}
+\textbf{Theorem (computer-assisted).} The exact minima through depth eight are
+\begin{center}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Depth $d$ &1&2&3&4&5&6&7&8\\
+\midrule
+$C_{\rm add}(d)$ &3&4&4&5&6&6&\textbf{6}&\textbf{8}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For every $d\ge8$ the minimum is at least eight. Consequently no positive depth has additive optimum seven.\par\vspace{4pt}}}
+
+\head{Scope and application}
+At depth seven the bound of six holds on all $199\,999\,980\,000\,000$ edges. Section 6 gives a family of permutations that keep this guarantee and store at least 152 bits in each of $10^{12}$ tiles. The modified ranks need only be additive at the level of tile numbers.
+
+The lower bounds use additivity and a guarantee over all offsets. We leave open the unrestricted optimum, the optimum for a fixed offset and the exact additive values beyond depth eight.
+\pageTitle{01\quad DISTANCE}{A gap determines the worst step}
+Consider an edge with ranks $a$ and $a+g$, where $g>0$. The offset can change how far a carry propagates. A signed binary expansion lets us maximise over all offsets exactly.
+
+\head{The gap formula}
+Write $g=P-N$ with disjoint positive and negative bit masks whose union has no consecutive set bits. To obtain them, read the current integer from the low end. For an even value record zero. For an odd value record $+1$ if it is $1$ modulo four and $-1$ otherwise. Subtract that digit and divide by two. Stop at zero. After a nonzero digit the next value is even. The procedure terminates, including at one.
+
+If $w$ is the number of nonzero digits, the exact cost is
+\[
+ F(g):=\max_{t\ge0}d_H\big(G(a+t),G(a+g+t)\big)=2w-(g\bmod 2).
+\]
+\textbf{Upper bound.} Adding $2^i$ increments the quotient above the low $i$ bits by one. The binary XOR of the old and new values is a run of ones starting at bit $i$. Gray encoding is linear under XOR and turns this run into a bit at its upper end and, if $i>0$, a bit at $i-1$. The same cost holds for subtraction when the result is nonnegative. Add the positive terms first and then subtract the negative ones. The triangle inequality gives the bound.
+
+\textbf{Attainment.} Choose a power of two $M>\max(a,P,N)$ and put $t=M+N-a$. The translated ranks are $M+N$ and $M+P$. Their XOR has precisely the isolated nonzero positions of the signed expansion. After the Gray transform each contributes two bits except for position zero, which contributes one. There is no cancellation. \hfill$\square$
+
+Different edges can attain their maxima at different offsets. The maximum over all pairs $(t,uv)$ still equals the largest of the edgewise maxima. In an additive layout a horizontal gap depends on $x$ alone, and a vertical gap on $y$ alone. Thus only $2(n-1)$ axis steps need checking.
+
+\head{A step one can check by hand}
+In the depth-seven certificate, $(49,0)$ and $(50,0)$ have ranks $100\,000\,429$ and $100\,005\,101$. The gap is
+\[
+ 4672=2^{12}+2^9+2^6 .
+\]
+The Gray words already differ at six sites at offset zero. Their XOR is $7520$. The formula proves that no offset makes this step worse.
+
+\head{Passing between depths}
+Restrict to any aligned smaller square and subtract its minimum rank. This preserves additivity, the hierarchy and all internal gaps. By the formula, the uniform bound is unchanged on those edges. Hence $C_{\rm add}$ is nondecreasing. An upper bound passes to smaller depths and a lower bound passes to larger ones.
+
+\pageTitle{02\quad STRUCTURE}{Why two trees describe every additive layout}
+At first sight each square could choose its own permutation of 100 children. Additivity forces a shared set of digits at each scale. The order of those digits can still vary from one coordinate block to the next.
+
+\head{The same sets occur in every block}
+Let $I,J$ be aligned coordinate intervals of length $10^j$. Normalise the $A$-values on $I$ by subtracting their minimum, and do the same for $B$ on $J$. Encode these sets by polynomials
+\[
+ P_I(z)=\sum_{x\in I}z^{A(x)-\min_I A},\qquad
+ Q_J(z)=\sum_{y\in J}z^{B(y)-\min_J B}.
+\]
+Because each rank in the square occurs once, with no gaps,
+\[
+ P_I(z)Q_J(z)=1+z+\cdots+z^{100^j-1}.
+\]
+Fix $J$ and cancel $Q_J$ in the integer polynomial ring. All $P_I$ at this scale are equal. Fixing $I$ gives the same conclusion for the other axis. Each axis separately has distinct values by injectivity of the rank map.
+
+\head{Reading a base-100 digit}
+At height $j\ge1$ the 100 child squares partition the parent interval into consecutive pieces of length $h=100^{j-1}$. Their starts, relative to the parent minimum, are exactly $0,h,\ldots,99h$. Pair each first-axis child with the second-axis child containing the minimum of $B$ on the parent block. It follows that the first-axis child minima differ from the parent axis minimum by multiples of $h$. Interchanging axes gives the other ten multiples.
+
+Divide these differences by $h$ to get two sets $X_j,Y_j$ of ten distinct digits each, both containing zero. The 100 ordinary sums
+\[
+ \{u+v:u\in X_j,\ v\in Y_j\}
+\]
+cover $[100]$ once each. Every normalised child contribution lies in $[h]$, since the other axis can contribute zero. Taking integer quotients by $h$ of the normalised parent contributions therefore recovers the digit sets. By cancellation above, they depend only on height.
+
+\head{Converse}
+For each axis choose a rooted tree of height $d$ with ten children at each internal node. At height $j$ put the ten digits of that axis in any order on its children. Follow the decimal coordinate from its most significant digit to its least significant one, using each digit as a child index. The labels on that path give the axis contribution in base 100.
+
+Adding the two contributions never produces a carry. Each rank digit selects exactly one pair of children. Recursion gives a bijection, and fixing the first $d-j$ spatial digits of both coordinates fixes a rank prefix with all $100^j$ suffixes available. This proves the converse and completes the description of the class. \hfill$\square$
+
+\pageTitle{03\quad UPPER BOUNDS}{Five explicit pairs of trees}
+The full constructions are in the companion archive. Each file stores a pair of trees with repeated subtrees shared. The files are the witnesses. Verification requires no optimisation routine or search history.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+File & Rules & Axis steps & Largest $F$\\
+\midrule
+\texttt{d1.txt}&2&18&3\\
+\texttt{d3.txt}&46&1\,998&4\\
+\texttt{d4.txt}&101&19\,998&5\\
+\texttt{d7.txt}&446&19\,999\,998&6\\
+\texttt{d8.txt}&1\,218&199\,999\,998&8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\head{The smallest witness}
+Read the following rows in spatial order. The rank of $(x,y)$ is entry $x$ of the first row plus entry $y$ of the second, with indexing from zero.
+\[
+\begin{array}{c|rrrrrrrrrr}
+ A &0&1&2&3&4&11&10&12&13&14\\
+ B &0&5&20&25&40&45&60&65&80&85
+\end{array}
+\]
+The sums cover $[100]$. The first row uses gaps $1,2,7$ and the second uses $5,15$. The maximum is three since $7=8-1$, $5=4+1$ and $15=16-1$.
+
+\head{Checking a larger file by induction}
+The header lists depth, first root, second root and rule count. Rules are numbered from zero. Each lists ten pairs $(u_i,c_i)$ in spatial order. Index $-1$ denotes the singleton path $(0)$. Every other child refers to an earlier rule. A height-$j$ rule concatenates the child paths after adding $u_i100^{j-1}$ to child $i$.
+
+Record the sequence of digit sets, first value, last value and a histogram of absolute gaps for each rule. Check that all children share the same sequence of sets and append the new digit set. Add the child histograms and one occurrence for each of the nine joins. With $L_i,R_i$ the unshifted first and last child values, the join gap is
+\[
+ \left|(u_{i+1}-u_i)100^{j-1}+L_{i+1}-R_i\right|.
+\]
+Check the paired root sequences by the 100-sums test on page 3. Applying $F$ to the two root histograms gives the table. The program \texttt{verify.py} implements this induction.
+
+As a cross-check, \texttt{expand.cpp} streams both paths in full. At depth seven the frequencies for $F=1,\ldots,6$ are
+\[
+ (5\,135\,989,\ 1\,330\,233,\ 4\,565\,564,\ 3\,462\,809,\ 2\,757\,494,\ 2\,747\,909).
+\]
+Multiply by $10^7$ for grid counts. These count edgewise maxima over offsets. They need not describe the histogram at any one offset.
+
+\pageTitle{04\quad LOWER BOUNDS}{Ruling out all orders of the children}
+Fix a proposed cost cap $c$ and depth $d$. The program \texttt{exclude.cpp} eliminates all possible digit schedules using necessary conditions. At both stages it may keep unrealizable candidates. Excluding every remaining candidate proves impossibility.
+
+\head{Which digits can occur?}
+Start both sets at $\{0\}$. Reject repeated sums and sums outside $[100]$. Let $s$ be the least missing sum. No new digit below $s$ can be added because its sum with zero is already covered. A representation of $s$ needs a new digit, so it must be $s+0$ or $0+s$. Branch on both choices subject to ten digits per side. This gives 14 ordered pairs, indexed from zero in lexicographic order of the sorted first set. The first set determines its partner by polynomial cancellation.
+
+Build schedules from low to high, choosing one pair per height. At the first height only, require $X_1<Y_1$ lexicographically. Transposing the whole square justifies this symmetry reduction.
+
+\head{Which joins are possible?}
+Start both axes with $R_0=\{g:0<g<100^d,\ F(g)\le c\}$. Enumerate signed expansions by skipping a bit or choosing either sign and skipping the next bit. Charge one for position zero and two for any higher position. A leading power $p$ has lower terms of absolute sum at most $p/3$ by non-adjacency. Thus $p<2\cdot100^d$ suffices.
+
+Write $D_j$ for the digit set of the chosen axis at height $j$. Remove the low digit by forming
+\[
+ R_j=\big\{k\in\mathbb Z_{>0}:100k+\delta\in R_{j-1}
+                   \text{ for some }\delta\in D_j-D_j\big\}.
+\]
+Orient a gap from lower to higher rank. Whenever the remaining prefixes differ they stay in that order, so their difference is positive. The removed digits give exactly a difference of the indicated form. Therefore any join between two child slots $a,b$ of a height-$j$ node (slots of size $100^{j-1}$) requires $|b-a|\in R_{j-1}$.
+
+The graph on $D_j$ with those allowed differences must have a Hamiltonian path, since the ten children occur in some linear order. Drop a schedule if either axis fails. The table gives the number of surviving prefixes after each height, before the endpoint test.
+
+\begin{center}
+\small
+\begin{tabular}{rr|rrrrrrrr}
+\toprule
+$c$&$d$&1&2&3&4&5&6&7&8\\
+\midrule
+2&1&0\\
+3&2&1&0\\
+4&4&7&80&18&4\\
+5&5&7&84&33&9&0\\
+6&8&7&98&1\,133&4\,763&9\,940&996&82&0\\
+7&8&7&98&1\,225&7\,221&22\,140&3\,673&500&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pageTitle{05\quad ENDPOINTS}{Endpoint tests eliminate the last schedules}
+A child must connect to its predecessor and successor using the two ends of a single traversal. Testing the joins independently loses that constraint. Remembering one more digit at each end suffices here.
+
+\head{A necessary endpoint relation}
+For each axis, let $E_j$ contain the pairs of first and last top digits allowed by the following test for a height-$j$ traversal. At height one use the endpoint pairs of all Hamiltonian paths in the preceding graph. At height $j\ge2$ each child must use a pair in $E_{j-1}$. When leaving child $a$ at digit $u$ and entering child $b$ at digit $v$, require
+\[
+ \big|100(b-a)+v-u\big|\in R_{j-2}.
+\]
+Indeed removing the lowest $j-2$ digits of that join leaves exactly these two leading digits on each side. They have different top digits. By induction every real traversal survives.
+
+For each starting child $f$, maintain states $(S,a,u)$ with visited children $S$, last child $a$ and exit digit $u$. Initialise $(\{f\},f,u)$ for every possible child exit. Append an unvisited $b$ whenever its pair $(v,w)\in E_{j-1}$ passes the join test, producing $(S\cup\{b\},b,w)$. For complete states insert $(f,a)$ into $E_j$. An empty relation rules out the schedule.
+
+\begin{center}
+\begin{tabular}{rlrr}
+\toprule
+Cap & Pair indices, low to high & First empty $X$ & First empty $Y$\\
+\midrule
+4 & $3,1,10,7$ &4&---\\
+4 & $3,4,10,0$ &---&4\\
+4 & $5,9,3,13$ &4&---\\
+4 & $5,12,3,6$ &---&4\\
+\midrule
+7 & $1,4,8,12,8,8,4,13$ &6&---\\
+7 & $2,4,8,11,8,8,7,13$ &8&6\\
+7 & $2,5,8,8,6,5,13,3$ &6&8\\
+\bottomrule
+\end{tabular}
+\end{center}
+A dash means that the axis survived this necessary test. Every row fails on at least one axis. The excluded caps give lower bounds $3,4,5,6,8$ at depths $1,2,4,5,8$, respectively. Monotonicity and the five witnesses on page 4 give all entries on page 1. \hfill$\square$
+
+\head{A second implementation}
+The Python check enumerates distinct signed powers including adjacent positions, with the largest sign positive. Every permitted non-adjacent expansion is included. The triangle inequality also makes every generated gap safe. The check recurses on the remaining children and their entry digits, deferring each choice of exit. For cap seven it starts with $247\,436$ positive gaps and reproduces all three eliminations. Both programs rely on the same mathematical reduction.
+
+\pageTitle{06\quad APPLICATION}{Data in the order of a tile}
+\textbf{Proposition (computer-assisted).} In the depth-seven witness, each aligned $10\times10$ tile can independently store at least 152 bits by permuting its $8\times8$ interior. Using whole bytes separately in each tile yields $20\,150\,006\,538\,755$ bytes. Every aligned decimal square keeps its original rank set, and all side neighbours have Gray distance at most six at every common nonnegative offset.
+
+\head{A sufficient condition}
+Write the ranks in one tile as $100q+v$, $v\in[100]$. Keep all 36 frame cells fixed. Every edge crossing between tiles is therefore unchanged. Applying the gap formula to $1,\ldots,99$ gives the set of differences of cost greater than six,
+\[
+ \mathcal B=\{43,45,51,53,75,77,83,85,86,87,89,90,91,93,99\}.
+\]
+As a separate check, take the maximum over starting integers $0,\ldots,255$. If addition carries beyond bit seven, bit seven must change because the gap is below 128. The higher carry only extends the top run of ones in the binary XOR, preserving the Gray distance. Otherwise higher bits cancel.
+
+Choose a reference permutation of the 64 interior values, then partition the interior cells into groups $S_i$. For a cell $p$, let $D(p)$ be the set of reference values in its group, or its singleton value on the frame. Test all 180 internal edges $pp'$ for
+\[
+   |v-v'|\notin\mathcal B\quad\text{for every }v\in D(p),\ v'\in D(p').
+\]
+Every simultaneous choice of within-group permutations is then safe. Distinct values ensure that these choices give exactly $M=\prod_i |S_i|!$ orders in this family. Each containing decimal square retains the same set of ranks, and the side-one condition is automatic.
+
+\head{How the certificates were found}
+Allowing a different starting order before grouping expands the search. We try legal exchanges of interior values, then grow groups in a chosen scan order, accepting additions that preserve the domain test. We perturb both the order of the scan and the reference values, sometimes accepting a lower score to explore other partitions. Only the final integer certificates enter the proof.
+
+\head{Writing and reading}
+Write $b=\lfloor\log_2 M\rfloor$. Interpret $b$ bits as an integer $z$. In each group, visit cells in row order, starting with a list of the group's reference values in that order. With $s$ values left, remove and write value number $z\bmod s$ (zero-based), then replace $z$ by $\lfloor z/s\rfloor$. The product of all divisors is $M$, so the final quotient vanishes. The inverse recovers the indices, hence the mixed-radix integer and all leading zeros. The byte codec uses $8\lfloor b/8\rfloor$ bits.
+
+\pageTitle{07\quad CERTIFICATE}{Counting a trillion tiles}
+A height-one rule supplies ten ordered digits. Starting at one root of \texttt{d7.txt}, give it weight one. At each of six levels, pass the weight of every rule to each of its ten children, counting repeated children separately. Merge equal ordered digit lists at the bottom. This gives 65 horizontal and 54 vertical lists, each axis carrying total weight $10^6$. For lists $X,Y$ of weights $m_X,m_Y$, the array $a_{10y+x}=X_x+Y_y$ therefore occurs $m_Xm_Y$ times.
+
+\head{The smallest certified family}
+The left panel gives local ranks before regrouping. The right panel shows a new reference order on the same tile. Values with the same colour and letter may be permuted freely. The grey frame is fixed. This is line 2565 of \texttt{groups.txt}, counting from one.
+\begin{center}
+\begin{tikzpicture}[x=.687cm,y=.687cm]
+\definecolor{gA}{HTML}{BCE4DC}
+\definecolor{gB}{HTML}{F6CC9F}
+\definecolor{gC}{HTML}{BDDAF8}
+\definecolor{gD}{HTML}{D6CEE9}
+\definecolor{gE}{HTML}{F6BFC4}
+\definecolor{gF}{HTML}{D9E9B5}
+\definecolor{gG}{HTML}{F4E79F}
+\definecolor{gH}{HTML}{CACACC}
+\definecolor{gI}{HTML}{F5DEE6}
+\definecolor{gJ}{HTML}{B1D1D0}
+\definecolor{gK}{HTML}{F0E5DC}
+\fill[black!11] (0,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (0.48,9.48) {47};
+\fill[black!11] (1,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (1.48,9.48) {20};
+\fill[black!11] (2,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (2.48,9.48) {21};
+\fill[black!11] (3,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (3.48,9.48) {22};
+\fill[black!11] (4,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (4.48,9.48) {23};
+\fill[black!11] (5,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (5.48,9.48) {24};
+\fill[black!11] (6,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (6.48,9.48) {45};
+\fill[black!11] (7,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (7.48,9.48) {48};
+\fill[black!11] (8,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (8.48,9.48) {49};
+\fill[black!11] (9,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (9.48,9.48) {46};
+\fill[black!11] (0,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (0.48,8.48) {32};
+\fill[tealblue!4] (1,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (1.48,8.48) {5};
+\fill[tealblue!4] (2,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (2.48,8.48) {6};
+\fill[tealblue!4] (3,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (3.48,8.48) {7};
+\fill[tealblue!4] (4,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (4.48,8.48) {8};
+\fill[tealblue!4] (5,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (5.48,8.48) {9};
+\fill[tealblue!4] (6,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (6.48,8.48) {30};
+\fill[tealblue!4] (7,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (7.48,8.48) {33};
+\fill[tealblue!4] (8,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (8.48,8.48) {34};
+\fill[black!11] (9,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (9.48,8.48) {31};
+\fill[black!11] (0,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (0.48,7.48) {42};
+\fill[tealblue!4] (1,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (1.48,7.48) {15};
+\fill[tealblue!4] (2,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (2.48,7.48) {16};
+\fill[tealblue!4] (3,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (3.48,7.48) {17};
+\fill[tealblue!4] (4,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (4.48,7.48) {18};
+\fill[tealblue!4] (5,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (5.48,7.48) {19};
+\fill[tealblue!4] (6,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (6.48,7.48) {40};
+\fill[tealblue!4] (7,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (7.48,7.48) {43};
+\fill[tealblue!4] (8,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (8.48,7.48) {44};
+\fill[black!11] (9,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (9.48,7.48) {41};
+\fill[black!11] (0,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (0.48,6.48) {82};
+\fill[tealblue!4] (1,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (1.48,6.48) {55};
+\fill[tealblue!4] (2,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (2.48,6.48) {56};
+\fill[tealblue!4] (3,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (3.48,6.48) {57};
+\fill[tealblue!4] (4,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (4.48,6.48) {58};
+\fill[tealblue!4] (5,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (5.48,6.48) {59};
+\fill[tealblue!4] (6,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (6.48,6.48) {80};
+\fill[tealblue!4] (7,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (7.48,6.48) {83};
+\fill[tealblue!4] (8,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (8.48,6.48) {84};
+\fill[black!11] (9,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (9.48,6.48) {81};
+\fill[black!11] (0,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (0.48,5.48) {27};
+\fill[tealblue!4] (1,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (1.48,5.48) {0};
+\fill[tealblue!4] (2,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (2.48,5.48) {1};
+\fill[tealblue!4] (3,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (3.48,5.48) {2};
+\fill[tealblue!4] (4,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (4.48,5.48) {3};
+\fill[tealblue!4] (5,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (5.48,5.48) {4};
+\fill[tealblue!4] (6,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (6.48,5.48) {25};
+\fill[tealblue!4] (7,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (7.48,5.48) {28};
+\fill[tealblue!4] (8,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (8.48,5.48) {29};
+\fill[black!11] (9,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (9.48,5.48) {26};
+\fill[black!11] (0,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (0.48,4.48) {77};
+\fill[tealblue!4] (1,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (1.48,4.48) {50};
+\fill[tealblue!4] (2,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (2.48,4.48) {51};
+\fill[tealblue!4] (3,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (3.48,4.48) {52};
+\fill[tealblue!4] (4,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (4.48,4.48) {53};
+\fill[tealblue!4] (5,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (5.48,4.48) {54};
+\fill[tealblue!4] (6,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (6.48,4.48) {75};
+\fill[tealblue!4] (7,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (7.48,4.48) {78};
+\fill[tealblue!4] (8,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (8.48,4.48) {79};
+\fill[black!11] (9,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (9.48,4.48) {76};
+\fill[black!11] (0,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (0.48,3.48) {87};
+\fill[tealblue!4] (1,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (1.48,3.48) {60};
+\fill[tealblue!4] (2,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (2.48,3.48) {61};
+\fill[tealblue!4] (3,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (3.48,3.48) {62};
+\fill[tealblue!4] (4,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (4.48,3.48) {63};
+\fill[tealblue!4] (5,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (5.48,3.48) {64};
+\fill[tealblue!4] (6,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (6.48,3.48) {85};
+\fill[tealblue!4] (7,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (7.48,3.48) {88};
+\fill[tealblue!4] (8,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (8.48,3.48) {89};
+\fill[black!11] (9,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (9.48,3.48) {86};
+\fill[black!11] (0,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (0.48,2.48) {92};
+\fill[tealblue!4] (1,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (1.48,2.48) {65};
+\fill[tealblue!4] (2,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (2.48,2.48) {66};
+\fill[tealblue!4] (3,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (3.48,2.48) {67};
+\fill[tealblue!4] (4,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (4.48,2.48) {68};
+\fill[tealblue!4] (5,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (5.48,2.48) {69};
+\fill[tealblue!4] (6,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (6.48,2.48) {90};
+\fill[tealblue!4] (7,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (7.48,2.48) {93};
+\fill[tealblue!4] (8,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (8.48,2.48) {94};
+\fill[black!11] (9,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (9.48,2.48) {91};
+\fill[black!11] (0,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (0.48,1.48) {97};
+\fill[tealblue!4] (1,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (1.48,1.48) {70};
+\fill[tealblue!4] (2,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (2.48,1.48) {71};
+\fill[tealblue!4] (3,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (3.48,1.48) {72};
+\fill[tealblue!4] (4,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (4.48,1.48) {73};
+\fill[tealblue!4] (5,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (5.48,1.48) {74};
+\fill[tealblue!4] (6,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (6.48,1.48) {95};
+\fill[tealblue!4] (7,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (7.48,1.48) {98};
+\fill[tealblue!4] (8,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (8.48,1.48) {99};
+\fill[black!11] (9,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (9.48,1.48) {96};
+\fill[black!11] (0,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (0.48,0.48) {37};
+\fill[black!11] (1,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (1.48,0.48) {10};
+\fill[black!11] (2,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (2.48,0.48) {11};
+\fill[black!11] (3,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (3.48,0.48) {12};
+\fill[black!11] (4,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (4.48,0.48) {13};
+\fill[black!11] (5,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (5.48,0.48) {14};
+\fill[black!11] (6,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (6.48,0.48) {35};
+\fill[black!11] (7,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (7.48,0.48) {38};
+\fill[black!11] (8,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (8.48,0.48) {39};
+\fill[black!11] (9,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (9.48,0.48) {36};
+\fill[black!11] (11,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (11.48,9.48) {47};
+\fill[black!11] (12,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (12.48,9.48) {20};
+\fill[black!11] (13,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (13.48,9.48) {21};
+\fill[black!11] (14,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (14.48,9.48) {22};
+\fill[black!11] (15,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (15.48,9.48) {23};
+\fill[black!11] (16,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (16.48,9.48) {24};
+\fill[black!11] (17,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (17.48,9.48) {45};
+\fill[black!11] (18,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (18.48,9.48) {48};
+\fill[black!11] (19,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (19.48,9.48) {49};
+\fill[black!11] (20,9) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (20.48,9.48) {46};
+\fill[black!11] (11,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (11.48,8.48) {32};
+\fill[gB] (12,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (12.48,8.48) {3\raisebox{2pt}{\tiny B}};
+\fill[gB] (13,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (13.48,8.48) {0\raisebox{2pt}{\tiny B}};
+\fill[gB] (14,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (14.48,8.48) {33\raisebox{2pt}{\tiny B}};
+\fill[gB] (15,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (15.48,8.48) {4\raisebox{2pt}{\tiny B}};
+\fill[gB] (16,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (16.48,8.48) {6\raisebox{2pt}{\tiny B}};
+\fill[gD] (17,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (17.48,8.48) {19\raisebox{2pt}{\tiny D}};
+\fill[gD] (18,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (18.48,8.48) {28\raisebox{2pt}{\tiny D}};
+\fill[gC] (19,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (19.48,8.48) {54\raisebox{2pt}{\tiny C}};
+\fill[black!11] (20,8) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (20.48,8.48) {31};
+\fill[black!11] (11,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (11.48,7.48) {42};
+\fill[gB] (12,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (12.48,7.48) {9\raisebox{2pt}{\tiny B}};
+\fill[gB] (13,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (13.48,7.48) {2\raisebox{2pt}{\tiny B}};
+\fill[gB] (14,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (14.48,7.48) {8\raisebox{2pt}{\tiny B}};
+\fill[gB] (15,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (15.48,7.48) {7\raisebox{2pt}{\tiny B}};
+\fill[gB] (16,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (16.48,7.48) {5\raisebox{2pt}{\tiny B}};
+\fill[gD] (17,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (17.48,7.48) {17\raisebox{2pt}{\tiny D}};
+\fill[gB] (18,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (18.48,7.48) {18\raisebox{2pt}{\tiny B}};
+\fill[gD] (19,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (19.48,7.48) {40\raisebox{2pt}{\tiny D}};
+\fill[black!11] (20,7) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (20.48,7.48) {41};
+\fill[black!11] (11,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (11.48,6.48) {82};
+\fill[gD] (12,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (12.48,6.48) {30\raisebox{2pt}{\tiny D}};
+\fill[gD] (13,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (13.48,6.48) {74\raisebox{2pt}{\tiny D}};
+\fill[gD] (14,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (14.48,6.48) {34\raisebox{2pt}{\tiny D}};
+\fill[gB] (15,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (15.48,6.48) {1\raisebox{2pt}{\tiny B}};
+\fill[gD] (16,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (16.48,6.48) {25\raisebox{2pt}{\tiny D}};
+\fill[gC] (17,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (17.48,6.48) {55\raisebox{2pt}{\tiny C}};
+\fill[gD] (18,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (18.48,6.48) {16\raisebox{2pt}{\tiny D}};
+\fill[gC] (19,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (19.48,6.48) {53\raisebox{2pt}{\tiny C}};
+\fill[black!11] (20,6) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (20.48,6.48) {81};
+\fill[black!11] (11,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (11.48,5.48) {27};
+\fill[gC] (12,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (12.48,5.48) {57\raisebox{2pt}{\tiny C}};
+\fill[gC] (13,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (13.48,5.48) {51\raisebox{2pt}{\tiny C}};
+\fill[gC] (14,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (14.48,5.48) {56\raisebox{2pt}{\tiny C}};
+\fill[gD] (15,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (15.48,5.48) {15\raisebox{2pt}{\tiny D}};
+\fill[gC] (16,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (16.48,5.48) {50\raisebox{2pt}{\tiny C}};
+\fill[gA] (17,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (17.48,5.48) {80\raisebox{2pt}{\tiny A}};
+\fill[gC] (18,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (18.48,5.48) {52\raisebox{2pt}{\tiny C}};
+\fill[gC] (19,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (19.48,5.48) {44\raisebox{2pt}{\tiny C}};
+\fill[black!11] (20,5) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (20.48,5.48) {26};
+\fill[black!11] (11,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (11.48,4.48) {77};
+\fill[gA] (12,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (12.48,4.48) {71\raisebox{2pt}{\tiny A}};
+\fill[gA] (13,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (13.48,4.48) {78\raisebox{2pt}{\tiny A}};
+\fill[gA] (14,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (14.48,4.48) {69\raisebox{2pt}{\tiny A}};
+\fill[gC] (15,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (15.48,4.48) {65\raisebox{2pt}{\tiny C}};
+\fill[gA] (16,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (16.48,4.48) {59\raisebox{2pt}{\tiny A}};
+\fill[gC] (17,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (17.48,4.48) {43\raisebox{2pt}{\tiny C}};
+\fill[gA] (18,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (18.48,4.48) {64\raisebox{2pt}{\tiny A}};
+\fill[gA] (19,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (19.48,4.48) {60\raisebox{2pt}{\tiny A}};
+\fill[black!11] (20,4) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (20.48,4.48) {76};
+\fill[black!11] (11,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (11.48,3.48) {87};
+\fill[gA] (12,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (12.48,3.48) {73\raisebox{2pt}{\tiny A}};
+\fill[gA] (13,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (13.48,3.48) {75\raisebox{2pt}{\tiny A}};
+\fill[gA] (14,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (14.48,3.48) {68\raisebox{2pt}{\tiny A}};
+\fill[gA] (15,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (15.48,3.48) {72\raisebox{2pt}{\tiny A}};
+\fill[gA] (16,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (16.48,3.48) {79\raisebox{2pt}{\tiny A}};
+\fill[gC] (17,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (17.48,3.48) {63\raisebox{2pt}{\tiny C}};
+\fill[gA] (18,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (18.48,3.48) {61\raisebox{2pt}{\tiny A}};
+\fill[gA] (19,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (19.48,3.48) {58\raisebox{2pt}{\tiny A}};
+\fill[black!11] (20,3) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (20.48,3.48) {86};
+\fill[black!11] (11,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (11.48,2.48) {92};
+\fill[gE] (12,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (12.48,2.48) {89\raisebox{2pt}{\tiny E}};
+\fill[gE] (13,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (13.48,2.48) {98\raisebox{2pt}{\tiny E}};
+\fill[gA] (14,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (14.48,2.48) {67\raisebox{2pt}{\tiny A}};
+\fill[gE] (15,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (15.48,2.48) {95\raisebox{2pt}{\tiny E}};
+\fill[gE] (16,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (16.48,2.48) {99\raisebox{2pt}{\tiny E}};
+\fill[gA] (17,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (17.48,2.48) {90\raisebox{2pt}{\tiny A}};
+\fill[gA] (18,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (18.48,2.48) {70\raisebox{2pt}{\tiny A}};
+\fill[gA] (19,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (19.48,2.48) {66\raisebox{2pt}{\tiny A}};
+\fill[black!11] (20,2) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (20.48,2.48) {91};
+\fill[black!11] (11,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (11.48,1.48) {97};
+\fill[gG] (12,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (12.48,1.48) {88\raisebox{2pt}{\tiny G}};
+\fill[gF] (13,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (13.48,1.48) {83\raisebox{2pt}{\tiny F}};
+\fill[gA] (14,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (14.48,1.48) {84\raisebox{2pt}{\tiny A}};
+\fill[gF] (15,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (15.48,1.48) {85\raisebox{2pt}{\tiny F}};
+\fill[gG] (16,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (16.48,1.48) {29\raisebox{2pt}{\tiny G}};
+\fill[gE] (17,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (17.48,1.48) {93\raisebox{2pt}{\tiny E}};
+\fill[gA] (18,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (18.48,1.48) {62\raisebox{2pt}{\tiny A}};
+\fill[gE] (19,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (19.48,1.48) {94\raisebox{2pt}{\tiny E}};
+\fill[black!11] (20,1) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (20.48,1.48) {96};
+\fill[black!11] (11,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (11.48,0.48) {37};
+\fill[black!11] (12,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (12.48,0.48) {10};
+\fill[black!11] (13,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (13.48,0.48) {11};
+\fill[black!11] (14,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (14.48,0.48) {12};
+\fill[black!11] (15,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (15.48,0.48) {13};
+\fill[black!11] (16,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (16.48,0.48) {14};
+\fill[black!11] (17,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (17.48,0.48) {35};
+\fill[black!11] (18,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (18.48,0.48) {38};
+\fill[black!11] (19,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (19.48,0.48) {39};
+\fill[black!11] (20,0) rectangle +(0.97,0.97);
+\node[font=\sffamily\small,inner sep=0pt] at (20.48,0.48) {36};
+\end{tikzpicture}
+\end{center}
+The group sizes in alphabetic order are $20, 12, 12, 10, 6, 2, 2$. Their factorials give
+\[
+  2^{152}\le M_{\min}=20!\cdot 12!\cdot 12!\cdot 10!\cdot 6!\cdot 2!\cdot 2! <2^{153}.
+\]
+\head{From local groups to the full catalogue}
+The verifier checks $3\,510\cdot180=631\,800$ edge conditions. With $b_{XY}=\lfloor\log_2 M_{XY}\rfloor$, exact integer arithmetic gives
+\[
+ 152\le b_{XY}\le 203,\qquad
+ \sum_{X,Y}m_Xm_Y b_{XY}=164\,836\,402\,861\,933.
+\]
+Taking complete bytes separately in each tile gives
+\[
+ \sum_{X,Y}m_Xm_Y\left\lfloor b_{XY}/8\right\rfloor
+ =\boxed{20\,150\,006\,538\,755\ \text{bytes}}.\qquad\square
+\]
+The reader needs the tile coordinates, offset and certificates. This is an achievable payload in an arrangement of $10^{14}$ distinct labels. The certificate specifies how to store a message. The message itself must still be recorded. No error correction is assumed.
+
+\pageTitle{08\quad CONTEXT}{Related work and reproducibility}
+\head{Which restrictions matter?}
+Chan [1] maps neighbours on a two-dimensional grid to vertices at distance at most two in a hypercube of minimum dimension. Here the labels are prescribed by shifted ranks, and each aligned decimal square must occupy an interval. An arbitrary embedding need not transport those intervals or work for later offsets.
+
+The separability problem studied by van Zanten and Suparta [2] relates cyclic list distance to Hamming distance in standard Gray codes. Section 1 fixes an integer gap, maximises over starting ranks without wraparound, and uses the resulting cost on every edge. We make no priority claim for the gap identity.
+
+The digit pairs in Section 2 are two-component sum systems. Huxley, Lettington and Schmidt [3] describe these via joint ordered factorisations. Our enumeration uses only the case of two sets of size ten. The additional question is whether one can order the digits at every node while keeping all joins below a prescribed cost.
+
+Buzaglo and Yaakobi [4] study constrained permutations for rank modulation. Their neighbouring symbols are constrained in a linear order. Section 6 uses the square grid, a fixed frame and a forbidden set of differences induced by the shifted Gray code.
+
+\head{Reproducing the checks}
+Unpack the companion archive. Run \texttt{python3 -B reproduce.py} with Python 3.10 or newer. The script checks all upper bounds by induction, reruns the lower-bound search, verifies the tile domains and counts, and compares the output with saved transcripts. The C++ checks and the optional search for new partitions are described in \texttt{README.md}. The heuristic search is unnecessary for verification.
+
+\head{References}
+{\small
+[1] M. Y. Chan. \href{https://doi.org/10.1137/0220052}{Embedding of grids into optimal hypercubes}. \emph{SIAM Journal on Computing} 20 (1991), 834--864.\par
+[2] A. J. van Zanten and I. N. Suparta. \href{https://doi.org/10.1109/TIT.2002.807305}{The separability of standard cyclic $N$-ary Gray codes}. \emph{IEEE Transactions on Information Theory} 49 (2003).\par
+[3] M. N. Huxley, M. C. Lettington and K. M. Schmidt. \href{https://arxiv.org/abs/1712.05195}{On the structure of additive systems of integers}. arXiv:1712.05195 (2017).\par
+[4] S. Buzaglo and E. Yaakobi. \href{https://doi.org/10.1109/TIT.2016.2519400}{On the capacity of constrained permutation codes for rank modulation}. \emph{IEEE Transactions on Information Theory} 62 (2016).\par}
+
+\medskip
+{\footnotesize\sffamily\color{note}Project initiated by Mykyta Yakunin. ChatGPT developed the arguments, code and draft. Both lower-bound programs share the mathematical reduction. Independent review and priority assessment remain open.\par}
+\end{document}
