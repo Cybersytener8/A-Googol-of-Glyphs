@@ -1,0 +1,237 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,booktabs,tikz,fancyhdr}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{deep}{HTML}{075360}
+\definecolor{tealblue}{HTML}{006E70}
+\definecolor{pale}{HTML}{E4F3F0}
+\definecolor{soft}{HTML}{92B5BF}
+\definecolor{note}{HTML}{465D6E}
+\definecolor{rust}{HTML}{A43C1D}
+\usepackage[colorlinks=true,urlcolor=tealblue,citecolor=tealblue,linkcolor=tealblue,
+ pdftitle={Six Gray changes on a quintillion cells},
+ pdfauthor={A Googol of Glyphs project},pdfsubject={Research note on binary grid labels}]{hyperref}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{deep}#1}\par\nobreak}
+\newcommand{\pageTitle}[2]{\newpage\pdfbookmark[1]{#2}{part\thepage}%
+ {\sffamily\small\bfseries\color{tealblue}#1\par}\vspace{2pt}%
+ {\sffamily\bfseries\LARGE #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip{\small\sffamily\color{note}\textbf{\color{tealblue}Figure #1.}\enspace #2\par}}
+\newcommand{\repo}{https://github.com/Cybersytener8/A-Googol-of-Glyphs}
+\newcommand{\viewrank}[2]{\href{https://cybersytener8.github.io/A-Googol-of-Glyphs/\#r=#1}{#2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{note}TEN GOOGOLS\enspace / \enspace A GOOGOL OF GLYPHS}
+\fancyhead[R]{\small\sffamily\color{note}MATHEMATICAL ART\enspace / \enspace 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Working draft\enspace $\cdot$\enspace Gray hierarchy\enspace $\cdot$\enspace 20 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
+\linespread{1.085}\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont Six Gray changes on a quintillion cells\par}
+{\Large\sffamily\color{deep}Two free levels of a decimal hierarchy\par}
+{\sffamily A Googol of Glyphs\enspace $\cdot$\enspace Working draft for Mykyta Yakunin\par}
+
+A square has a billion rows and a billion columns. Every cell receives a different integer from zero through $10^{18}-1$. Moving to any side neighbour changes at most six bits of the reflected Gray code. This remains true after renumbering the catalogue from any nonnegative integer. The following construction preserves all nine decimal zoom levels.
+
+\head{Problem}
+Write $[n]=\{0,\ldots,n-1\}$. At depth $d$, a layout is a bijection $r:[10^d]^2\to[100^d]$. Every square of side $10^j$ starting at two multiples of $10^j$ must receive a consecutive interval of ranks, for $0\le j\le d$. Use $G(s)=s\mathbin{\mathrm{xor}}\lfloor s/2\rfloor$, without wraparound. The worst cost is
+\[
+  \max_{uv,\,t\in\mathbb Z_{\ge0}} d_H\big(G(t+r(u)), G(t+r(v))\big)
+\]
+over side-neighbour pairs $uv$ and common offsets $t$. Words are padded with leading zeros.
+
+For $d\ge2$, call a square of side 100 a block and a square of side 10 a tile. Write $C_2(d)$ for the least worst cost subject to
+\[
+ \left\lfloor r(x,y)/10^4\right\rfloor =
+ A\big(\lfloor x/100\rfloor\big)+B\big(\lfloor y/100\rfloor\big).
+\]
+The two levels inside a block are free subject to the interval requirement.
+
+\medskip
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{5pt}
+\textbf{Theorem (computer-assisted).}
+\[
+ C_2(d)=6\quad(6\le d\le9),\qquad C_2(d)\ge8\quad(d\ge10).
+\]
+At depth nine, over $67.59\%$ of edges in the construction have cost at most two for every offset. At any fixed offset the mean cost is less than $2.827$.\par\vspace{5pt}}}
+
+\head{What changed}
+With additive \emph{tile} numbers the \href{\repo/blob/main/research/zoom/junction/gray-junction.pdf}{preceding note} proved a lower bound of eight at depth nine. The new layout uses additive \emph{block} numbers. It allows the tile order inside a block to depend on both coordinates. The six-bit upper bound applies also to unrestricted hierarchical layouts. Their optimum at depth nine remains open here.
+
+\pageTitle{01\quad REDUCTION}{The last two digits can repair a tile step}
+\head{A test that covers every offset}
+Let $w(g)$ be the number of nonzero digits in the non-adjacent signed binary expansion of $g>0$. Output zero on even inputs. On odd inputs output $+1$ or $-1$ according as the residue modulo four is one or three. Subtract the digit, halve and repeat. Nonzero digits are isolated since the next input is even. The exact worst cost over offsets of a pair of absolute gap $g$ is
+\[
+ F(g)=2w(g)-(g\bmod 2).
+\]
+Indeed a step of size $2^i$ flips a run of binary bits starting at $i$. The Gray transform of this run has a bit at the high end and one at $i-1$ if $i>0$. Apply the positive terms first and the negative terms second to obtain the upper bound. Write $g=P-N$ using the two digit masks. Given smaller rank $a$, take a power of two $M>\max(a,P,N)$ and offset $M+N-a$. The two ranks become $M+N,M+P$. Their XOR has isolated ones, so the Gray contributions do not cancel. This proves equality as in the \href{\repo/blob/main/research/zoom/shift/gray-shift.pdf}{offset note}.
+
+\head{Three scales}
+At depth nine write $r=10^4R+100p+\ell$. The first seven levels give the block number $R$. A permutation $p$ of $[100]$ inside each block gives the tile number $T=100R+p$. A second permutation $\ell$ of $[100]$ inside each tile completes the layout.
+
+For a signed difference $g$ of tile numbers, define
+\[
+ D(g)=\{a\in\mathbb Z: |a|\le12,\quad w(|100g+4a|)\le3\}.
+\]
+For a repeated tile beyond the outer boundary use $D(0)=\{0\}$. If the low labels differ by $4a$ for $a\in D(g)$, the full gap costs at most six. Write $m(g)$ for the member of $D(g)$ of least absolute value, preferring the smaller integer on a tie.
+
+\head{The local compatibility test}
+Around a junction of four tiles write $t,b$ for the rightward tile differences at top and bottom, and $l,r'$ for the downward differences at left and right. We require
+\[
+ \big(D(t)+D(r')\big)\ \cap\ \big(D(l)+D(b)\big)\ne\varnothing ,
+\]
+where plus denotes sums of sets. The two paths from the northwest tile to the southeast tile must agree. A common sum gives four integer potentials, starting with zero in the northwest and taking the two first steps in the northeast and southwest. Their span is at most 24 because any two corners are at most two edges apart. Subtract their minimum to put all four in $[25]$. When $t=b$ and $l=r'$, choose the preferred steps $m(t)$ and $m(l)$ on both paths.
+
+\pageTitle{02\quad BLOCK NUMBERS}{Two trees with endpoint labels}
+The file \texttt{trees.txt} gives two paths of length $10^7$. At each position a path returns its contribution to $R$ and two small labels. The horizontal labels $(L,U)$ are used on the left and right sides of a block. The vertical labels $(V,W)$ are used at the top and bottom. They obey
+\[
+ L,U\in[35],\quad |U-L|\in\{2,18\},\qquad
+ V,W\in[32],\quad |W-V|\in\{1,5,9,23\}.
+\]
+
+\head{Checking the trees}
+The header gives depth, two root indices and rule count. Each of the 1\,381 rules, indexed from zero, lists ten pairs of a digit and a child index in spatial order. A negative index $i$ represents a singleton with contribution zero and endpoint labels $\operatorname{divmod}(-1-i,100)$. Other indices point to earlier rules. At height $j$, concatenate the ten child paths, adding each digit times $100^{j-1}$ to the corresponding contributions.
+
+At each height, check that all nodes on one axis share a sorted digit set and that the 100 ordinary paired sums from the two sets give $[100]$ exactly once. Consequently each base-100 digit selects a unique pair of children, with no carry. The sum $R$ is bijective and each aligned square of blocks receives a consecutive interval.
+
+For each consecutive pair of axis entries, let $s$ denote the signed step of the contribution. Let $u$ be the exit label of the first entry and $v$ the entry label of the next. Check
+\[
+              g=100s+v-u,\qquad D(g)\ne\varnothing .
+\]
+The verifier records the first and last entries of every path. It combines child histograms and checks the nine joins per rule. This covers all $9\,999\,999$ steps on each axis. There are 51 distinct $g$ on the first axis and 68 on the second.
+
+\head{The perimeter rule}
+In each block the corner tile numbers relative to $100R$ are
+\[
+ \begin{pmatrix}
+ 16+L+V & 16+U+V\\
+ 16+L+W & 16+U+W
+ \end{pmatrix}.
+\]
+From a corner of value $c$, take $c+4k$ along the vertical side and $c-4k$ along the horizontal side for $k=1,\ldots,4$. All entries are in $[100]$. The four corners have distinct residues modulo four since the horizontal difference is two modulo four and the vertical one is odd. Thus all 36 perimeter labels are distinct. The increments agree on facing sides, so the signed tile step across the entire block seam is precisely the $g$ checked above.
+
+\pageTitle{03\quad TILE ORDERS}{From 348 patterns to every block}
+\head{The interior certificate}
+The two paths use 83 horizontal and 139 vertical label pairs. For every combination compute
+\[
+ z=16+L+V,\qquad x=U-L,\qquad y=W-V.
+\]
+These give 1\,320 distinct triples. Reflect each axis with a negative difference. In the resulting orientation the key is
+\[
+ \big(z+\min(0,x)+\min(0,y),\ |x|,\ |y|\big).
+\]
+There are 348 keys. Each row of \texttt{patterns.txt} gives a key followed by the 64 interior entries in row order. Complete the perimeter, then undo the reflections. The verifier checks that each resulting board is a permutation of $[100]$ and has the prescribed perimeter. For each of its 81 internal junctions it checks the compatibility test on page 2 and $|m(g)|\le11$ for each incident step. This covers $106\,920$ junctions before deduplication.
+
+\head{Junctions on block boundaries}
+Along a vertical block boundary the two horizontal steps agree. The two vertical steps agree as well, since both facing perimeters use the same increments and the same vertical label difference. At a crossing of block boundaries both pairs agree by separability of the labels. Horizontal boundaries are symmetric. At the grid boundary repeat the nearest tile for virtual neighbours. The missing direction then has step zero.
+
+The steps along a perimeter belong to $\{\pm4\}$ together with the signed endpoint differences on that axis. All admit correction zero. Across a block seam the tree check supplies the correction. Thus every boundary junction admits the preferred steps on both paths. Including virtual cases, the checker tests 4\,522 such tuples.
+
+\head{An example across a block seam}
+The two cells $(99,0)$ and $(100,0)$ have ranks $4\,500$ and $13\,700$. Their gap is
+\[
+ 9\,200=2^{13}+2^{10}-2^4.
+\]
+The Gray words differ in exactly six positions at offset zero. The gap formula shows that no offset increases this cost.
+
+The ten facing tile pairs at this seam have the same signed difference. Read each row from the top of the interface to the bottom.
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Left tile $T$ & 45 & 49 & 53 & 57 & 61 & 52 & 48 & 44 & 40 & 36\\
+Right tile $T$ & 137 & 141 & 145 & 149 & 153 & 144 & 140 & 136 & 132 & 128\\
+\midrule
+\textcolor{tealblue}{Difference} & 92 & 92 & 92 & 92 & 92 & 92 & 92 & 92 & 92 & 92\\
+\bottomrule
+\end{tabular}
+\end{center}
+The next step assigns the 100 low labels in each tile. A corner can need a different correction from the other positions on its side.
+
+\pageTitle{04\quad CELL ORDERS}{Filling a tile from four junctions}
+Each tile consists of four $5\times5$ quadrants, one for each corner. A junction of tile lines $(p,q)$ has colour $c=(p\bmod2)+2(q\bmod2)$. All four quadrants meeting there use $\ell=4z+c$ for $z\in[25]$. Each tile has all four colours. Measure local coordinates $u,v\in[5]$ from the junction into each quadrant.
+
+\head{Corners and arms}
+Use the four normalised potentials from page 2 for $z$ at $(0,0)$. For each arm across which the signed tile gap is $g$, match pairs $z,z+m(g)$ on the respective sides. Fill distances $4,1,2,3$ from the junction in that order. At each distance do the two rightward matches first, then the two downward matches. Use the smallest first value with both values in $[25]$ and unused on their respective sides. Rightward matches have $u=0$ and downward matches have $v=0$.
+
+The initial overlap has $25-|m(g)|$ candidates. For a given arm the two corners exclude at most two candidates and the perpendicular arms exclude at most eight. If $|m(g)|\le11$, at least four choices remain before accounting for this arm's own matches. At magnitude 12 the junction is on a block boundary, and both corners already match with the preferred correction. They exclude at most one candidate together. Again at least four remain. Earlier matches of the same arm each remove just one more candidate. Thus all arms can be filled.
+
+Place each quadrant's 16 unused values in increasing order, scanning $v=1,\ldots,4$ with $u=1,\ldots,4$ inside. Each tile now has every low label exactly once. Fixing a block or tile fixes the corresponding rank prefix, as required.
+
+\head{Three kinds of neighbour}
+\textbf{Across tiles.} The colour agrees across the interface. Every correction belongs to $D(g)$, both at the corner and on the arm. The full gap costs at most six.
+
+\textbf{Within one quadrant.} The gap is $4k$, $1\le k\le24$. Four non-adjacent signed digits require magnitude at least $64-16-4-1=43$. Thus $w(k)\le3$.
+
+\textbf{Across a tile midline.} Opposing interior values have the same index in two lists obtained by deleting nine entries from $[25]$. They differ by at most nine. At an outer endpoint of the midline the two junctions use the same interface step and side. Both choose the first available value from the same overlap at distance four, after at most four exclusions from corners and the first perpendicular matches. Hence the difference in $z$ is at most nine everywhere. The gap in $\ell$ is at most $4\cdot9+3=39<43$. This proves the upper bound. \hfill$\square$
+
+\pageTitle{05\quad EXCLUSION}{Why two free levels reach a limit}
+\head{Necessary block gaps}
+For a block number difference $q>0$, touching cells have absolute gap $g$ with $|g-10^4q|\le9\,999$. A cost cap $2r+1$ implies that removing the signed units digit leaves a sum $s$ of at most $r$ non-adjacent signed powers, with $|s-10^4q|\le10^4$. Enumerate these sums including zero, using powers from 2 through $2^{\operatorname{bitlength}(100^d)}$. The highest sign is positive and lower terms have total magnitude at most a third of the leading power. This covers every possible gap and gives a superset $R_0$ of allowed $q$.
+
+\head{The finite test}
+We use the structure theorem and necessary tests in the \href{\repo/blob/main/research/zoom/additive/gray-additive.pdf}{additive note, pages 3, 5 and 6}. In brief, normalise the axis contributions on any aligned coordinate interval by subtracting their minimum. Their two generating polynomials multiply to $1+z+\cdots+z^{100^j-1}$ at block height $j$. Cancelling one fixed factor shows that the opposite set is the same on every interval. The child minima lie at multiples of $100^{j-1}$ because the child intervals partition the parent. Thus each height uses a pair of ten-digit sets with 100 distinct sums in $[100]$.
+
+Starting both sets at zero, branch by assigning the first missing sum to one side or the other. A smaller new digit would duplicate its sum with zero. This gives 14 ordered pairs. Transpose once to halve the first choices. Process digits from low to high. On either axis the digit set $S_j$ needs a Hamiltonian path with absolute differences in $R_{j-1}$. Stripping a digit gives
+\[
+ R_j=\{k\in\mathbb Z_{>0}:100k+\delta\in R_{j-1},\ \delta\in S_j-S_j\}.
+\]
+Retain endpoint pairs of the paths. At subsequent heights join child $a$ exiting at $u$ to child $b$ entering at $v$ only if $|100(b-a)+v-u|\in R_{j-2}$. For each start, extend visited subsets by unused children using their retained entry and exit pairs. Every actual traversal survives by induction. An empty relation on either axis excludes the schedule.
+
+\begin{center}
+\begin{tabular}{rrlr}
+\toprule
+$d$ & Cap & Prefixes surviving path tests & After endpoints\\
+\midrule
+6&5& $7,28,29,1$ &0\\
+10&7& $7,98,1295,6146,17244,8285,472,6$ &0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Restricting to an aligned subsquare and subtracting the minimum preserves gaps and additive block numbering. Hence $C_2$ is nondecreasing. The two exclusions and the depth-nine witness prove the theorem. \hfill$\square$
+
+\pageTitle{06\quad AUDIT}{Counting edges without expanding the grid}
+\head{What the frequencies measure}
+For each edge, take its largest cost over all offsets before counting. An edge may have smaller cost at a specific offset. The following frequencies therefore give simultaneous upper bounds on the number of edges above any threshold for every common offset.
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+Worst cost & Number of edges & Share\\
+\midrule
+1 & $86\,695\,598\,017\,026\,983$ & $4.33\%$\\
+2 & $1\,265\,273\,682\,941\,924\,625$ & $63.26\%$\\
+3 & $11\,835\,520\,771\,629\,781$ & $0.59\%$\\
+4 & $407\,376\,900\,135\,792\,743$ & $20.37\%$\\
+5 & $1\,468\,881\,211\,343\,236$ & $0.07\%$\\
+6 & $227\,349\,414\,922\,282\,632$ & $11.37\%$\\
+\midrule
+Total & $1\,999\,999\,998\,000\,000\,000$ & $100\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The sum of the edgewise maxima is $5\,653\,698\,022\,349\,348\,520$. The mean of these maxima is about $2.82685$. Percentages are rounded individually.
+
+\head{Reproduction}
+The \href{\repo/tree/main/research/zoom/depth9}{companion directory} includes the two data files, address reader and expected outputs. The data occupy $162\,260$ bytes as text. Their separate XZ streams total $27\,708$ bytes in our test. These sizes exclude the reader and the graphic template.
+
+\texttt{verify.py} checks the two trees, reflected boards, compatible junctions and midlines. \texttt{pool.py} and \texttt{exclude.cpp} perform the two lower-bound tests. These establish the cost theorem independently of the histogram.
+
+\texttt{audit.py} streams both coordinate paths, recording the endpoint labels and incoming and outgoing seam steps. For each tile retain only the seam steps touching it. The product of horizontal and vertical multiplicities counts each combination. Four local junction tuples and two parity bits specify a tile interior. Count its 180 edges and its rightward and downward crossings, omitting the outer boundary. This gives 777\,120 interior signatures and 192\,254 half-interface signatures. The test program compares a reduced instance with a direct scan of 179\,400 edges.
+
+\head{Next question}
+With additive numbers on $100\times100$ blocks, even seven changes cannot suffice at depth ten for every offset. A construction with three free levels, or with more general block numbers, remains possible. The lower bound does not apply to offset zero alone.
+
+\medskip
+{\footnotesize\sffamily\color{note}Working draft for Mykyta Yakunin. ChatGPT developed the argument and programs. Independent review and priority assessment are pending. All rights reserved.\par}
+\end{document}

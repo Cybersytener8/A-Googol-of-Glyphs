@@ -1,0 +1,4 @@
+Round trips 5108 and six-bit example passed
+trees.txt bytes 96028 XZ 14344
+patterns.txt bytes 66232 XZ 13364
+Direct histogram cross-check 179400 edges

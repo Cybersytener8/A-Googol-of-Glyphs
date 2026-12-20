@@ -1,0 +1,7 @@
+Axis tags 83 distinct seam steps 51 lines 9999999
+Axis tags 139 distinct seam steps 68 lines 9999999
+Oriented boards 1320 stored patterns 348
+Internal junctions 106920 distinct step tuples 43610
+Separable seam cases including virtual neighbours 4522
+Checked step tuples 48132 largest midline span 9
+Grid edges 1999999998000000000
