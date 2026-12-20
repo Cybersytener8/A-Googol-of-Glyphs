@@ -1,0 +1,8 @@
+Coarse rules 774
+Signed gaps 95 axis steps 9999999
+Correction counts [(-9, 26023), (-8, 408293), (-7, 155210), (-5, 968), (-4, 620815), (-3, 25919), (-1, 2510798), (0, 5868042), (1, 244324), (3, 74860), (4, 1346), (5, 37773), (7, 2337), (8, 973), (9, 22318)]
+Signed gaps 78 axis steps 9999999
+Correction counts [(-10, 36751), (-8, 61839), (-6, 573111), (-4, 320051), (-2, 1704435), (0, 7035321), (2, 104740), (4, 50), (6, 62810), (8, 51932), (10, 48959)]
+Junctions 441 quadrants 1764 largest midline span 9
+Tile interior 18000000000000000 across tiles 1999999800000000 total 19999999800000000
+Round trips 5036 and six-bit example passed

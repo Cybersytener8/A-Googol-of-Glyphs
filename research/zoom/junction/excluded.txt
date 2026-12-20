@@ -1,0 +1,11 @@
+d=5 k=4 cap=5 first gaps 1301 paths 7 26 10 0
+survivors 0
+d=9 k=8 cap=7 first gaps 167806 paths 7 98 1213 10490 9966 6537 373 5
+  schedule 0 3 5 4 1 7 13 0 first empty levels 7 0
+  schedule 1 11 9 9 9 9 7 13 first empty levels 8 0
+  schedule 1 11 9 9 9 9 10 13 first empty levels 7 0
+  schedule 2 3 5 4 1 7 13 0 first empty levels 7 0
+  schedule 2 9 11 8 2 8 9 9 first empty levels 7 8
+survivors 0
+d=50 k=8 cap=7 first gaps 171245 paths 7 98 1043 4372 16384 10981 82 0
+survivors 0

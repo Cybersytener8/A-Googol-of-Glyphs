@@ -38,9 +38,11 @@ Can we rearrange the square so that neighbours differ in only a few holes **and*
 | --- | --- | --- |
 | One googol, ordinary binary ranks | Exactly **327** in the best layout | [Matching lower bound and construction](research/zoom/hierarchy.pdf) |
 | Any depth, reflected Gray encoding | **At most 8** | [Direct proof](research/zoom/eight/gray-eight-direct.pdf) |
-| Depths 1–7, reflected Gray encoding, every common offset | **At most 6** | [100 trillion cells](research/zoom/additive/gray-additive.pdf) · [Code and checks](research/zoom/additive/) |
+| Depths 1–8, reflected Gray encoding, every common offset | **At most 6** | [Ten quadrillion cells](research/zoom/junction/gray-junction.pdf) · [Code and checks](research/zoom/junction/) |
 
 **Can we number rows and columns separately and add their contributions?** The [additive layout](research/zoom/additive/) on a 10,000,000 × 10,000,000 grid keeps all 199,999,980,000,000 neighbouring pairs within six changes. Among additive layouts required to work for every common nonnegative offset, the exact optima at depths 1–8 are **3, 4, 4, 5, 6, 6, 6, 8**. The jump to eight applies only under these restrictions.
+
+**What if the sum determines only the number of a 10 × 10 tile?** The [junction construction](research/zoom/junction/) gives six changes at depth eight. More than 79.68% of all steps cost at most two under every offset. With additive tile numbers and arbitrary orders inside each tile, the exact uniform optimum is six at depths 5–8 and at least eight from depth nine on.
 
 At depth 50 the [refined Gray layout](research/zoom/six/gray-six.pdf#page=7) keeps **more than 96.55%** of steps within six changes. The remaining steps cost eight. This guarantee holds at every depth. Whether **all** steps can stay within six at that depth remains open here. The two-change result below allows ranks to move freely across zoom squares.
 
