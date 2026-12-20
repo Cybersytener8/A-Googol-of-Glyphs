@@ -4,7 +4,7 @@
 
 **[Read the illustrated paper (v5, PDF)](googol-of-glyphs-v5.pdf)** · [Open the observatory](https://cybersytener8.github.io/A-Googol-of-Glyphs/) · [LaTeX source](googol-of-glyphs-v5.tex) · [Grid research](research/zoom/)
 
-**[Why additive Gray layouts skip seven](research/gray-grid/gray-grid.pdf)** · [Verification package](research/gray-grid/) · [Certificate checks](research/gray-grid/expected/)
+**[Shift-uniform Gray labellings of hierarchical decimal grids](research/gray-grid/manuscript/gray-labellings.pdf)** · [Verification package](research/gray-grid/) · [Certificate checks](research/gray-grid/expected/)
 
 The new paper combines the exact additive optima through depth eight with a separate construction for encoding information in tile permutations. The code and certificates are public for review.
 
@@ -39,7 +39,7 @@ Try [rank 1](https://cybersytener8.github.io/A-Googol-of-Glyphs/#r=1) and [rank 
 [Try the offline writer](research/storage/glyph-storage.html) · [Example SVG](research/storage/example.svg) · [Instructions and tests](research/storage/)
 
 - **Choose the holes.** A single glyph from the googol catalogue carries up to 40 bytes while correcting one changed site and detecting two. [Exact bit capacities](research/storage/hole-storage.pdf).
-- **Choose the order.** On the grid of 100 trillion cells, permuting tile interiors independently stores **20,150,006,538,755 bytes** with 19–25 whole bytes per tile. The arrangement carries the message. All aligned decimal intervals and the six-change guarantee survive. [Revised construction and codec](research/gray-grid/) · [Earlier 14.51 TB construction](research/storage/tile-storage.pdf).
+- **Choose the order.** On the grid of 100 trillion cells, permuting tile interiors independently stores **20,150,006,538,755 bytes** with 19–25 whole bytes per tile. The arrangement carries the message. Every aligned decimal square remains an interval, and the six-change guarantee survives. [Revised construction and codec](research/gray-grid/) · [Earlier 14.51 TB construction](research/storage/tile-storage.pdf).
 
 ## Research notes · Keeping the zoom levels
 

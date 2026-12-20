@@ -31,7 +31,7 @@
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{note}A GOOGOL OF GLYPHS}
 \fancyhead[R]{\small\sffamily\color{note}DISCRETE MATHEMATICS\enspace / \enspace 2026}
-\fancyfoot[L]{\small\sffamily\color{note}Preprint draft 1.0\enspace $\cdot$\enspace Gray hierarchy\enspace $\cdot$\enspace 20 December 2026}
+\fancyfoot[L]{\small\sffamily\color{note}Preprint draft 1.1\enspace $\cdot$\enspace Gray hierarchy\enspace $\cdot$\enspace 20 December 2026}
 \fancyfoot[R]{\sffamily\bfseries\thepage}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{soft}\leaders\hrule height .5pt\hfill}}
 \linespread{1.085}\raggedbottom
@@ -241,7 +241,7 @@ A dash means that the axis survived this necessary test. Every row fails on at l
 The Python check enumerates distinct signed powers including adjacent positions, with the largest sign positive. Every permitted non-adjacent expansion is included. The triangle inequality also makes every generated gap safe. The check recurses on the remaining children and their entry digits, deferring each choice of exit. For cap seven it starts with $247\,436$ positive gaps and reproduces all three eliminations. Both programs rely on the same mathematical reduction.
 
 \pageTitle{06\quad APPLICATION}{Data in the order of a tile}
-\textbf{Proposition (computer-assisted).} In the depth-seven witness, each aligned $10\times10$ tile can independently store at least 152 bits by permuting its $8\times8$ interior. Using whole bytes separately in each tile yields $20\,150\,006\,538\,755$ bytes. Every aligned decimal square keeps its original rank set, and all side neighbours have Gray distance at most six at every common nonnegative offset.
+\textbf{Proposition (computer-assisted).} In the depth-seven witness, each aligned $10\times10$ tile can independently store at least 152 bits by permuting its $8\times8$ interior. Using whole bytes separately in each tile yields $20\,150\,006\,538\,755$ bytes. Every aligned decimal square of side at least ten keeps its original rank set, and all side neighbours have Gray distance at most six at every common nonnegative offset.
 
 \head{A sufficient condition}
 Write the ranks in one tile as $100q+v$, $v\in[100]$. Keep all 36 frame cells fixed. Every edge crossing between tiles is therefore unchanged. Applying the gap formula to $1,\ldots,99$ gives the set of differences of cost greater than six,

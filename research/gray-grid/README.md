@@ -1,6 +1,14 @@
-# Why additive Gray layouts skip seven
+# Shift-uniform Gray labellings of hierarchical decimal grids
 
-[Preprint PDF](gray-grid.pdf) · [LaTeX](gray-grid.tex) · [Additive notes](../zoom/additive/) · [Earlier storage construction](../storage/)
+**[Current manuscript](manuscript/gray-labellings.pdf)** · [LaTeX source](manuscript/gray-labellings.tex) · [Checksums](SHA256SUMS)
+
+The ten-page manuscript adds an exact endpoint recursion for any integer base in Section 8. The finite exclusions in Sections 4 and 5 use its relaxation. The data and programs are pinned to [a6b8f97](https://github.com/Cybersytener8/A-Googol-of-Glyphs/tree/a6b8f979760450e349ec589f05d45aaeb1f77b77/research/gray-grid). That revision's nine-page note needs one clarification on page 7. Only squares of side at least ten preserve their original **set** of ranks. A single cell can change rank and still forms a one-element interval. The corrected note below and the current manuscript both include this qualification.
+
+Build the manuscript by running `pdflatex -halt-on-error gray-labellings.tex` twice in the manuscript directory. The figure and bibliography are part of the source. The work is public for review. No acceptance or priority claim is made.
+
+## Why additive Gray layouts skip seven
+
+[Earlier note, corrected PDF](gray-grid.pdf) · [LaTeX](gray-grid.tex) · [Additive notes](../zoom/additive/) · [Earlier storage construction](../storage/)
 
 On a square grid of side 10ᵈ the exact worst-case costs for additive decimal layouts at depths 1–8 are **3, 4, 4, 5, 6, 6, 6, 8**. All common nonnegative shifts precede reflected Gray encoding. The lower bounds assume additivity at the cell level.
 
